@@ -269,12 +269,13 @@ body{font-size:15px;line-height:1.65}
 .wrap{max-width:720px;padding:0 20px 56px}
 @media(min-width:761px){.wrap{max-width:1080px}}
 h1,h2,h3,.serif{font-family:var(--serif)}
-.mast{padding:22px 0 0}
+.mast{display:block;padding:22px 0 0;margin-bottom:0}
 .mast-top{display:flex;justify-content:space-between;font-size:11px;letter-spacing:.08em;color:var(--ink-dim)}
 .mast-bar{display:flex;align-items:center;gap:10px;border-top:2px solid var(--ink);border-bottom:1px solid var(--ink);padding:8px 0 6px;margin-top:6px}
 .mast-bar h1{font-family:var(--serif);font-weight:900;font-size:40px;line-height:1;letter-spacing:-.01em;margin:0}
 .mast-bar h1 a{color:inherit;text-decoration:none}
-.mast-bar .tagline{font-family:var(--serif);font-style:italic;font-size:13px;color:var(--ink-dim);margin-right:auto}
+.mast-bar .tagline{font-family:var(--serif);font-style:italic;font-size:13px;color:var(--ink-dim);margin-right:auto;white-space:nowrap}
+@media(max-width:480px){.mast-bar .tagline{display:none}.mast-bar h1{font-size:34px;margin-right:auto}}
 .igbtn,.helpbtn{border-radius:0;border-color:var(--ink);color:var(--ink)}
 .igbtn:hover,.helpbtn:hover{color:var(--accent);border-color:var(--accent)}
 .kicker{font-size:11px;letter-spacing:.14em;color:var(--accent);font-weight:600;text-transform:uppercase}
@@ -343,7 +344,7 @@ svg.wmap .pin:focus-visible circle:last-child{stroke:var(--accent);stroke-width:
 .score b{font-family:var(--serif);font-weight:900;font-size:72px;color:var(--accent)}
 .score i{color:var(--ink);font-weight:600;font-size:14px}
 .bd span{background:#ddd6c8;border-radius:0}
-.bd span i{background:var(--ink);border-radius:0}
+.bd span i{background:var(--ink);border-radius:0;margin:0}
 .facts dd{font-family:var(--serif);font-weight:700;font-size:19px}
 .tag{border-radius:0;padding:0 6px;font-weight:600}
 .tag.off,.tag.good{background:var(--ink);color:var(--paper)}

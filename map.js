@@ -83,7 +83,7 @@
       }).join("");
     }
 
-    const seaLbl = zoomed ? "" : `<g font-family="'Noto Serif KR',serif" font-size="13" font-style="italic" fill="#8f877a"><text x="300" y="100" text-anchor="end">동해</text><text x="200" y="525">남해</text><text x="4" y="300">서해</text><text x="110" y="600">제주</text></g>`;
+    const seaLbl = zoomed ? "" : `<g font-family="'Noto Serif KR',serif" font-size="13" font-style="italic" fill="#8f877a"><text x="300" y="100" text-anchor="end">동해</text><text x="200" y="525">남해</text><text x="4" y="300">서해</text><text x="4" y="560">제주</text></g>`;
     return `<svg class="wmap" viewBox="${vx.toFixed(1)} ${vy.toFixed(1)} ${vw.toFixed(1)} ${vh.toFixed(1)}" role="img" aria-label="해안선 지도${opt.focus ? " — " + esc(opt.focus) : ""}">
 ${zoomed ? "" : `<g fill="none" stroke="#d9d2c4" stroke-width="${k.toFixed(2)}">${waves}</g>`}
 <path d="${LAND}" fill="var(--land,#e7e1d4)" stroke="var(--ink,#141210)" stroke-width="${sw.toFixed(2)}" stroke-linejoin="round"/>
