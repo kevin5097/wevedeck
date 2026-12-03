@@ -6,17 +6,16 @@ import { cardTree } from './_render.js';
 
 // Node.js 런타임 (Web 표준 Request/Response 시그니처)
 
-const FONT = (subset, w) =>
-  `https://cdn.jsdelivr.net/fontsource/fonts/noto-sans-kr@latest/${subset}-${w}-normal.woff`;
+const FONT = (family, w) =>
+  `https://cdn.jsdelivr.net/fontsource/fonts/${family}@latest/korean-${w}-normal.woff`;
 
 async function loadFonts() {
-  // korean 서브셋에 한글 11,000자+라틴 문자가 모두 들어 있어 이것만 로드
-  return Promise.all(
-    [400, 700, 900].map(async (w) => ({
-      name: 'NotoSansKR', weight: w, style: 'normal',
-      data: await fetch(FONT('korean', w)).then((r) => r.arrayBuffer()),
-    }))
-  );
+  // korean 서브셋에 한글+라틴이 모두 들어 있다. 본문 Noto Sans KR, 제목·숫자 Noto Serif KR
+  const specs = [['noto-sans-kr', 'NotoSansKR', 400], ['noto-sans-kr', 'NotoSansKR', 700],
+    ['noto-serif-kr', 'NotoSerifKR', 700], ['noto-serif-kr', 'NotoSerifKR', 900]];
+  return Promise.all(specs.map(async ([fam, name, w]) => ({
+    name, weight: w, style: 'normal', data: await fetch(FONT(fam, w)).then((r) => r.arrayBuffer()),
+  })));
 }
 
 export async function GET(req) {

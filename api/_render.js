@@ -1,4 +1,4 @@
-// 카드 레이아웃 (satori 요소 트리). 블랙·브라운·화이트 톤.
+// 카드 레이아웃 (satori 요소 트리). A안 Paper & Ink — 앱과 같은 톤.
 import { dateLabel, f1, f0, hh } from './_forecast.js';
 
 const h = (type, style, ...children) => ({
@@ -6,52 +6,52 @@ const h = (type, style, ...children) => ({
   props: { style: { display: 'flex', ...style }, children: children.flat().filter((c) => c != null && c !== false) },
 });
 
-const C = { bg: '#0f0d0b', bg2: '#1d1915', line: '#2f2822', text: '#f3eee6', sub: '#a39788', accent: '#c9a27e', cream: '#e9dcc7' };
+const C = { paper: '#f3efe6', ink: '#141210', dim: '#5f594f', rule: '#cfc8ba', accent: '#c23b22' };
+const SERIF = 'NotoSerifKR', SANS = 'NotoSansKR';
 
-function stat(label, value, w) {
-  return h('div', { flexDirection: 'column', width: w },
-    h('div', { fontSize: 22, color: C.sub, fontWeight: 400 }, label),
-    h('div', { fontSize: 36, color: C.text, fontWeight: 700, marginTop: 2 }, value));
-}
-
-function row(r, best) {
+function row(r, rank) {
   const g = r.grade;
-  return h('div', {
-    alignItems: 'center', padding: '24px 30px', marginBottom: 16, borderRadius: 22,
-    background: best ? 'rgba(201,162,126,0.10)' : 'rgba(243,238,230,0.03)',
-    border: best ? `2px solid ${C.accent}` : `2px solid ${C.line}`,
-  },
-    h('div', { flexDirection: 'column', width: 196 },
-      h('div', { fontSize: 44, fontWeight: 900, color: C.text }, r.name),
-      h('div', { fontSize: 22, color: best ? C.accent : C.sub, marginTop: 2 }, r.region + (best ? ' · 추천' : ''))),
-    stat('베스트', hh(r.hour), 128),
-    stat('파고', f1(r.wave, 'm'), 128),
-    stat('주기', f0(r.period, 's'), 100),
-    h('div', { flexDirection: 'column', width: 190 },
-      h('div', { fontSize: 22, color: C.sub }, r.relLabel ? `바람 · ${r.relLabel}` : '바람'),
-      h('div', { fontSize: 30, color: C.text, fontWeight: 700, marginTop: 6 }, r.windText)),
-    h('div', { flexDirection: 'column', alignItems: 'center', justifyContent: 'center', marginLeft: 'auto', width: 150, height: 116, borderRadius: 20, background: g.color },
-      h('div', { fontSize: 48, fontWeight: 900, color: g.ink, lineHeight: 1 }, r.score == null ? '-' : r.score.toFixed(1)),
-      h('div', { fontSize: 21, fontWeight: 700, color: g.ink, marginTop: 8 }, r.verdict)));
+  return h('div', { alignItems: 'center', padding: '20px 0', borderBottom: `2px solid ${C.rule}` },
+    h('div', { width: 64, fontFamily: SERIF, fontWeight: 700, fontSize: 34, color: '#6f685d' }, String(rank).padStart(2, '0')),
+    h('div', { flexDirection: 'column', width: 520 },
+      h('div', { alignItems: 'baseline' },
+        h('div', { fontSize: 44, fontWeight: 700, color: C.ink }, r.name),
+        h('div', { fontSize: 24, color: C.dim, marginLeft: 12 }, r.region)),
+      h('div', { fontSize: 24, color: C.dim, marginTop: 4 },
+        r.score == null ? '자료 없음' : `${hh(r.hour)} · ${f1(r.wave, 'm')} · ${f0(r.period, '초')} · ${r.windText} ${r.relLabel}`)),
+    h('div', { flexDirection: 'column', alignItems: 'flex-end', marginLeft: 'auto' },
+      h('div', { fontFamily: SERIF, fontWeight: 900, fontSize: 64, lineHeight: 1, color: g.key === 'great' ? C.accent : C.ink }, r.score == null ? '–' : r.score.toFixed(1)),
+      h('div', { fontSize: 22, fontWeight: 700, color: C.ink, marginTop: 6 }, r.verdict)));
 }
 
 export function cardTree(date, rows) {
   const { short } = dateLabel(date);
-  const best = [...rows].filter((r) => r.score != null).sort((a, b) => b.score - a.score)[0];
-  const sstVals = rows.filter((r) => r.sst != null);
-  return h('div', {
-    width: 1080, height: 1350, padding: '70px 60px 56px',
-    backgroundImage: `linear-gradient(170deg, ${C.bg} 0%, ${C.bg2} 100%)`, fontFamily: 'NotoSansKR', color: C.text,
-  },
-    h('div', { width: 960, height: 1224, flexDirection: 'column' },
-      h('div', { alignItems: 'flex-end', justifyContent: 'space-between' },
-        h('div', { flexDirection: 'column' },
-          h('div', { fontSize: 28, fontWeight: 700, color: C.accent, letterSpacing: 8 }, 'WAVEDECK'),
-          h('div', { fontSize: 72, fontWeight: 900, marginTop: 8, color: C.cream }, `${short} 파도`)),
-        h('div', { fontSize: 22, color: C.sub, marginBottom: 14 }, '해변별 베스트 타임 · 05–19시')),
-      h('div', { width: 960, height: 2, background: C.line, margin: '32px 0 28px' }),
-      h('div', { flexDirection: 'column' }, rows.map((r) => row(r, best && r.id === best.id))),
-      h('div', { marginTop: 'auto', justifyContent: 'space-between', alignItems: 'center', fontSize: 23, color: C.sub },
-        h('div', {}, sstVals.length ? `수온 ${sstVals.map((r) => `${r.name} ${f0(r.sst, '°')}`).join(' · ')}` : ''),
-        h('div', { color: C.text, fontWeight: 700 }, '@wavedeck_'))));
+  const sorted = [...rows].sort((a, b) => (b.score ?? -1) - (a.score ?? -1));
+  const best = sorted[0];
+  const sst = rows.filter((r) => r.sst != null);
+  return h('div', { width: 1080, height: 1350, padding: '64px 72px 56px', background: C.paper, fontFamily: SANS, color: C.ink },
+    h('div', { width: 936, height: 1230, flexDirection: 'column' },
+      h('div', { justifyContent: 'space-between', fontSize: 22, letterSpacing: 2, color: C.dim }, h('div', {}, '국내 파도 일간지'), h('div', {}, '매일 21시 발행')),
+      h('div', { borderTop: `5px solid ${C.ink}`, borderBottom: `2px solid ${C.ink}`, padding: '14px 0 10px', marginTop: 12, alignItems: 'baseline', justifyContent: 'space-between' },
+        h('div', { fontFamily: SERIF, fontWeight: 900, fontSize: 88, lineHeight: 1 }, 'WAVEDECK'),
+        h('div', { fontFamily: SERIF, fontSize: 30, color: C.dim }, `${short} 파도`)),
+      best && best.score != null
+        ? h('div', { flexDirection: 'column', marginTop: 34 },
+            h('div', { fontSize: 22, letterSpacing: 4, color: C.accent, fontWeight: 700 }, 'COVER · 내일 1위'),
+            h('div', { alignItems: 'flex-end', justifyContent: 'space-between', marginTop: 8 },
+              h('div', { flexDirection: 'column' },
+                h('div', { fontSize: 26, color: C.dim }, best.region),
+                h('div', { fontFamily: SERIF, fontWeight: 900, fontSize: 120, lineHeight: 1.05 }, best.name)),
+              h('div', { flexDirection: 'column', alignItems: 'flex-end' },
+                h('div', { fontFamily: SERIF, fontWeight: 900, fontSize: 150, lineHeight: 0.9, color: C.accent }, best.score.toFixed(1)),
+                h('div', { fontSize: 28, fontWeight: 700, marginTop: 8 }, best.verdict))),
+            h('div', { fontSize: 28, color: C.ink, marginTop: 14 }, `${hh(best.hour)} · ${f1(best.wave, 'm')} · ${f0(best.period, '초')} · ${best.windText} ${best.relLabel}`))
+        : null,
+      h('div', { borderBottom: `3px solid ${C.ink}`, marginTop: 34, paddingBottom: 8, justifyContent: 'space-between', alignItems: 'baseline' },
+        h('div', { fontFamily: SERIF, fontWeight: 900, fontSize: 36 }, '해변별 베스트 타임'),
+        h('div', { fontSize: 20, color: C.dim }, '05–19시 · WAVEDECK 점수')),
+      h('div', { flexDirection: 'column' }, sorted.slice(1).map((r, i) => row(r, i + 2))),
+      h('div', { marginTop: 'auto', justifyContent: 'space-between', alignItems: 'center', fontSize: 22, color: C.dim },
+        h('div', {}, sst.length ? `수온 ${sst.map((r) => `${r.name} ${f0(r.sst, '°')}`).join(' · ')}` : ''),
+        h('div', { color: C.ink, fontWeight: 700, fontSize: 26 }, '@wavedeck_'))));
 }

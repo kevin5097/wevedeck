@@ -28,9 +28,9 @@ export function dateLabel(ymd) {
 }
 const dirName = (deg) => (deg == null ? '' : DIRS[Math.round((((deg % 360) + 360) % 360) / 45) % 8]);
 
-// 앱 verdict 등급별 색 (블랙·브라운·화이트 팔레트)
-const GRADE_COLOR = { great: '#e9dcc7', good: '#c9a27e', fair: '#8f7458', poor: '#4b3f33', flat: '#2f2822', none: '#2f2822' };
-const GRADE_INK = { great: '#14110e', good: '#14110e', fair: '#f3eee6', poor: '#f3eee6', flat: '#a39788', none: '#a39788' };
+// 앱 verdict 등급별 색 (A안 Paper & Ink)
+const GRADE_COLOR = { great: '#c23b22', good: '#141210', fair: '#f3efe6', poor: '#ddd6c8', flat: '#ddd6c8', none: '#ddd6c8' };
+const GRADE_INK = { great: '#f3efe6', good: '#f3efe6', fair: '#141210', poor: '#5f594f', flat: '#5f594f', none: '#5f594f' };
 
 async function loadProfiles() {
   try {

@@ -3,27 +3,30 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0f0d0b">
+<meta name="theme-color" content="#f3efe6">
 <title>WAVEDECK — 실시간 서핑 체크인</title>
-<link rel="preconnect" href="https://cdn.jsdelivr.net">
 <link rel="preconnect" href="https://marine-api.open-meteo.com" crossorigin>
 <link rel="preconnect" href="https://api.open-meteo.com" crossorigin>
 <link rel="preconnect" href="https://lgrgsvoxdzzbbrxbnalx.supabase.co" crossorigin>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;700;900&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
 <style>
 :root{
-  /* 블랙 · 브라운 · 화이트 */
-  --deep:#0f0d0b; --hull:#171410; --panel:#1d1915;
-  --grid:#2f2822; --line:#4b3f33;
-  --ink:#f3eee6; --ink-dim:#a39788;
-  --swell:#c9a27e; --dawn:#e9dcc7; --warn:#c4674e;
-  --on-accent:#14110e;
-  --r:12px; --tap:46px;
+  /* A안 · Paper & Ink */
+  --paper:#f3efe6; --ink:#141210; --accent:#c23b22; --land:#e7e1d4;
+  --deep:#f3efe6; --hull:#f3efe6; --panel:#ebe6da;
+  --grid:#cfc8ba; --line:#141210;
+  --ink-dim:#5f594f;
+  --swell:#c23b22; --dawn:#8a6414; --warn:#9b2c2c;
+  --on-accent:#f3efe6;
+  --serif:'Noto Serif KR',serif;
+  --r:0px; --tap:46px;
 }
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html{-webkit-text-size-adjust:100%}
 body{background:var(--deep);color:var(--ink);
-  font-family:'Pretendard Variable',Pretendard,-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;
+  font-family:'IBM Plex Sans KR',-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;
   font-size:15px;line-height:1.6;font-variant-numeric:tabular-nums;min-height:100vh;
   padding-bottom:env(safe-area-inset-bottom)}
 .wrap{max-width:760px;margin:0 auto;padding:16px 14px 48px}
@@ -52,13 +55,13 @@ header p{color:var(--ink-dim);font-size:12.5px}
 .grid button small{color:var(--ink-dim);font-size:11px}
 .grid button:hover{border-color:var(--line)}
 .grid button[aria-pressed="true"]{background:var(--swell);border-color:var(--swell);color:var(--on-accent);font-weight:700}
-.grid button[aria-pressed="true"] small{color:#3a2a1c}
+.grid button[aria-pressed="true"] small{color:#f3efe6}
 
 /* ---------- 미니 지도 (위치 확인용) ---------- */
 .minimap{border-top:1px solid var(--grid);padding:12px 14px;display:flex;flex-direction:column;gap:8px}
 .minimap svg{width:100%;max-width:280px;height:auto;align-self:center;background:var(--deep);border-radius:8px}
 .minimap .cap{font-size:11.5px;color:var(--ink-dim);text-align:center}
-.land{fill:#221d18;stroke:var(--line);stroke-width:1.1;stroke-linejoin:round}
+.land{fill:#e7e1d4;stroke:var(--line);stroke-width:1.1;stroke-linejoin:round}
 .dot{fill:var(--dawn);stroke:var(--deep);stroke-width:0.4}
 .dot.on{fill:#fff}
 .dot-lbl{fill:var(--ink-dim);font-family:inherit;dominant-baseline:middle}
@@ -86,11 +89,11 @@ header p{color:var(--ink-dim);font-size:12.5px}
 .facts dd{font-size:16px;font-weight:600;margin-top:2px}
 .facts dd small{font-size:11.5px;font-weight:400;color:var(--ink-dim);margin-left:3px}
 .tag{display:inline-block;border-radius:5px;padding:1px 7px;font-size:11.5px;font-weight:600}
-.tag.off,.tag.good{background:rgba(201,162,126,.16);color:var(--swell)}
-.tag.side,.tag.mid{background:rgba(233,220,199,.16);color:var(--dawn)}
-.tag.on,.tag.bad{background:rgba(196,103,78,.16);color:var(--warn)}
+.tag.off,.tag.good{background:rgba(194,59,34,.16);color:var(--swell)}
+.tag.side,.tag.mid{background:rgba(138,100,20,.16);color:var(--dawn)}
+.tag.on,.tag.bad{background:rgba(155,44,44,.16);color:var(--warn)}
 .trend{font-size:12.5px;color:var(--dawn);font-weight:600}
-.alert{border-left:3px solid var(--warn);background:rgba(196,103,78,.09);padding:9px 13px;border-radius:0 6px 6px 0;margin-bottom:12px;font-size:13.5px}
+.alert{border-left:3px solid var(--warn);background:rgba(155,44,44,.09);padding:9px 13px;border-radius:0 6px 6px 0;margin-bottom:12px;font-size:13.5px}
 .alert b{color:var(--warn)}
 
 .cols{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
@@ -110,16 +113,16 @@ header p{color:var(--ink-dim);font-size:12.5px}
 .graph svg{display:block;width:100%;height:auto}
 .gridline{stroke:var(--grid);stroke-width:1}
 .gridtext{fill:var(--ink-dim);font-size:10px;font-family:inherit}
-.night{fill:rgba(15,13,11,.55)}
-.wavearea{fill:rgba(201,162,126,.18)}
+.night{fill:rgba(20,18,16,.05)}
+.wavearea{fill:rgba(194,59,34,.18)}
 .waveline{fill:none;stroke:var(--swell);stroke-width:2;stroke-linejoin:round}
 .tideline{fill:none;stroke:var(--ink-dim);stroke-width:1.2;stroke-dasharray:4 3;opacity:.8}
 .hourtext{fill:var(--ink-dim);font-size:10.5px;font-family:inherit}
 .windarrow{stroke:var(--ink-dim);stroke-width:1.3;fill:none}
 .windarrow.off{stroke:var(--swell)}
-.bestband{fill:rgba(233,220,199,.12);stroke:var(--dawn);stroke-width:1;stroke-dasharray:3 3}
+.bestband{fill:rgba(138,100,20,.12);stroke:var(--dawn);stroke-width:1;stroke-dasharray:3 3}
 .tidemark{fill:var(--ink-dim);font-size:9.5px;font-family:inherit}
-.best{margin-top:12px;border-left:3px solid var(--dawn);padding:10px 13px;background:rgba(233,220,199,.07);border-radius:0 6px 6px 0;font-size:13.5px}
+.best{margin-top:12px;border-left:3px solid var(--dawn);padding:10px 13px;background:rgba(138,100,20,.07);border-radius:0 6px 6px 0;font-size:13.5px}
 .best b{color:var(--dawn)}
 .note{margin-top:16px;color:var(--ink-dim);font-size:12px;line-height:1.7}
 .note a{color:var(--ink-dim)}
@@ -163,14 +166,14 @@ ul.ci-list li small{color:var(--ink-dim);font-size:11px;margin-left:auto}
 .ci-v{color:var(--swell);font-size:11px}
 .ci-op{color:var(--on-accent);background:var(--dawn);font-size:10.5px;font-weight:800;padding:1px 7px;border-radius:4px}
 .ci-nv{color:var(--ink-dim);font-size:11px}
-.tag.good{background:rgba(201,162,126,.16);color:var(--swell)}
-.tag.mid{background:rgba(233,220,199,.16);color:var(--dawn)}
-.tag.bad{background:rgba(196,103,78,.16);color:var(--warn)}
+.tag.good{background:rgba(194,59,34,.16);color:var(--swell)}
+.tag.mid{background:rgba(138,100,20,.16);color:var(--dawn)}
+.tag.bad{background:rgba(155,44,44,.16);color:var(--warn)}
 table.board-tbl{width:100%;border-collapse:collapse;font-size:13px;margin-top:6px}
 table.board-tbl th{text-align:left;font-size:11px;color:var(--ink-dim);font-weight:600;padding:4px 6px;border-bottom:1px solid var(--grid)}
 table.board-tbl td{padding:7px 6px;border-bottom:1px solid var(--grid)}
 table.board-tbl td small{color:var(--ink-dim);font-size:10.5px}
-table.board-tbl tr.me{background:rgba(201,162,126,.07)}
+table.board-tbl tr.me{background:rgba(194,59,34,.07)}
 table.board-tbl tr.me td:first-child{color:var(--swell);font-weight:600}
 table.board-tbl tr.dim td{color:var(--ink-dim);opacity:.6}
 table.board-tbl .good{color:var(--swell)}
@@ -181,12 +184,12 @@ table.board-tbl .bad{color:var(--warn)}
 .ci-sample{position:relative;border:1px dashed var(--grid);border-radius:10px;padding:12px 14px 10px;
   opacity:.62;filter:saturate(.75)}
 .ci-sample::after{content:"";position:absolute;inset:0;border-radius:10px;
-  background:linear-gradient(180deg,transparent 55%,rgba(23,20,16,.35));pointer-events:none}
+  background:linear-gradient(180deg,transparent 55%,rgba(243,239,230,.6));pointer-events:none}
 .sample-badge{position:absolute;top:-10px;left:14px;z-index:1;background:var(--dawn);color:var(--on-accent);
   font-size:11px;font-weight:800;letter-spacing:.03em;padding:2px 9px;border-radius:999px;opacity:1}
 .ci-sample .ci-live{margin:2px 0 0}
 .ci-sample-cap{font-size:12px;color:var(--ink-dim);text-align:center;margin-top:8px}
-.calib{margin:10px 0 4px;padding:8px 11px;background:rgba(201,162,126,.08);border-left:2px solid var(--swell);
+.calib{margin:10px 0 4px;padding:8px 11px;background:rgba(194,59,34,.08);border-left:2px solid var(--swell);
   border-radius:0 5px 5px 0;font-size:13px}
 .calib b{color:var(--swell)}
 ul.loglist{list-style:none;margin-top:8px}
@@ -195,8 +198,8 @@ ul.loglist li b{font-weight:600;color:var(--ink-dim);margin-right:6px;font-size:
 ul.loglist li small{color:var(--ink-dim);margin-left:6px;font-size:11px}
 ul.loglist li i{display:block;color:var(--ink-dim);font-style:normal;font-size:12px;margin-top:2px}
 .synced{font-size:11px;padding:1px 6px;border-radius:4px;margin-left:6px}
-.synced.on{background:rgba(201,162,126,.16);color:var(--swell)}
-.synced.off{background:rgba(233,220,199,.16);color:var(--dawn)}
+.synced.on{background:rgba(194,59,34,.16);color:var(--swell)}
+.synced.off{background:rgba(138,100,20,.16);color:var(--dawn)}
 .s0{color:var(--ink-dim);font-size:12px;margin-top:6px}
 .err{border:1px solid var(--warn);border-radius:var(--r);padding:16px}
 .err b{color:var(--warn);display:block;margin-bottom:4px}
@@ -260,32 +263,162 @@ dialog#opDlg{max-width:560px;width:94vw}
 .oprow-sel .opsave{flex:1;min-width:84px;min-height:40px;border:0;border-radius:8px;background:var(--swell);color:var(--on-accent);font:inherit;font-size:14px;font-weight:700;cursor:pointer}
 .op-close{width:100%;min-height:var(--tap);margin-top:8px;background:transparent;border:1px solid var(--grid);color:var(--ink);border-radius:8px;font:inherit;font-size:14px;cursor:pointer}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* ================= A안 에디토리얼 오버라이드 ================= */
+body{font-size:15px;line-height:1.65}
+.wrap{max-width:720px;padding:0 20px 56px}
+@media(min-width:761px){.wrap{max-width:1080px}}
+h1,h2,h3,.serif{font-family:var(--serif)}
+.mast{padding:22px 0 0}
+.mast-top{display:flex;justify-content:space-between;font-size:11px;letter-spacing:.08em;color:var(--ink-dim)}
+.mast-bar{display:flex;align-items:center;gap:10px;border-top:2px solid var(--ink);border-bottom:1px solid var(--ink);padding:8px 0 6px;margin-top:6px}
+.mast-bar h1{font-family:var(--serif);font-weight:900;font-size:40px;line-height:1;letter-spacing:-.01em;margin:0}
+.mast-bar h1 a{color:inherit;text-decoration:none}
+.mast-bar .tagline{font-family:var(--serif);font-style:italic;font-size:13px;color:var(--ink-dim);margin-right:auto}
+.igbtn,.helpbtn{border-radius:0;border-color:var(--ink);color:var(--ink)}
+.igbtn:hover,.helpbtn:hover{color:var(--accent);border-color:var(--accent)}
+.kicker{font-size:11px;letter-spacing:.14em;color:var(--accent);font-weight:600;text-transform:uppercase}
+.daytog{display:flex;border:1px solid var(--ink);margin-top:14px}
+.daytog button{flex:1;min-height:44px;background:transparent;border:0;font:inherit;font-size:14px;color:var(--ink-dim);cursor:pointer}
+.daytog button+button{border-left:1px solid var(--ink)}
+.daytog button[aria-pressed="true"]{background:var(--ink);color:var(--paper);font-weight:600}
+.cover{padding-top:22px}
+.cover-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-top:8px}
+.cover-head .where{font-size:13px;color:var(--ink-dim)}
+.cover-head h2{margin:2px 0 0;font-weight:900;font-size:clamp(44px,12vw,72px);line-height:1.02;letter-spacing:-.03em}
+.cover-head h2 button{all:unset;cursor:pointer}
+.cover-head h2 button:hover{color:var(--accent)}
+.bigscore{display:flex;flex-direction:column;align-items:flex-end;flex:none}
+.bigscore b{font-family:var(--serif);font-weight:900;font-size:clamp(64px,18vw,96px);line-height:.9;color:var(--accent);letter-spacing:-.04em}
+.bigscore span{font-size:13px;font-weight:600;margin-top:6px}
+.lede{margin:14px 0 0;font-family:var(--serif);font-size:17px;line-height:1.65;font-weight:500}
+.statrow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--ink);border-bottom:1px solid var(--ink);margin-top:16px}
+.statrow div{padding:10px 0 10px 10px;border-left:1px solid var(--grid)}
+.statrow div:first-child{padding-left:0;border-left:0}
+.statrow dt{font-size:11px;color:var(--ink-dim)}
+.statrow dd{margin:2px 0 0;font-family:var(--serif);font-weight:700;font-size:20px}
+.sechead{display:flex;justify-content:space-between;align-items:baseline;gap:10px;border-bottom:2px solid var(--ink);padding-bottom:6px;margin-top:34px}
+.sechead h3{margin:0;font-weight:900;font-size:22px;color:var(--ink)}
+.sechead span{font-size:11px;color:var(--ink-dim)}
+ol.toplist{list-style:none;margin:0;padding:0}
+ol.toplist li button{all:unset;box-sizing:border-box;width:100%;cursor:pointer;display:grid;grid-template-columns:32px 1fr auto;gap:10px;align-items:center;padding:11px 0;border-bottom:1px solid var(--grid);min-height:56px}
+ol.toplist li button:hover .nm{color:var(--accent)}
+ol.toplist li button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.toplist .rk{font-family:var(--serif);font-weight:700;font-size:18px;color:#6f685d}
+.toplist .nm{font-weight:600;font-size:16px}
+.toplist .nm small{font-weight:400;font-size:12px;color:var(--ink-dim);margin-left:4px}
+.toplist .ln{display:block;font-size:12px;color:var(--ink-dim)}
+.toplist .sc{font-family:var(--serif);font-weight:900;font-size:24px}
+.toplist .sc.great{color:var(--accent)}
+.mapwrap{margin-top:14px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.chips button{min-height:36px;padding:0 14px;border:1px solid var(--ink);background:transparent;color:var(--ink);font:inherit;font-size:13px;border-radius:999px;cursor:pointer}
+.chips button[aria-pressed="true"]{background:var(--ink);color:var(--paper);font-weight:600}
+svg.wmap{display:block;width:100%;max-width:420px;height:auto;margin:8px auto 0}
+svg.wmap .pin{cursor:pointer;outline:none}
+svg.wmap .pin:focus-visible circle:last-child{stroke:var(--accent);stroke-width:3}
+.legend{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:12px;padding-top:10px;border-top:1px solid var(--ink);font-size:12px;color:#3d3830}
+.legend span{display:flex;align-items:center;gap:6px}
+.legend i{width:12px;height:12px;border-radius:50%;display:block;box-sizing:border-box}
+.homemeta{margin-top:14px;font-size:11.5px;color:var(--ink-dim);line-height:1.7}
+.backlink{display:inline-flex;align-items:center;gap:6px;min-height:44px;font-size:13px;color:var(--ink-dim);background:none;border:0;font:inherit;cursor:pointer;padding:0;margin-top:10px}
+.backlink:hover{color:var(--accent)}
+/* 해변 찾기(선택 흐름) */
+.picker{background:transparent;border:0;border-top:2px solid var(--ink);border-radius:0;margin-top:34px}
+.crumbs{border-bottom:1px solid var(--grid);padding:10px 0}
+.crumbs button{color:var(--accent)}
+.step{padding:12px 0}
+.step h2{font-family:inherit}
+.grid button{background:transparent;border:1px solid var(--ink);border-radius:0;color:var(--ink)}
+.grid button:hover{border-color:var(--accent);color:var(--accent)}
+.grid button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.grid button[aria-pressed="true"] small{color:#cfc8ba}
+.minimap{border-top:1px solid var(--grid);padding:12px 0}
+/* 상세 */
+.spotname{margin:4px 0 12px;flex-direction:column;gap:2px}
+.spotname .kicker{order:-1}
+.spotname h2{font-family:var(--serif);font-weight:900;font-size:clamp(44px,13vw,64px);line-height:1;letter-spacing:-.03em}
+.now,.box,.graph{background:transparent;border:0;border-top:1px solid var(--ink);border-radius:0;padding:14px 0}
+.now{border-top:2px solid var(--ink)}
+.score b{font-family:var(--serif);font-weight:900;font-size:72px;color:var(--accent)}
+.score i{color:var(--ink);font-weight:600;font-size:14px}
+.bd span{background:#ddd6c8;border-radius:0}
+.bd span i{background:var(--ink);border-radius:0}
+.facts dd{font-family:var(--serif);font-weight:700;font-size:19px}
+.tag{border-radius:0;padding:0 6px;font-weight:600}
+.tag.off,.tag.good{background:var(--ink);color:var(--paper)}
+.tag.side,.tag.mid{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.tag.on,.tag.bad{background:transparent;color:#6f685d;box-shadow:inset 0 0 0 1px #b9b1a2}
+.box h3{font-family:inherit;font-size:11px;letter-spacing:.08em;color:var(--ink-dim)}
+.days button{border-radius:0;border-color:var(--ink);color:var(--ink)}
+.days button[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.best{border-left:0;border-top:2px solid var(--accent);background:transparent;border-radius:0;padding:10px 0;font-family:var(--serif);font-size:15px}
+.best b{color:var(--accent)}
+.alert{border-left:0;border-top:2px solid var(--warn);background:transparent;border-radius:0;padding:8px 0}
+.wavearea{fill:rgba(194,59,34,.10)}
+.waveline{stroke:var(--accent)}
+.windarrow.off{stroke:var(--accent)}
+.bestband{fill:rgba(194,59,34,.07);stroke:var(--accent)}
+.form input,.form select,.oprow-sel select,.op-region,.sheet input[type=url],.sheet input[type=text]{border-radius:0;border-color:var(--ink);background:#faf8f3}
+.form button,.sheet button,.pick button,.mini,.cfgbtn,.op-close,.oppick button{border-radius:0;border-color:var(--ink)}
+.form button.primary,.sheet button.primary,.pick button[aria-pressed="true"],.oppick button[aria-pressed="true"],.oprow-sel .opsave{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+dialog{background:var(--paper);border:1px solid var(--ink);border-radius:0}
+dialog::backdrop{background:rgba(20,18,16,.45)}
+#opBtn{background:var(--ink);color:var(--paper);border-radius:0;box-shadow:none}
+table.board-tbl tr.me{background:rgba(194,59,34,.06)}
+.ci-op,.sample-badge{background:var(--ink);color:var(--paper)}
 </style>
 </head>
 <body>
 <div class="wrap">
-<header>
-  <h1>WAVEDECK</h1>
-  <p>해변을 고르면 파도·바람·물때를 시간대별로</p>
-  <a class="igbtn" id="igBtn" href="https://instagram.com/wavedeck_" target="_blank" rel="noopener" aria-label="인스타그램 @wavedeck_">
-    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-      <rect x="2" y="2" width="20" height="20" rx="5.5"/>
-      <circle cx="12" cy="12" r="4.2"/>
-      <circle cx="17.4" cy="6.6" r="1.1" fill="currentColor" stroke="none"/>
-    </svg>
-  </a>
-  <button class="helpbtn" id="helpBtn" aria-label="이 앱 설명">?</button>
-  <button class="cfgbtn" id="cfgBtn" hidden>동기화 설정</button>
+<header class="mast">
+  <div class="mast-top"><span id="issueNo">VOL. 1</span><span id="issueDate"></span></div>
+  <div class="mast-bar">
+    <h1><a href="/" id="homeLink">WAVEDECK</a></h1>
+    <span class="tagline">국내 파도 일간지</span>
+    <a class="igbtn" id="igBtn" href="https://instagram.com/wavedeck_" target="_blank" rel="noopener" aria-label="인스타그램 @wavedeck_">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="2" y="2" width="20" height="20" rx="5.5"/>
+        <circle cx="12" cy="12" r="4.2"/>
+        <circle cx="17.4" cy="6.6" r="1.1" fill="currentColor" stroke="none"/>
+      </svg>
+    </a>
+    <button class="helpbtn" id="helpBtn" aria-label="이 앱 설명">?</button>
+    <button class="cfgbtn" id="cfgBtn" hidden>동기화 설정</button>
+  </div>
 </header>
 
-<section class="picker">
-  <div class="crumbs" id="crumbs"></div>
-  <div class="step" id="step"></div>
-  <div class="minimap" id="minimap" hidden></div>
-</section>
+<main id="home">
+  <div class="daytog" role="group" aria-label="날짜">
+    <button data-hday="today" aria-pressed="true">오늘</button>
+    <button data-hday="tomorrow" aria-pressed="false">내일</button>
+  </div>
+  <section class="cover" id="cover"><div class="loading">전국 해변 예보를 불러오는 중…</div></section>
+  <div class="sechead"><h3 id="topTitle">TOP 10</h3><span id="topSub"></span></div>
+  <ol class="toplist" id="topList"></ol>
+  <div class="sechead"><h3>해안선 지도</h3><a href="/surf-map.html" style="font-size:12px;color:var(--ink)">크게 보기 →</a></div>
+  <div class="chips" id="mapChips">
+    <button data-mfocus="" aria-pressed="true">전국</button><button data-mfocus="동해">동해</button><button data-mfocus="남해">남해</button><button data-mfocus="서해">서해</button><button data-mfocus="제주">제주</button>
+  </div>
+  <div class="mapwrap" id="homeMap"></div>
+  <div class="legend">
+    <span><i style="background:var(--accent)"></i>7.5+ 아주 좋음</span>
+    <span><i style="background:var(--ink)"></i>6+ 좋음</span>
+    <span><i style="border:1.5px solid var(--ink)"></i>4.5+ 탈 만함</span>
+    <span><i style="background:#b9b1a2"></i>그 아래</span>
+  </div>
+  <div class="sechead"><h3>해변 찾기</h3><span>해역 › 지역 › 해변</span></div>
+  <section class="picker" style="margin-top:0;border-top:0">
+    <div class="crumbs" id="crumbs"></div>
+    <div class="step" id="step"></div>
+    <div class="minimap" id="minimap" hidden></div>
+  </section>
+  <p class="homemeta" id="homeMeta"></p>
+</main>
 
-<section id="result">
-  <div class="empty">해역을 골라 시작하세요.</div>
+<section id="detail" hidden>
+  <button class="backlink" id="backBtn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>전국 추천으로</button>
+  <section id="result"></section>
 </section>
 </div>
 
@@ -354,49 +487,11 @@ dialog#opDlg{max-width:560px;width:94vw}
 </dialog>
 
 <script src="/score.js"></script>
+<script src="/spots.js"></script>
+<script src="/national.js"></script>
+<script src="/map.js"></script>
 <script>
-const SPOTS=[
- {coast:"동해",region:"고성",name:"아야진",lat:38.2680,lon:128.5560,facing:85},
- {coast:"동해",region:"고성",name:"봉포",lat:38.2280,lon:128.5620,facing:90},
- {coast:"동해",region:"속초",name:"속초해변",lat:38.1830,lon:128.6010,facing:90},
- {coast:"동해",region:"속초",name:"외옹치",lat:38.1720,lon:128.6080,facing:100},
- {coast:"동해",region:"양양",name:"설악(물치)",lat:38.1520,lon:128.6180,facing:90},
- {coast:"동해",region:"양양",name:"낙산",lat:38.1210,lon:128.6350,facing:90},
- {coast:"동해",region:"양양",name:"하조대",lat:38.0630,lon:128.6950,facing:90},
- {coast:"동해",region:"양양",name:"기사문",lat:38.0400,lon:128.7050,facing:90},
- {coast:"동해",region:"양양",name:"죽도",lat:38.0233,lon:128.7167,facing:95},
- {coast:"동해",region:"양양",name:"인구",lat:38.0180,lon:128.7185,facing:100},
- {coast:"동해",region:"양양",name:"동산항",lat:38.0100,lon:128.7250,facing:95},
- {coast:"동해",region:"양양",name:"남애",lat:37.9560,lon:128.7690,facing:90},
- {coast:"동해",region:"강릉",name:"사천",lat:37.8480,lon:128.8650,facing:90},
- {coast:"동해",region:"강릉",name:"경포",lat:37.8020,lon:128.9100,facing:90},
- {coast:"동해",region:"강릉",name:"안목",lat:37.7730,lon:128.9490,facing:90},
- {coast:"동해",region:"강릉",name:"남항진",lat:37.7660,lon:128.9520,facing:95},
- {coast:"동해",region:"강릉",name:"정동진",lat:37.6900,lon:129.0350,facing:90},
- {coast:"동해",region:"강릉",name:"금진",lat:37.6180,lon:129.0510,facing:90},
- {coast:"동해",region:"동해·삼척",name:"망상",lat:37.5820,lon:129.0900,facing:80},
- {coast:"동해",region:"동해·삼척",name:"맹방",lat:37.3900,lon:129.2130,facing:95},
- {coast:"동해",region:"영덕",name:"장사",lat:36.4200,lon:129.4200,facing:95},
- {coast:"동해",region:"포항",name:"월포",lat:36.2350,lon:129.3800,facing:90},
- {coast:"동해",region:"포항",name:"용한리",lat:36.1500,lon:129.3900,facing:80},
- {coast:"동해",region:"포항",name:"신항만",lat:36.0600,lon:129.4200,facing:110},
- {coast:"남해",region:"부산",name:"송정",lat:35.1790,lon:129.1990,facing:135},
- {coast:"남해",region:"부산",name:"해운대",lat:35.1590,lon:129.1600,facing:165},
- {coast:"남해",region:"부산",name:"광안리",lat:35.1530,lon:129.1180,facing:180},
- {coast:"남해",region:"부산",name:"다대포",lat:35.0450,lon:128.9660,facing:210},
- {coast:"서해",region:"인천",name:"을왕리",lat:37.4470,lon:126.3720,facing:280},
- {coast:"서해",region:"태안",name:"학암포",lat:36.8600,lon:126.1600,facing:290},
- {coast:"서해",region:"태안",name:"만리포",lat:36.7900,lon:126.1450,facing:270},
- {coast:"서해",region:"태안",name:"몽산포",lat:36.6600,lon:126.3050,facing:250},
- {coast:"서해",region:"보령",name:"대천",lat:36.3200,lon:126.5100,facing:265},
- {coast:"제주",region:"제주시",name:"이호테우",lat:33.4980,lon:126.4530,facing:340},
- {coast:"제주",region:"제주시",name:"협재",lat:33.3940,lon:126.2400,facing:300},
- {coast:"제주",region:"제주시",name:"김녕",lat:33.5580,lon:126.7550,facing:20},
- {coast:"제주",region:"제주시",name:"월정리",lat:33.5560,lon:126.7950,facing:10},
- {coast:"제주",region:"서귀포",name:"중문색달",lat:33.2450,lon:126.4100,facing:190},
- {coast:"제주",region:"서귀포",name:"사계",lat:33.2280,lon:126.3120,facing:200},
- {coast:"제주",region:"서귀포",name:"표선",lat:33.3250,lon:126.8380,facing:150},
-];
+const SPOTS=WAVESPOTS; // /spots.js
 const COAST=[[128.35,38.60],[128.55,38.30],[128.75,38.10],[129.00,37.65],[129.20,37.30],
 [129.35,37.05],[129.42,36.70],[129.43,36.35],[129.57,36.08],[129.42,35.95],[129.45,35.70],
 [129.30,35.50],[129.10,35.15],[128.85,35.08],[128.62,34.97],[128.40,35.05],[128.10,34.90],
@@ -657,12 +752,12 @@ function renderPicker(){
     const rs=regionsOf(selCoast);
     $step.innerHTML=`<h2>${selCoast} · 지역 선택</h2><div class="grid region">`+
       rs.map(r=>`<button data-region="${r.region}">${r.region}<small>${r.spots.length}곳</small></button>`).join("")+`</div>`;
-    drawMini(rs.map(r=>({lat:r.lat,lon:r.lon,label:r.region})), null);
+    drawMini(SPOTS.filter(s=>s.coast===selCoast), selCoast, null);
   } else {
     const spots=SPOTS.filter(s=>s.coast===selCoast&&s.region===selRegion);
     $step.innerHTML=`<h2>${selRegion} · 해변 선택</h2><div class="grid spot">`+
       spots.map(s=>`<button data-spot="${s.name}" aria-pressed="${activeSpot&&activeSpot.name===s.name}">${s.name}</button>`).join("")+`</div>`;
-    drawMini(spots.map(s=>({lat:s.lat,lon:s.lon,name:s.name,label:s.name})), activeSpot);
+    drawMini(spots, selRegion, activeSpot);
   }
 }
 $step.onclick=e=>{
@@ -674,60 +769,14 @@ $step.onclick=e=>{
 };
 
 /* 미니 지도 — 위치 확인 전용, 클릭 없음 */
-function drawMini(points, active){
-  if(!points||!points.length){$mini.hidden=true;return;}
+function drawMini(spots, focus, active){
+  if(!spots||!spots.length){$mini.hidden=true;return;}
   $mini.hidden=false;
-  const zoomed = !!selRegion;
-  const path="M"+COAST.map(([lo,la])=>`${px(lo).toFixed(1)},${py(la).toFixed(1)}`).join("L")+"Z";
-
-  const xs=points.map(p=>px(p.lon)), ys=points.map(p=>py(p.lat));
-  let minX=Math.min(...xs), maxX=Math.max(...xs), minY=Math.min(...ys), maxY=Math.max(...ys);
-  const spanX=maxX-minX, spanY=maxY-minY;
-  const minSpan = zoomed ? 45 : 120;
-  // 해변 단계는 라벨을 오른쪽에 세로로 세우므로 오른쪽 여백을 크게
-  const padL = Math.max(spanX*0.4, minSpan);
-  const padR = zoomed ? Math.max(spanX*0.4, minSpan)+140 : Math.max(spanX*0.6, minSpan);
-  const padY = Math.max(spanY*0.35, minSpan*0.6);
-  let vx=minX-padL, vy=minY-padY, vw=spanX+padL+padR, vh=spanY+padY*2;
-  const targetRatio = 620/380;
-  if(vh/vw < targetRatio){ const need=vw*targetRatio; vy-=(need-vh)/2; vh=need; }
-  else { const need=vh/targetRatio; vx-=(need-vw)/2; vw=need; }
-
-  const scale = 380/vw;
-  const r  = zoomed ? 3/scale : Math.max(1.4, 2.2/scale);
-  const rOn= 4.5/scale;
-  const sw = Math.max(0.5, 1.1/scale);
-  const fs = (zoomed?9.5:9)/scale;
-
-  const dots=points.map(p=>{
-    const on=active&&Math.abs(p.lat-active.lat)<1e-4&&Math.abs(p.lon-active.lon)<1e-4;
-    return `<circle class="dot${on?" on":""}" cx="${px(p.lon).toFixed(1)}" cy="${py(p.lat).toFixed(1)}" r="${(on?rOn:r).toFixed(1)}"/>`;
-  }).join("");
-
-  let labels="";
-  if(zoomed){
-    // 해변 라벨을 위→아래 위경도 순으로 세로 균등 배치하고 리더선으로 점과 연결(겹침 방지)
-    const order=points.map((p,i)=>({p,i,py:ys[i]})).sort((a,b)=>a.py-b.py);
-    const labelX = maxX + 24/scale;             // 라벨 세로줄 x 위치
-    const top=vy+padY*0.4, bottom=vy+vh-padY*0.4;
-    const step=(bottom-top)/Math.max(1,order.length-1);
-    labels=order.map((o,k)=>{
-      const p=o.p, on=active&&Math.abs(p.lat-active.lat)<1e-4&&Math.abs(p.lon-active.lon)<1e-4;
-      const ly = order.length===1 ? (top+bottom)/2 : top+step*k;
-      const dx=px(p.lon), dy=py(p.lat);
-      return `<line class="lead${on?" on":""}" x1="${dx.toFixed(1)}" y1="${dy.toFixed(1)}" x2="${(labelX-2/scale).toFixed(1)}" y2="${ly.toFixed(1)}" stroke-width="${(0.6/scale).toFixed(2)}"/>
-      <text class="dot-lbl${on?" on":""}" x="${labelX.toFixed(1)}" y="${ly.toFixed(1)}" font-size="${fs.toFixed(1)}">${p.label}</text>`;
-    }).join("");
-  } else if(points.length<=10){
-    labels=points.map(p=>p.label?`<text class="dot-lbl" x="${(px(p.lon)+r+3/scale).toFixed(1)}" y="${(py(p.lat)+r*0.7).toFixed(1)}" font-size="${fs.toFixed(1)}">${p.label}</text>`:"").join("");
-  }
-
-  const cap = active ? `${active.name}` : zoomed ? `${selRegion} 해변` : `${selCoast} 지역`;
-  $mini.innerHTML=`<svg viewBox="${vx.toFixed(1)} ${vy.toFixed(1)} ${vw.toFixed(1)} ${vh.toFixed(1)}" role="img" aria-label="위치 지도">
-    <path class="land" style="stroke-width:${sw.toFixed(2)}" d="${path}"/>
-    <ellipse class="land" style="stroke-width:${sw.toFixed(2)}" cx="${px(126.55)}" cy="${py(33.38)}" rx="${0.44*KX*K}" ry="${0.17*K}"/>${labels}${dots}</svg>
-    <span class="cap">${cap}</span>`;
+  const items=spots.map(sp=>{const r=natScore(sp.name);return {name:sp.name,lat:sp.lat,lon:sp.lon,score:r?r.score:null,grade:r?r.grade:"none"};});
+  $mini.innerHTML=WAVEMAP.svg({items,focus,active:active&&active.name})+
+    `<span class="cap">${active?active.name:focus} · ${homeDay==="tomorrow"?"내일":"오늘"} 베스트 점수</span>`;
 }
+$mini.onclick=e=>{const g=e.target.closest(".pin");if(!g)return;const sp=SPOTS.find(s=>s.name===g.dataset.spot);if(sp)pickSpot(sp);};
 
 /* ================= 데이터 로드 ================= */
 /* ---------- 예보 캐시 + 병렬 로딩 ----------
@@ -766,9 +815,9 @@ function applyForecast(sp,fc){
   if(!data.length||data.every(h=>h.wave==null)) throw new Error("이 지점은 파랑 모델 격자 밖입니다. 인근 해변을 골라 보세요.");
 }
 let pickSeq=0;
-async function pickSpot(sp){
+async function pickSpot(sp, opts){
   const seq=++pickSeq;
-  activeSpot=sp; dayIdx=0; renderPicker();
+  activeSpot=sp; dayIdx=(opts&&opts.day)||0; renderPicker(); showDetail(sp);
   const cached=fcMem.get(sp.name), fresh=cached&&Date.now()-cached.at<FC_TTL;
   // 프로필·체크인·예보를 동시에 요청 (예전엔 순서대로 기다려서 느렸음)
   const pfP=loadProfile(sp.name), ciP=liveCheckins(sp.name);
@@ -852,8 +901,8 @@ function renderResult(){
 
   $result.innerHTML=`
   <div class="spotname"><h2>${sp.name}</h2>
-    <span>${sp.coast} · ${sp.region} · 해변이 ${compass(sp.facing)}쪽</span>
-    ${applied?`<span class="tag good">지형 반영</span>`:""}</div>
+    <span class="kicker">${sp.coast} · ${sp.region} · 해변이 ${compass(sp.facing)}쪽${applied?" · 지형 반영":""}</span></div>
+  ${best?`<p class="lede" style="margin:0 0 16px">${dayIdx===0?"오늘":dayIdx===1?"내일":fmtDate(day)} 베스트 — ${WAVENATIONAL.comment({score:best.s,best})}</p>`:""}
   ${alerts.map(a=>`<p class="alert"><b>확인</b> ${a}</p>`).join("")}
   <div class="now">
     <div class="score"><b>${n1(cur.s)}</b><i>${verdict(cur.s)}</i><div class="bd">${bd}</div></div>
@@ -1284,8 +1333,90 @@ function opRenderRows(){
   });
 }
 
+/* ================= 홈: 전국 추천 · 해안선 지도 ================= */
+let natData=null, homeDay="today", mapFocus="", natRanked=null;
+const $home=document.getElementById("home"), $detail=document.getElementById("detail");
+const DOW="일월화수목금토";
+function natScore(name){ if(!natRanked) return null; return natRanked.list.find(r=>r.spot.name===name)||null; }
+function fmtDate(ymd){ const [y,m,d]=ymd.split("-").map(Number); return `${m}.${d} (${DOW[new Date(Date.UTC(y,m-1,d)).getUTCDay()]})`; }
+(function(){ const t=WAVENATIONAL.kst(0); const y=WAVENATIONAL.ymd(t);
+  document.getElementById("issueDate").textContent=`${y.replace(/-/g,".")} ${DOW[t.getUTCDay()]}`;
+  document.getElementById("issueNo").textContent=`전국 ${SPOTS.length}개 해변`; })();
+
+async function loadHome(force){
+  try{
+    natData=await WAVENATIONAL.load({supabase:hasCloud()?cfg():null, force});
+    renderHome();
+  }catch(e){
+    document.getElementById("cover").innerHTML=`<div class="err"><b>전국 예보를 불러오지 못했습니다</b>${e.message}<br>아래 '해변 찾기'로 해변을 직접 골라 보세요.</div>`;
+  }
+}
+function renderHome(){
+  if(!natData) return;
+  natRanked=WAVENATIONAL.rank(natData.computed, homeDay);
+  const L=natRanked.list.filter(r=>r.best), dayWord=homeDay==="tomorrow"?"내일":"오늘";
+  document.querySelectorAll("[data-hday]").forEach(b=>{
+    const d=b.dataset.hday==="tomorrow"?WAVENATIONAL.ymd(WAVENATIONAL.kst(1)):WAVENATIONAL.ymd(WAVENATIONAL.kst(0));
+    b.textContent=`${b.dataset.hday==="tomorrow"?"내일":"오늘"} ${fmtDate(d)}`;
+    b.setAttribute("aria-pressed", String(b.dataset.hday===homeDay)); });
+  const $c=document.getElementById("cover");
+  if(!L.length){
+    $c.innerHTML=`<div class="kicker">${dayWord}</div><p class="lede">오늘 남은 시간대(05–19시)가 없습니다. 내일 예보를 확인하세요.</p>
+      <button class="backlink" data-hday="tomorrow" style="color:var(--accent);font-weight:600">내일 추천 보기 →</button>`;
+  } else {
+    const r=L[0], b=r.best;
+    $c.innerHTML=`<div class="kicker">Cover story · ${dayWord} 전국 1위</div>
+      <div class="cover-head"><div><div class="where">${r.spot.coast} · ${r.spot.region}</div>
+        <h2><button data-go="${r.spot.name}">${r.spot.name}</button></h2></div>
+        <div class="bigscore"><b>${r.score.toFixed(1)}</b><span>${r.verdict}</span></div></div>
+      <p class="lede">${WAVENATIONAL.comment(r)}</p>
+      <dl class="statrow"><div><dt>베스트</dt><dd>${b.hour}시</dd></div><div><dt>파고</dt><dd>${n1(b.wave)}m</dd></div>
+        <div><dt>주기</dt><dd>${n0(b.period)}초</dd></div><div><dt>수온</dt><dd>${n0(b.sst)}°</dd></div></dl>`;
+  }
+  document.getElementById("topTitle").textContent=`${dayWord}의 TOP 10`;
+  document.getElementById("topSub").textContent=homeDay==="tomorrow"?"해변별 베스트 타임 05–19시":"지금 이후 05–19시 베스트";
+  document.getElementById("topList").innerHTML=L.slice(1,10).map((r,i)=>{const b=r.best;
+    return `<li><button data-go="${r.spot.name}"><span class="rk">${String(i+2).padStart(2,"0")}</span>
+      <span><span class="nm">${r.spot.name}<small>${r.spot.region}</small></span>
+      <span class="ln">${b.hour}시 · ${n1(b.wave)}m · ${n0(b.period)}초 · ${WAVENATIONAL.dir8(b.windDir)}풍 ${n0(b.wind)}m/s ${b.rel.label}</span></span>
+      <span class="sc ${r.grade==="great"?"great":""}">${r.score.toFixed(1)}</span></button></li>`;}).join("");
+  renderHomeMap();
+  const t=new Date(natData.at);
+  document.getElementById("homeMeta").textContent=`Open-Meteo 전지구 파랑모델 예측치를 WAVEDECK 점수(파고·주기·바람·스웰각·정돈도, 지형 프로필 반영)로 환산했습니다. ${String(t.getHours()).padStart(2,"0")}:${String(t.getMinutes()).padStart(2,"0")} 기준 · 현장과 차이가 있을 수 있어요.`;
+  if(selCoast) renderPicker();
+}
+function renderHomeMap(){
+  const spots=mapFocus?SPOTS.filter(s=>s.coast===mapFocus):SPOTS;
+  const items=spots.map(sp=>{const r=natScore(sp.name);return {name:sp.name,lat:sp.lat,lon:sp.lon,score:r?r.score:null,grade:r?r.grade:"none"};});
+  document.getElementById("homeMap").innerHTML=WAVEMAP.svg({items,focus:mapFocus||null,labelTop:6});
+  document.querySelectorAll("[data-mfocus]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.mfocus===mapFocus)));
+}
+$home.addEventListener("click",e=>{
+  const d=e.target.closest("[data-hday]"); if(d){ homeDay=d.dataset.hday; renderHome(); return; }
+  const f=e.target.closest("[data-mfocus]"); if(f){ mapFocus=f.dataset.mfocus; renderHomeMap(); return; }
+  const g=e.target.closest("[data-go]")||e.target.closest("#homeMap .pin");
+  if(g){ const sp=SPOTS.find(s=>s.name===(g.dataset.go||g.dataset.spot)); if(sp) pickSpot(sp,{day:homeDay==="tomorrow"?1:0}); }
+});
+document.getElementById("homeMap").addEventListener("keydown",e=>{
+  if((e.key==="Enter"||e.key===" ")&&e.target.closest(".pin")){ e.preventDefault(); e.target.closest(".pin").dispatchEvent(new MouseEvent("click",{bubbles:true})); }});
+function showDetail(sp){
+  $home.hidden=true; $detail.hidden=false; window.scrollTo(0,0);
+  const u=new URL(location.href); if(u.searchParams.get("spot")!==sp.name){ u.searchParams.set("spot",sp.name); history.pushState({spot:sp.name},"",u); }
+}
+function showHome(push){
+  $detail.hidden=true; $home.hidden=false; activeSpot=null; pickSeq++;
+  if(push){ const u=new URL(location.href); u.searchParams.delete("spot"); history.pushState({},"",u); }
+  renderHome(); window.scrollTo(0,0);
+}
+document.getElementById("backBtn").onclick=()=>showHome(true);
+document.getElementById("homeLink").onclick=e=>{ e.preventDefault(); showHome(true); };
+window.addEventListener("popstate",()=>{ const n=new URL(location.href).searchParams.get("spot"); const sp=n&&SPOTS.find(s=>s.name===n);
+  if(sp){ activeSpot=sp; pickSpot(sp); } else showHome(false); });
+
 renderPicker();
 applyAdmin();
+loadHome();
+{ const n=new URL(location.href).searchParams.get("spot"); const sp=n&&SPOTS.find(s=>s.name===n); if(sp) pickSpot(sp); }
 checkOpHash();
 if(!LS.get("surf.introSeen", false)) openIntro();
 </script>
