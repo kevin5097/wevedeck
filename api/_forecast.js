@@ -1,8 +1,10 @@
 // WAVEDECK 일일 파도 카드 — 예보 수집 + 점수
 // 점수는 앱과 같은 엔진(/score.js)을 그대로 사용한다. 지형 프로필(Supabase)도 앱과 동일하게 반영.
 import '../score.js';
+import '../national.js';
 
 const S = globalThis.WAVESCORE;
+const N = globalThis.WAVENATIONAL;
 
 export const BEACHES = [
   // spot = 앱(index.html SPOTS)의 해변 이름(프로필 키), 좌표·facing 동일
@@ -88,13 +90,19 @@ export async function getForecast(date = kstDate(1)) {
         wind: ws, windDir: wd, sst: mh.sea_surface_temperature?.[k], ...sc };
     });
 
-    const best = S.bestOfDay(rows.filter((r) => r.date === date));
+    // 토요일판은 '주말판' — 토·일 중 가장 좋은 시간
+    const dates = [date];
+    if (N.dow(date) === 6) { const [y, m, d] = date.split('-').map(Number); dates.push(new Date(Date.UTC(y, m - 1, d + 1)).toISOString().slice(0, 10)); }
+    let best = null;
+    for (const dt of dates) { const b = S.bestOfDay(rows.filter((r) => r.date === dt)); if (b && (!best || b.s > best.s)) best = b; }
     const key = S.verdictKey(best?.s ?? null);
     return {
       ...b,
       hasProfile: !!pf,
       best,
       hour: best?.hour ?? null,
+      dayTag: best && dates.length > 1 ? N.DOW[N.dow(best.date)] : '',
+      comment: best ? N.comment({ score: best.s, best }) : '',
       wave: best?.wave ?? null,
       period: best?.period ?? null,
       sst: best?.sst ?? null,
@@ -110,25 +118,34 @@ export async function getForecast(date = kstDate(1)) {
 
 export const f1 = (x, unit) => (x == null ? '-' : `${x.toFixed(1)}${unit}`);
 export const f0 = (x, unit) => (x == null ? '-' : `${Math.round(x)}${unit}`);
-export const hh = (h) => (h == null ? '-' : `${String(h).padStart(2, '0')}시`);
+export const hh = (h, day) => (h == null ? '-' : `${day ? day + ' ' : ''}${String(h).padStart(2, '0')}시`);
+export const edition = (date) => ({ label: N.issueLabel(date), weekend: N.dow(date) === 6 });
+export const isExtra = (r) => N.isExtra(r);
 
 export function buildCaption(date, rows) {
   const { long } = dateLabel(date);
-  const best = [...rows].filter((r) => r.score != null).sort((a, b) => b.score - a.score)[0];
+  const ed = edition(date);
+  const sorted = [...rows].filter((r) => r.score != null).sort((a, b) => b.score - a.score);
+  const top = sorted[0];
+  const extra = isExtra(top);
+  const head = `WAVEDECK ${ed.label} · ${long}${ed.weekend ? ' 주말판' : ''}${extra ? ' · 호외' : ''}`;
+  const cover = top ? `[커버] ${top.name}(${top.region}) ${top.score.toFixed(1)} ${top.verdict}\n${top.dayTag ? top.dayTag + '요일 ' : ''}${top.comment}` : '';
   const lines = rows.map((r) =>
     r.score == null
-      ? `${r.name}(${r.region}) 자료 없음`
-      : `${r.name}(${r.region}) ${hh(r.hour)} ${f1(r.wave, 'm')} · ${f0(r.period, 's')} · ${r.windText}${r.offshore ? '(오프쇼어)' : ''} → ${r.score.toFixed(1)} ${r.verdict}`
+      ? `${r.name} — 자료 없음`
+      : `${r.name} ${hh(r.hour, r.dayTag)} · ${f1(r.wave, 'm')} ${f0(r.period, '초')} · ${r.windText}${r.offshore ? ' 오프쇼어' : ''} → ${r.score.toFixed(1)}`
   );
-  const tags = '#서핑 #서핑예보 #파도 #양양서핑 #죽도해변 #설악해변 #만리포 #송정해수욕장 #중문색달해변 #wavedeck #surfkorea';
+  const tags = '#서핑 #서핑예보 #파도 #양양서핑 #죽도해변 #설악해변 #만리포 #송정해수욕장 #중문색달해변 #wavedeck #파도일간지';
   return [
-    `🌊 ${long} 파도 — WAVEDECK`,
+    head,
     '',
+    cover,
+    '',
+    `— 해변별 베스트 타임${ed.weekend ? ' (토·일)' : ''} —`,
     ...lines,
     '',
-    best ? `👉 내일 추천: ${best.name} ${hh(best.hour)} (${best.score.toFixed(1)}점)` : '',
-    '해변별 가장 좋은 시간대(05~19시) 기준 · Open-Meteo 모델 예보라 현장과 차이가 있을 수 있어요.',
-    '실시간 체크인은 프로필 링크에서 🏄',
+    '현장 통신원 제보는 프로필 링크에서. 예보가 빗나가면 다음 호에 정정합니다.',
+    'Open-Meteo 예측치 기반 · 매일 오후 5시 발행',
     '',
     tags,
   ].filter((l, i, a) => !(l === '' && a[i - 1] === '')).join('\n');

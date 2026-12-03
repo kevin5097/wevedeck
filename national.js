@@ -64,19 +64,37 @@
     });
   }
 
-  /* day: "today" | "tomorrow". 오늘은 지금 이후(05~19시)만, 내일은 앱 '가장 좋은 시간대'와 동일 */
+  /* 발행 규칙 (브랜드 가이드) — 매일 17:00 발행, 다음 날 판. 창간호 = 2026-12-04판 */
+  const LAUNCH = Date.UTC(2026, 11, 4), PUB_HOUR = 17;
+  const DOW = "일월화수목금토";
+  function issueNo(dateYmd) { const [y, m, d] = dateYmd.split("-").map(Number); return Math.round((Date.UTC(y, m - 1, d) - LAUNCH) / 86400e3) + 1; }
+  function issueLabel(dateYmd) { const n = issueNo(dateYmd); return n >= 1 ? `제${n}호` : "창간 준비호"; }
+  /* 지금 나와 있는 최신 호의 날짜: 17시 이후면 내일판, 아니면 오늘판 */
+  function currentEdition() { const t = kst(0); return t.getUTCHours() >= PUB_HOUR ? ymd(kst(1)) : ymd(t); }
+  function dow(dateYmd) { const [y, m, d] = dateYmd.split("-").map(Number); return new Date(Date.UTC(y, m - 1, d)).getUTCDay(); }
+  /* 이번 주말(토·일) 중 예보 범위(오늘~3일 뒤) 안에 있는 날짜 */
+  function weekendDates() { const out = []; for (let i = 0; i < 4; i++) { const d = ymd(kst(i)); const w = dow(d); if (w === 6 || w === 0) out.push(d); if (w === 0) break; } return out; }
+  /* 호외: 1위가 1.8m 이상의 큰 파도이면서 아주 좋음(7.5+) */
+  const isExtra = (r) => !!(r && r.best && r.best.wave != null && r.best.wave >= 1.8 && r.score >= 7.5);
+
+  /* day: "today" | "tomorrow" | "weekend". 오늘은 지금 이후(05~19시)만, 내일은 앱 '가장 좋은 시간대'와 동일 */
   function rank(computed, day) {
     const S = root.WAVESCORE;
-    const today = ymd(kst(0)), date = day === "tomorrow" ? ymd(kst(1)) : today;
+    const today = ymd(kst(0));
+    const dates = day === "weekend" ? weekendDates() : [day === "tomorrow" ? ymd(kst(1)) : today];
     const nowH = kst(0).getUTCHours();
     const list = computed.map(({ spot, rows, hasProfile }) => {
-      let cand = rows.filter((r) => r.date === date);
-      if (day !== "tomorrow") cand = cand.filter((r) => r.hour >= nowH);
-      const best = S.bestOfDay(cand);
+      let best = null;
+      for (const date of dates) {
+        let cand = rows.filter((r) => r.date === date);
+        if (date === today) cand = cand.filter((r) => r.hour >= nowH);
+        const b = S.bestOfDay(cand);
+        if (b && (!best || b.s > best.s)) best = b;
+      }
       return { spot, best, hasProfile, score: best ? best.s : null, verdict: S.verdict(best ? best.s : null), grade: S.verdictKey(best ? best.s : null) };
     });
     list.sort((a, b) => (b.score ?? -1) - (a.score ?? -1));
-    return { date, list, remaining: list.some((r) => r.best) };
+    return { date: dates[0], dates, list, remaining: list.some((r) => r.best) };
   }
 
   /* 사람이 읽는 한 줄 코멘트 — 수치에서 자동 생성 (지어내는 내용 없음) */
@@ -102,5 +120,5 @@
     return { at: raw.at, computed: compute(spots, raw) };
   }
 
-  root.WAVENATIONAL = { load, rank, comment, dir8, kst, ymd };
+  root.WAVENATIONAL = { load, rank, comment, dir8, kst, ymd, issueNo, issueLabel, currentEdition, weekendDates, isExtra, dow, DOW, PUB_HOUR };
 })(typeof globalThis !== "undefined" ? globalThis : window);

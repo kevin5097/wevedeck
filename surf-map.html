@@ -52,10 +52,10 @@ h2{font-family:var(--serif);font-weight:900;font-size:22px;border-bottom:2px sol
 </head>
 <body>
 <div class="wrap">
-  <header class="mast"><div class="mt"><h1><a href="/">WAVEDECK</a></h1><span>해안선 지도</span></div><a class="back" href="/">← 전국 추천</a></header>
+  <header class="mast"><div class="mt"><h1><a href="/">WAVEDECK</a></h1><span id="ed">해안선 지도</span></div><a class="back" href="/">← 전국 추천</a></header>
   <div class="layout">
     <section class="mapcol">
-      <div class="tog" role="group" aria-label="날짜"><button data-day="today" aria-pressed="true">오늘</button><button data-day="tomorrow" aria-pressed="false">내일</button></div>
+      <div class="tog" role="group" aria-label="날짜"><button data-day="today" aria-pressed="true">오늘</button><button data-day="tomorrow" aria-pressed="false">내일</button><button data-day="weekend" aria-pressed="false" hidden>주말판</button></div>
       <div class="chips"><button data-f="" aria-pressed="true">전국</button><button data-f="동해">동해</button><button data-f="남해">남해</button><button data-f="서해">서해</button><button data-f="제주">제주</button></div>
       <div id="map"><p class="loading">전국 해변 예보를 불러오는 중…</p></div>
       <div class="legend">
@@ -81,23 +81,25 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",
 const go=name=>`/?spot=${encodeURIComponent(name)}`;
 function render(){
   ranked=WAVENATIONAL.rank(nat.computed, day);
-  const by=new Map(ranked.list.map(r=>[r.spot.name,r]));
+  const by=new Map(ranked.list.map(r=>[r.spot.name,r])); const wk=day==="weekend"; const dw=r=>wk&&r.best?WAVENATIONAL.DOW[WAVENATIONAL.dow(r.best.date)]+" ":"";
   const spots=focus?WAVESPOTS.filter(s=>s.coast===focus):WAVESPOTS;
   document.getElementById("map").innerHTML=WAVEMAP.svg({focus:focus||null,labelTop:8,items:spots.map(s=>{const r=by.get(s.name);return {name:s.name,lat:s.lat,lon:s.lon,score:r?r.score:null,grade:r?r.grade:"none"};})});
   const regions=[...new Set(spots.map(s=>s.coast+"|"+s.region))];
   document.getElementById("list").innerHTML=regions.map(k=>{const [c,rg]=k.split("|");
     const rows=spots.filter(s=>s.coast===c&&s.region===rg).map(s=>by.get(s.name)).sort((a,b)=>(b.score??-1)-(a.score??-1));
-    return `<div class="region"><h3>${esc(c)} · ${esc(rg)}</h3><ul>${rows.map(r=>`<li><a href="${go(r.spot.name)}"><span><b>${esc(r.spot.name)}</b><small>${r.best?`${r.best.hour}시 · ${r.best.wave.toFixed(1)}m · ${Math.round(r.best.period)}초 · ${r.best.rel.label}`:"남은 시간대 없음"}</small></span><em class="${r.grade==="great"?"great":""}">${r.score==null?"–":r.score.toFixed(1)}</em></a></li>`).join("")}</ul></div>`;}).join("");
-  document.getElementById("listTitle").textContent=`${day==="tomorrow"?"내일":"오늘"} 지역별 점수`;
+    return `<div class="region"><h3>${esc(c)} · ${esc(rg)}</h3><ul>${rows.map(r=>`<li><a href="${go(r.spot.name)}"><span><b>${esc(r.spot.name)}</b><small>${r.best?`${dw(r)}${r.best.hour}시 · ${r.best.wave.toFixed(1)}m · ${Math.round(r.best.period)}초 · ${r.best.rel.label}`:"남은 시간대 없음"}</small></span><em class="${r.grade==="great"?"great":""}">${r.score==null?"–":r.score.toFixed(1)}</em></a></li>`).join("")}</ul></div>`;}).join("");
+  document.getElementById("listTitle").textContent=`${wk?"주말판":day==="tomorrow"?"내일":"오늘"} 지역별 점수`;
   document.querySelectorAll("[data-day]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.day===day)));
   document.querySelectorAll("[data-f]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.f===focus)));
-  document.getElementById("note").textContent=(day==="tomorrow"?"해변별 베스트 타임 05–19시":"지금 이후 05–19시 베스트")+" · Open-Meteo 예측치를 WAVEDECK 점수로 환산. 현장과 차이가 있을 수 있어요.";
+  document.getElementById("note").textContent=(wk?"토·일 중 베스트 타임":day==="tomorrow"?"해변별 베스트 타임 05–19시":"지금 이후 05–19시 베스트")+" · 매일 오후 5시 발행 · Open-Meteo 예측치를 WAVEDECK 점수로 환산했습니다. 예보가 빗나가면 다음 호에 정정합니다.";
 }
 document.addEventListener("click",e=>{
   const d=e.target.closest("[data-day]"); if(d){day=d.dataset.day;render();return;}
   const f=e.target.closest("[data-f]"); if(f){focus=f.dataset.f;render();return;}
   const p=e.target.closest("#map .pin"); if(p) location.href=go(p.dataset.spot);
 });
+{ const ed=WAVENATIONAL.currentEdition(), w=WAVENATIONAL.weekendDates(); document.getElementById("ed").textContent=`해안선 지도 · ${WAVENATIONAL.issueLabel(ed)}`;
+  const wb=document.querySelector('[data-day="weekend"]'); if(w.length){ wb.hidden=false; wb.textContent="주말판 "+w.map(d=>WAVENATIONAL.DOW[WAVENATIONAL.dow(d)]).join("·"); } }
 WAVENATIONAL.load({supabase:SB}).then(v=>{nat=v;render();}).catch(e=>{document.getElementById("map").innerHTML=`<p class="loading">예보를 불러오지 못했습니다: ${esc(e.message)}</p>`;});
 </script>
 </body>

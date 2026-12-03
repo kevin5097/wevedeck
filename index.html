@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f3efe6">
-<title>WAVEDECK — 실시간 서핑 체크인</title>
+<title>WAVEDECK — 국내 파도 일간지</title>
 <link rel="preconnect" href="https://marine-api.open-meteo.com" crossorigin>
 <link rel="preconnect" href="https://api.open-meteo.com" crossorigin>
 <link rel="preconnect" href="https://lgrgsvoxdzzbbrxbnalx.supabase.co" crossorigin>
@@ -394,6 +394,7 @@ table.board-tbl tr.me{background:rgba(194,59,34,.06)}
   <div class="daytog" role="group" aria-label="날짜">
     <button data-hday="today" aria-pressed="true">오늘</button>
     <button data-hday="tomorrow" aria-pressed="false">내일</button>
+    <button data-hday="weekend" aria-pressed="false" hidden>주말판</button>
   </div>
   <section class="cover" id="cover"><div class="loading">전국 해변 예보를 불러오는 중…</div></section>
   <div class="sechead"><h3 id="topTitle">TOP 10</h3><span id="topSub"></span></div>
@@ -447,8 +448,8 @@ table.board-tbl tr.me{background:rgba(194,59,34,.06)}
     </div>
     <div class="introrow">
       <span class="ico" style="color:var(--swell)">◉</span>
-      <div><b>실시간 체크인</b>
-        <p>모델이 못 잡는 이웃 해변의 차이는 <b>현장 사람들의 체크인</b>으로 메웁니다. 지금 어디에 몇 명이,
+      <div><b>현장 통신</b>
+        <p>모델이 못 잡는 이웃 해변의 차이는 <b>현장 통신원(서퍼)들의 제보</b>으로 메웁니다. 지금 어디에 몇 명이,
            탈 만한지·붐비는지 투표가 쌓이고 4시간 유효합니다. 해변 반경 안이면 '현장 인증'으로 올라가
            더 믿을 만한 신호가 됩니다. 지역 화면에서 해변끼리 비교해 좋은 쪽으로 옮겨 타세요.</p></div>
     </div>
@@ -776,7 +777,7 @@ function drawMini(spots, focus, active){
   $mini.hidden=false;
   const items=spots.map(sp=>{const r=natScore(sp.name);return {name:sp.name,lat:sp.lat,lon:sp.lon,score:r?r.score:null,grade:r?r.grade:"none"};});
   $mini.innerHTML=WAVEMAP.svg({items,focus,active:active&&active.name})+
-    `<span class="cap">${active?active.name:focus} · ${homeDay==="tomorrow"?"내일":"오늘"} 베스트 점수</span>`;
+    `<span class="cap">${active?active.name:focus} · ${homeDay==="weekend"?"주말":homeDay==="tomorrow"?"내일":"오늘"} 베스트 점수</span>`;
 }
 $mini.onclick=e=>{const g=e.target.closest(".pin");if(!g)return;const sp=SPOTS.find(s=>s.name===g.dataset.spot);if(sp)pickSpot(sp);};
 
@@ -1055,12 +1056,12 @@ function renderCheckin(sp,cur){
     body=checkinCardBody(sum);
   } else {
     // 예시 프리뷰: 실제와 같은 레이아웃을 흐리게, "예시" 배지와 함께
-    body=`<p class="ci-empty">아직 이 해변에 올라온 체크인이 없어요. 현장이라면 <b>첫 번째로 남겨보세요.</b> (4시간 유효)</p>
+    body=`<p class="ci-empty">아직 이 해변 현장 통신이 없어요. 지금 바다에 있다면 <b>첫 통신원이 되어 주세요.</b> (4시간 유효)</p>
       <div class="ci-sample"><span class="sample-badge">예시</span>${checkinCardBody(SAMPLE_CHECKIN)}</div>
-      <p class="ci-sample-cap">체크인이 쌓이면 위처럼 보입니다.</p>`;
+      <p class="ci-sample-cap">통신이 쌓이면 위처럼 보입니다.</p>`;
   }
-  box.innerHTML=`<h3>실시간 체크인${hasCloud()?'':'<span class="synced off">이 기기</span>'}
-    <button class="mini" id="ciNew">체크인</button></h3>
+  box.innerHTML=`<h3>현장 통신${hasCloud()?'':'<span class="synced off">이 기기</span>'}
+    <button class="mini" id="ciNew">통신 보내기</button></h3>
     <div id="ciForm"></div>${body}`;
   const nb=document.getElementById("ciNew");
   if(nb) nb.onclick=()=>openCheckinForm(sp,cur);
@@ -1081,7 +1082,7 @@ function openCheckinForm(sp,cur){
     <label>사람${btns("crowd",["한산","보통","붐빔"])}</label>
     <label>한줄<input id="ciNote" type="text" maxlength="50" placeholder="예: 셋업 남쪽이 깔끔, 바람 곧 들어올 듯"></label>
     <p class="hint" id="ciGeo">위치를 확인하면 '현장 인증'으로 올라갑니다.</p>
-    <div class="btns"><button id="ciCancel">취소</button><button id="ciSave" class="primary">체크인 올리기</button></div>
+    <div class="btns"><button id="ciCancel">취소</button><button id="ciSave" class="primary">통신 보내기</button></div>
   </div>`;
   const picked={rideable:null,size:null,cond:null,crowd:null};
   document.querySelectorAll("#ciForm .pick").forEach(g=>g.onclick=e=>{
@@ -1108,7 +1109,7 @@ function openCheckinForm(sp,cur){
       verified,dist_m:dist,
       model:{wave:cur.wave??null,period:cur.period??null,score:cur.s??null}};
     const res=await addCheckin(entry);
-    if(!res.ok&&res.rate){ alert("이 해변에는 30분에 한 번만 체크인할 수 있습니다."); btn.textContent="체크인 올리기"; return; }
+    if(!res.ok&&res.rate){ alert("이 해변에는 30분에 한 번만 통신을 보낼 수 있습니다."); btn.textContent="통신 보내기"; return; }
     checkinCache=await liveCheckins(sp.name);
     renderCheckin(sp,cur); renderBoard(sp);
   };
@@ -1118,7 +1119,7 @@ function openCheckinForm(sp,cur){
 async function renderBoard(sp){
   const box=document.getElementById("boardBox");
   const peers=SPOTS.filter(s=>s.coast===sp.coast&&s.region===sp.region);
-  box.innerHTML=`<h3>${sp.region} 지금 어디가 좋나 <span class="hint" style="margin-left:6px;font-weight:400">현장 체크인 기준</span></h3>
+  box.innerHTML=`<h3>${sp.region} 지금 어디가 좋나 <span class="hint" style="margin-left:6px;font-weight:400">현장 통신 기준</span></h3>
     <p class="hint" id="boardLoading">불러오는 중…</p>`;
   const board = await liveBoard(peers.map(s=>s.name));
   const rows=peers.map(s=>{
@@ -1138,8 +1139,8 @@ async function renderBoard(sp){
       {live:1,good:0,bad:1,ver:0,crowd:1},
     ];
     const demoRows=sample.map((s,i)=>({s,...(demo[i]||demo[3])}));
-    box.innerHTML=`<h3>${sp.region} 지금 어디가 좋나 <span class="hint" style="margin-left:6px;font-weight:400">현장 체크인 기준</span></h3>
-      <p class="ci-empty">아직 이 지역에 올라온 체크인이 없어요. 몇 명만 남겨도 <b>어디가 좋은지 바로 비교</b>됩니다.</p>
+    box.innerHTML=`<h3>${sp.region} 지금 어디가 좋나 <span class="hint" style="margin-left:6px;font-weight:400">현장 통신 기준</span></h3>
+      <p class="ci-empty">아직 이 지역 현장 통신이 없어요. 통신원 몇 명만 있어도 <b>어디가 좋은지 바로 비교</b>됩니다.</p>
       <div class="ci-sample"><span class="sample-badge">예시</span>
       <table class="board-tbl"><thead><tr><th>해변</th><th>현장</th><th>탈만/별로</th><th>혼잡</th></tr></thead><tbody>
       ${demoRows.map((r,i)=>`<tr class="${i===0?'me':''}">
@@ -1149,10 +1150,10 @@ async function renderBoard(sp){
         <td>${r.crowd?`<span class="bad">${r.crowd}</span>`:'여유'}</td>
       </tr>`).join("")}
       </tbody></table></div>
-      <p class="ci-sample-cap">체크인이 쌓이면 위처럼 해변끼리 비교됩니다. 📍는 현장 인증 수.</p>`;
+      <p class="ci-sample-cap">통신이 쌓이면 위처럼 해변끼리 비교됩니다. 📍는 현장 인증 수.</p>`;
     return;
   }
-  box.innerHTML=`<h3>${sp.region} 지금 어디가 좋나 <span class="hint" style="margin-left:6px;font-weight:400">현장 체크인 기준</span></h3>
+  box.innerHTML=`<h3>${sp.region} 지금 어디가 좋나 <span class="hint" style="margin-left:6px;font-weight:400">현장 통신 기준</span></h3>
     <table class="board-tbl"><thead><tr><th>해변</th><th>현장</th><th>탈만/별로</th><th>혼잡</th></tr></thead><tbody>
     ${rows.map(r=>`<tr class="${r.s.name===sp.name?'me':''} ${r.live?'':'dim'}">
       <td>${r.s.name}${r.s.name===sp.name?' <small>현재</small>':''}</td>
@@ -1161,7 +1162,7 @@ async function renderBoard(sp){
       <td>${r.crowd?`<span class="bad">${r.crowd}</span>`:r.live?'여유':'–'}</td>
     </tr>`).join("")}
     </tbody></table>
-    <p class="hint" style="margin-top:8px">📍는 해변 반경 안에서 인증된 체크인 수입니다. 인증 수가 많은 곳이 더 믿을 만합니다.</p>`;
+    <p class="hint" style="margin-top:8px">📍는 해변 반경 안에서 인증된 통신 수입니다. 인증 수가 많은 곳이 더 믿을 만합니다.</p>`;
 }
 
 /* ================= 그래프 ================= */
@@ -1341,9 +1342,9 @@ const $home=document.getElementById("home"), $detail=document.getElementById("de
 const DOW="일월화수목금토";
 function natScore(name){ if(!natRanked) return null; return natRanked.list.find(r=>r.spot.name===name)||null; }
 function fmtDate(ymd){ const [y,m,d]=ymd.split("-").map(Number); return `${m}.${d} (${DOW[new Date(Date.UTC(y,m-1,d)).getUTCDay()]})`; }
-(function(){ const t=WAVENATIONAL.kst(0); const y=WAVENATIONAL.ymd(t);
-  document.getElementById("issueDate").textContent=`${y.replace(/-/g,".")} ${DOW[t.getUTCDay()]}`;
-  document.getElementById("issueNo").textContent=`전국 ${SPOTS.length}개 해변`; })();
+(function(){ const ed=WAVENATIONAL.currentEdition();
+  document.getElementById("issueNo").textContent=`${WAVENATIONAL.issueLabel(ed)} · ${fmtDate(ed)}판`;
+  document.getElementById("issueDate").textContent="매일 오후 5시 발행"; })();
 
 async function loadHome(force){
   try{
@@ -1356,35 +1357,40 @@ async function loadHome(force){
 function renderHome(){
   if(!natData) return;
   natRanked=WAVENATIONAL.rank(natData.computed, homeDay);
-  const L=natRanked.list.filter(r=>r.best), dayWord=homeDay==="tomorrow"?"내일":"오늘";
-  document.querySelectorAll("[data-hday]").forEach(b=>{
-    const d=b.dataset.hday==="tomorrow"?WAVENATIONAL.ymd(WAVENATIONAL.kst(1)):WAVENATIONAL.ymd(WAVENATIONAL.kst(0));
-    b.textContent=`${b.dataset.hday==="tomorrow"?"내일":"오늘"} ${fmtDate(d)}`;
-    b.setAttribute("aria-pressed", String(b.dataset.hday===homeDay)); });
+  const L=natRanked.list.filter(r=>r.best), wk=homeDay==="weekend";
+  const dayWord=wk?"주말":homeDay==="tomorrow"?"내일":"오늘";
+  const dayOf=r=>wk&&r.best?`${DOW[WAVENATIONAL.dow(r.best.date)]} `:"";
+  const wkd=WAVENATIONAL.weekendDates();
+  document.querySelectorAll("#home .daytog [data-hday]").forEach(b=>{
+    const k=b.dataset.hday;
+    if(k==="weekend"){ b.hidden=!wkd.length; b.textContent=`주말판 ${wkd.map(d=>DOW[WAVENATIONAL.dow(d)]).join("·")}`; }
+    else { const d=WAVENATIONAL.ymd(WAVENATIONAL.kst(k==="tomorrow"?1:0)); b.textContent=`${k==="tomorrow"?"내일":"오늘"} ${fmtDate(d)}`; }
+    b.setAttribute("aria-pressed", String(k===homeDay)); });
   const $c=document.getElementById("cover");
   if(!L.length){
     $c.innerHTML=`<div class="kicker">${dayWord}</div><p class="lede">오늘 남은 시간대(05–19시)가 없습니다. 내일 예보를 확인하세요.</p>
       <button class="backlink" data-hday="tomorrow" style="color:var(--accent);font-weight:600">내일 추천 보기 →</button>`;
   } else {
     const r=L[0], b=r.best;
-    $c.innerHTML=`<div class="kicker">Cover story · ${dayWord} 전국 1위</div>
+    const extra=WAVENATIONAL.isExtra(r);
+    $c.innerHTML=`<div class="kicker">${extra?"호외 · 큰 파도 소식":`Cover story · ${dayWord} 전국 1위`}</div>
       <div class="cover-head"><div><div class="where">${r.spot.coast} · ${r.spot.region}</div>
         <h2><button data-go="${r.spot.name}">${r.spot.name}</button></h2></div>
         <div class="bigscore"><b>${r.score.toFixed(1)}</b><span>${r.verdict}</span></div></div>
-      <p class="lede">${WAVENATIONAL.comment(r)}</p>
-      <dl class="statrow"><div><dt>베스트</dt><dd>${b.hour}시</dd></div><div><dt>파고</dt><dd>${n1(b.wave)}m</dd></div>
+      <p class="lede">${dayOf(r)}${WAVENATIONAL.comment(r)}</p>
+      <dl class="statrow"><div><dt>베스트</dt><dd>${dayOf(r)}${b.hour}시</dd></div><div><dt>파고</dt><dd>${n1(b.wave)}m</dd></div>
         <div><dt>주기</dt><dd>${n0(b.period)}초</dd></div><div><dt>수온</dt><dd>${n0(b.sst)}°</dd></div></dl>`;
   }
   document.getElementById("topTitle").textContent=`${dayWord}의 TOP 10`;
-  document.getElementById("topSub").textContent=homeDay==="tomorrow"?"해변별 베스트 타임 05–19시":"지금 이후 05–19시 베스트";
+  document.getElementById("topSub").textContent=wk?"토·일 중 베스트 타임 05–19시":homeDay==="tomorrow"?"해변별 베스트 타임 05–19시":"지금 이후 05–19시 베스트";
   document.getElementById("topList").innerHTML=L.slice(1,10).map((r,i)=>{const b=r.best;
     return `<li><button data-go="${r.spot.name}"><span class="rk">${String(i+2).padStart(2,"0")}</span>
       <span><span class="nm">${r.spot.name}<small>${r.spot.region}</small></span>
-      <span class="ln">${b.hour}시 · ${n1(b.wave)}m · ${n0(b.period)}초 · ${WAVENATIONAL.dir8(b.windDir)}풍 ${n0(b.wind)}m/s ${b.rel.label}</span></span>
+      <span class="ln">${dayOf(r)}${b.hour}시 · ${n1(b.wave)}m · ${n0(b.period)}초 · ${WAVENATIONAL.dir8(b.windDir)}풍 ${n0(b.wind)}m/s ${b.rel.label}</span></span>
       <span class="sc ${r.grade==="great"?"great":""}">${r.score.toFixed(1)}</span></button></li>`;}).join("");
   renderHomeMap();
   const t=new Date(natData.at);
-  document.getElementById("homeMeta").textContent=`Open-Meteo 전지구 파랑모델 예측치를 WAVEDECK 점수(파고·주기·바람·스웰각·정돈도, 지형 프로필 반영)로 환산했습니다. ${String(t.getHours()).padStart(2,"0")}:${String(t.getMinutes()).padStart(2,"0")} 기준 · 현장과 차이가 있을 수 있어요.`;
+  document.getElementById("homeMeta").textContent=`WAVEDECK은 매일 오후 5시에 다음 날 판을 발행합니다. Open-Meteo 파랑모델 예측치를 WAVEDECK 점수(파고·주기·바람·스웰각·정돈도, 지형 프로필 반영)로 환산했고, ${String(t.getHours()).padStart(2,"0")}:${String(t.getMinutes()).padStart(2,"0")} 기준입니다. 예보가 빗나가면 다음 호에 정정합니다.`;
   if(selCoast) renderPicker();
 }
 function renderHomeMap(){
@@ -1397,7 +1403,11 @@ $home.addEventListener("click",e=>{
   const d=e.target.closest("[data-hday]"); if(d){ homeDay=d.dataset.hday; renderHome(); return; }
   const f=e.target.closest("[data-mfocus]"); if(f){ mapFocus=f.dataset.mfocus; renderHomeMap(); return; }
   const g=e.target.closest("[data-go]")||e.target.closest("#homeMap .pin");
-  if(g){ const sp=SPOTS.find(s=>s.name===(g.dataset.go||g.dataset.spot)); if(sp) pickSpot(sp,{day:homeDay==="tomorrow"?1:0}); }
+  if(g){ const sp=SPOTS.find(s=>s.name===(g.dataset.go||g.dataset.spot)); if(!sp) return;
+    let day=homeDay==="tomorrow"?1:0;
+    if(homeDay==="weekend"){ const r=natScore(sp.name); const d=r&&r.best?r.best.date:WAVENATIONAL.weekendDates()[0];
+      const [y,m,dd]=d.split("-").map(Number); const t=WAVENATIONAL.kst(0); day=Math.round((Date.UTC(y,m-1,dd)-Date.UTC(t.getUTCFullYear(),t.getUTCMonth(),t.getUTCDate()))/864e5); }
+    pickSpot(sp,{day}); }
 });
 document.getElementById("homeMap").addEventListener("keydown",e=>{
   if((e.key==="Enter"||e.key===" ")&&e.target.closest(".pin")){ e.preventDefault(); e.target.closest(".pin").dispatchEvent(new MouseEvent("click",{bubbles:true})); }});
