@@ -14,7 +14,7 @@ export async function GET(req) {
       date,
       caption: buildCaption(date, rows),
       image_url: `${url.origin}/api/card?date=${date}&v=${Date.now()}`,
-      rows: rows.map(({ name, region, wave, period, windText, sst, score, offshore }) => ({ name, region, wave, period, wind: windText, sst, score, offshore })),
+      rows: rows.map(({ name, region, hour, wave, period, windText, sst, score, verdict, offshore, hasProfile }) => ({ name, region, hour, wave, period, wind: windText, sst, score, verdict, offshore, hasProfile })),
     };
     return new Response(JSON.stringify(body), {
       headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' },

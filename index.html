@@ -3,16 +3,21 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#04141d">
+<meta name="theme-color" content="#0f0d0b">
 <title>WAVEDECK — 실시간 서핑 체크인</title>
 <link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="preconnect" href="https://marine-api.open-meteo.com" crossorigin>
+<link rel="preconnect" href="https://api.open-meteo.com" crossorigin>
+<link rel="preconnect" href="https://lgrgsvoxdzzbbrxbnalx.supabase.co" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">
 <style>
 :root{
-  --deep:#04141d; --hull:#0a2333; --panel:#0d2a3b;
-  --grid:#17435c; --line:#1e5573;
-  --ink:#e4f1f6; --ink-dim:#7fa0b3;
-  --swell:#3fc9dc; --dawn:#f0b23f; --warn:#e0705f;
+  /* 블랙 · 브라운 · 화이트 */
+  --deep:#0f0d0b; --hull:#171410; --panel:#1d1915;
+  --grid:#2f2822; --line:#4b3f33;
+  --ink:#f3eee6; --ink-dim:#a39788;
+  --swell:#c9a27e; --dawn:#e9dcc7; --warn:#c4674e;
+  --on-accent:#14110e;
   --r:12px; --tap:46px;
 }
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
@@ -24,8 +29,8 @@ body{background:var(--deep);color:var(--ink);
 .wrap{max-width:760px;margin:0 auto;padding:16px 14px 48px}
 @media(min-width:761px){.wrap{max-width:1100px}}
 
-header{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:14px}
-h1{font-size:22px;font-weight:800;letter-spacing:.04em}
+header{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid var(--grid)}
+h1{font-size:22px;font-weight:800;letter-spacing:.14em}
 header p{color:var(--ink-dim);font-size:12.5px}
 
 /* ---------- 선택 흐름 ---------- */
@@ -46,14 +51,14 @@ header p{color:var(--ink-dim);font-size:12.5px}
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;line-height:1.25}
 .grid button small{color:var(--ink-dim);font-size:11px}
 .grid button:hover{border-color:var(--line)}
-.grid button[aria-pressed="true"]{background:var(--swell);border-color:var(--swell);color:#04141d;font-weight:700}
-.grid button[aria-pressed="true"] small{color:#04384a}
+.grid button[aria-pressed="true"]{background:var(--swell);border-color:var(--swell);color:var(--on-accent);font-weight:700}
+.grid button[aria-pressed="true"] small{color:#3a2a1c}
 
 /* ---------- 미니 지도 (위치 확인용) ---------- */
 .minimap{border-top:1px solid var(--grid);padding:12px 14px;display:flex;flex-direction:column;gap:8px}
 .minimap svg{width:100%;max-width:280px;height:auto;align-self:center;background:var(--deep);border-radius:8px}
 .minimap .cap{font-size:11.5px;color:var(--ink-dim);text-align:center}
-.land{fill:#0b2c3e;stroke:var(--line);stroke-width:1.1;stroke-linejoin:round}
+.land{fill:#221d18;stroke:var(--line);stroke-width:1.1;stroke-linejoin:round}
 .dot{fill:var(--dawn);stroke:var(--deep);stroke-width:0.4}
 .dot.on{fill:#fff}
 .dot-lbl{fill:var(--ink-dim);font-family:inherit;dominant-baseline:middle}
@@ -81,11 +86,11 @@ header p{color:var(--ink-dim);font-size:12.5px}
 .facts dd{font-size:16px;font-weight:600;margin-top:2px}
 .facts dd small{font-size:11.5px;font-weight:400;color:var(--ink-dim);margin-left:3px}
 .tag{display:inline-block;border-radius:5px;padding:1px 7px;font-size:11.5px;font-weight:600}
-.tag.off,.tag.good{background:rgba(63,201,220,.16);color:var(--swell)}
-.tag.side,.tag.mid{background:rgba(240,178,63,.16);color:var(--dawn)}
-.tag.on,.tag.bad{background:rgba(224,112,95,.16);color:var(--warn)}
+.tag.off,.tag.good{background:rgba(201,162,126,.16);color:var(--swell)}
+.tag.side,.tag.mid{background:rgba(233,220,199,.16);color:var(--dawn)}
+.tag.on,.tag.bad{background:rgba(196,103,78,.16);color:var(--warn)}
 .trend{font-size:12.5px;color:var(--dawn);font-weight:600}
-.alert{border-left:3px solid var(--warn);background:rgba(224,112,95,.09);padding:9px 13px;border-radius:0 6px 6px 0;margin-bottom:12px;font-size:13.5px}
+.alert{border-left:3px solid var(--warn);background:rgba(196,103,78,.09);padding:9px 13px;border-radius:0 6px 6px 0;margin-bottom:12px;font-size:13.5px}
 .alert b{color:var(--warn)}
 
 .cols{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
@@ -105,16 +110,16 @@ header p{color:var(--ink-dim);font-size:12.5px}
 .graph svg{display:block;width:100%;height:auto}
 .gridline{stroke:var(--grid);stroke-width:1}
 .gridtext{fill:var(--ink-dim);font-size:10px;font-family:inherit}
-.night{fill:rgba(4,20,29,.55)}
-.wavearea{fill:rgba(63,201,220,.18)}
+.night{fill:rgba(15,13,11,.55)}
+.wavearea{fill:rgba(201,162,126,.18)}
 .waveline{fill:none;stroke:var(--swell);stroke-width:2;stroke-linejoin:round}
 .tideline{fill:none;stroke:var(--ink-dim);stroke-width:1.2;stroke-dasharray:4 3;opacity:.8}
 .hourtext{fill:var(--ink-dim);font-size:10.5px;font-family:inherit}
 .windarrow{stroke:var(--ink-dim);stroke-width:1.3;fill:none}
 .windarrow.off{stroke:var(--swell)}
-.bestband{fill:rgba(240,178,63,.12);stroke:var(--dawn);stroke-width:1;stroke-dasharray:3 3}
+.bestband{fill:rgba(233,220,199,.12);stroke:var(--dawn);stroke-width:1;stroke-dasharray:3 3}
 .tidemark{fill:var(--ink-dim);font-size:9.5px;font-family:inherit}
-.best{margin-top:12px;border-left:3px solid var(--dawn);padding:10px 13px;background:rgba(240,178,63,.07);border-radius:0 6px 6px 0;font-size:13.5px}
+.best{margin-top:12px;border-left:3px solid var(--dawn);padding:10px 13px;background:rgba(233,220,199,.07);border-radius:0 6px 6px 0;font-size:13.5px}
 .best b{color:var(--dawn)}
 .note{margin-top:16px;color:var(--ink-dim);font-size:12px;line-height:1.7}
 .note a{color:var(--ink-dim)}
@@ -132,11 +137,11 @@ dl.kv dt{color:var(--ink-dim);min-width:90px;flex:none}
 .form .btns{display:flex;gap:8px;margin-top:6px}
 .form button{min-height:var(--tap);flex:1;background:transparent;border:1px solid var(--grid);color:var(--ink);
   border-radius:8px;padding:8px 14px;font:inherit;font-size:14px;cursor:pointer}
-.form button.primary{background:var(--swell);border-color:var(--swell);color:#04141d;font-weight:700}
+.form button.primary{background:var(--swell);border-color:var(--swell);color:var(--on-accent);font-weight:700}
 .pick{display:flex;flex-wrap:wrap;gap:6px;margin-top:5px}
 .pick button{min-height:38px;background:transparent;border:1px solid var(--grid);color:var(--ink-dim);border-radius:999px;
   padding:5px 13px;font:inherit;font-size:13px;cursor:pointer}
-.pick button[aria-pressed="true"]{background:var(--swell);border-color:var(--swell);color:#04141d;font-weight:700}
+.pick button[aria-pressed="true"]{background:var(--swell);border-color:var(--swell);color:var(--on-accent);font-weight:700}
 .checkin h3,.board h3{align-items:baseline}
 .ci-head{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
 .ci-head b{font-size:15px}
@@ -156,16 +161,16 @@ ul.ci-list li{padding:7px 0;border-top:1px solid var(--grid);font-size:12.5px;di
 ul.ci-list li i{font-style:normal;color:var(--ink-dim);font-size:12px;flex-basis:100%}
 ul.ci-list li small{color:var(--ink-dim);font-size:11px;margin-left:auto}
 .ci-v{color:var(--swell);font-size:11px}
-.ci-op{color:#04141d;background:var(--dawn);font-size:10.5px;font-weight:800;padding:1px 7px;border-radius:4px}
+.ci-op{color:var(--on-accent);background:var(--dawn);font-size:10.5px;font-weight:800;padding:1px 7px;border-radius:4px}
 .ci-nv{color:var(--ink-dim);font-size:11px}
-.tag.good{background:rgba(63,201,220,.16);color:var(--swell)}
-.tag.mid{background:rgba(240,178,63,.16);color:var(--dawn)}
-.tag.bad{background:rgba(224,112,95,.16);color:var(--warn)}
+.tag.good{background:rgba(201,162,126,.16);color:var(--swell)}
+.tag.mid{background:rgba(233,220,199,.16);color:var(--dawn)}
+.tag.bad{background:rgba(196,103,78,.16);color:var(--warn)}
 table.board-tbl{width:100%;border-collapse:collapse;font-size:13px;margin-top:6px}
 table.board-tbl th{text-align:left;font-size:11px;color:var(--ink-dim);font-weight:600;padding:4px 6px;border-bottom:1px solid var(--grid)}
 table.board-tbl td{padding:7px 6px;border-bottom:1px solid var(--grid)}
 table.board-tbl td small{color:var(--ink-dim);font-size:10.5px}
-table.board-tbl tr.me{background:rgba(63,201,220,.07)}
+table.board-tbl tr.me{background:rgba(201,162,126,.07)}
 table.board-tbl tr.me td:first-child{color:var(--swell);font-weight:600}
 table.board-tbl tr.dim td{color:var(--ink-dim);opacity:.6}
 table.board-tbl .good{color:var(--swell)}
@@ -176,12 +181,12 @@ table.board-tbl .bad{color:var(--warn)}
 .ci-sample{position:relative;border:1px dashed var(--grid);border-radius:10px;padding:12px 14px 10px;
   opacity:.62;filter:saturate(.75)}
 .ci-sample::after{content:"";position:absolute;inset:0;border-radius:10px;
-  background:linear-gradient(180deg,transparent 55%,rgba(10,35,51,.35));pointer-events:none}
-.sample-badge{position:absolute;top:-10px;left:14px;z-index:1;background:var(--dawn);color:#04141d;
+  background:linear-gradient(180deg,transparent 55%,rgba(23,20,16,.35));pointer-events:none}
+.sample-badge{position:absolute;top:-10px;left:14px;z-index:1;background:var(--dawn);color:var(--on-accent);
   font-size:11px;font-weight:800;letter-spacing:.03em;padding:2px 9px;border-radius:999px;opacity:1}
 .ci-sample .ci-live{margin:2px 0 0}
 .ci-sample-cap{font-size:12px;color:var(--ink-dim);text-align:center;margin-top:8px}
-.calib{margin:10px 0 4px;padding:8px 11px;background:rgba(63,201,220,.08);border-left:2px solid var(--swell);
+.calib{margin:10px 0 4px;padding:8px 11px;background:rgba(201,162,126,.08);border-left:2px solid var(--swell);
   border-radius:0 5px 5px 0;font-size:13px}
 .calib b{color:var(--swell)}
 ul.loglist{list-style:none;margin-top:8px}
@@ -190,8 +195,8 @@ ul.loglist li b{font-weight:600;color:var(--ink-dim);margin-right:6px;font-size:
 ul.loglist li small{color:var(--ink-dim);margin-left:6px;font-size:11px}
 ul.loglist li i{display:block;color:var(--ink-dim);font-style:normal;font-size:12px;margin-top:2px}
 .synced{font-size:11px;padding:1px 6px;border-radius:4px;margin-left:6px}
-.synced.on{background:rgba(63,201,220,.16);color:var(--swell)}
-.synced.off{background:rgba(240,178,63,.16);color:var(--dawn)}
+.synced.on{background:rgba(201,162,126,.16);color:var(--swell)}
+.synced.off{background:rgba(233,220,199,.16);color:var(--dawn)}
 .s0{color:var(--ink-dim);font-size:12px;margin-top:6px}
 .err{border:1px solid var(--warn);border-radius:var(--r);padding:16px}
 .err b{color:var(--warn);display:block;margin-bottom:4px}
@@ -219,7 +224,7 @@ ul.loglist li i{display:block;color:var(--ink-dim);font-style:normal;font-size:1
 .sheet.intro .btns button{flex:none;min-width:120px}
 dialog{background:var(--hull);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:0;
   max-width:460px;width:92vw}
-dialog::backdrop{background:rgba(2,10,15,.72)}
+dialog::backdrop{background:rgba(8,7,6,.72)}
 .sheet{padding:18px}
 .sheet h2{font-size:16px;margin-bottom:4px}
 .sheet p{font-size:12.5px;color:var(--ink-dim);margin-bottom:14px}
@@ -229,14 +234,14 @@ dialog::backdrop{background:rgba(2,10,15,.72)}
 .sheet .btns{display:flex;gap:8px;margin-top:6px}
 .sheet button{min-height:var(--tap);flex:1;border-radius:8px;font:inherit;font-size:14px;cursor:pointer;
   border:1px solid var(--grid);background:transparent;color:var(--ink)}
-.sheet button.primary{background:var(--swell);border-color:var(--swell);color:#04141d;font-weight:700}
+.sheet button.primary{background:var(--swell);border-color:var(--swell);color:var(--on-accent);font-weight:700}
 .status{font-size:12px;margin-top:10px;color:var(--ink-dim)}
 #opBtn{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:50;
-  background:var(--dawn);color:#04141d;border:0;border-radius:999px;padding:13px 20px;
+  background:var(--dawn);color:var(--on-accent);border:0;border-radius:999px;padding:13px 20px;
   font:inherit;font-size:15px;font-weight:800;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.4)}
 .sheet.op{max-height:82vh;overflow:auto}
 dialog#opDlg{max-width:560px;width:94vw}
-.op-tag{background:var(--dawn);color:#04141d;font-size:12px;font-weight:800;padding:2px 9px;border-radius:999px;margin-left:6px;vertical-align:3px}
+.op-tag{background:var(--dawn);color:var(--on-accent);font-size:12px;font-weight:800;padding:2px 9px;border-radius:999px;margin-left:6px;vertical-align:3px}
 .op-region{width:100%;min-height:var(--tap);background:var(--panel);border:1px solid var(--grid);color:var(--ink);
   border-radius:8px;padding:8px 11px;font:inherit;font-size:15px;margin-bottom:12px}
 .oprow{border:1px solid var(--grid);border-radius:12px;padding:12px;margin-bottom:10px;background:var(--panel)}
@@ -248,11 +253,11 @@ dialog#opDlg{max-width:560px;width:94vw}
 .oppick{display:flex;gap:6px;margin-bottom:8px}
 .oppick button{flex:1;min-height:40px;background:transparent;border:1px solid var(--grid);color:var(--ink-dim);
   border-radius:8px;font:inherit;font-size:14px;cursor:pointer}
-.oppick button[aria-pressed="true"]{background:var(--swell);border-color:var(--swell);color:#04141d;font-weight:700}
+.oppick button[aria-pressed="true"]{background:var(--swell);border-color:var(--swell);color:var(--on-accent);font-weight:700}
 .oprow-sel{display:flex;gap:6px;flex-wrap:wrap}
 .oprow-sel select{flex:1;min-width:84px;min-height:40px;background:var(--hull);border:1px solid var(--grid);color:var(--ink);
   border-radius:8px;padding:6px 8px;font:inherit;font-size:14px}
-.oprow-sel .opsave{flex:1;min-width:84px;min-height:40px;border:0;border-radius:8px;background:var(--swell);color:#04141d;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+.oprow-sel .opsave{flex:1;min-width:84px;min-height:40px;border:0;border-radius:8px;background:var(--swell);color:var(--on-accent);font:inherit;font-size:14px;font-weight:700;cursor:pointer}
 .op-close{width:100%;min-height:var(--tap);margin-top:8px;background:transparent;border:1px solid var(--grid);color:var(--ink);border-radius:8px;font:inherit;font-size:14px;cursor:pointer}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -348,6 +353,7 @@ dialog#opDlg{max-width:560px;width:94vw}
   </div>
 </dialog>
 
+<script src="/score.js"></script>
 <script>
 const SPOTS=[
  {coast:"동해",region:"고성",name:"아야진",lat:38.2680,lon:128.5560,facing:85},
@@ -405,50 +411,12 @@ const px=lon=>(lon-LON0)*KX*K+PADX, py=lat=>(LAT0-lat)*K+PADY;
 /* ================= 계산 ================= */
 const DIR16=["북","북북동","북동","동북동","동","동남동","남동","남남동","남","남남서","남서","서남서","서","서북서","북서","북북서"];
 const compass=d=>d==null?"–":DIR16[Math.round(((d%360)+360)%360/22.5)%16];
-const angDiff=(a,b)=>Math.abs(((a-b+540)%360)-180);
+const {angDiff,windRel,swellWindow,cleanliness,evaluate,verdict,swellWindowP,windRelP,scoreHour,bestOfDay}=WAVESCORE; // 점수 엔진: /score.js
 const n0=v=>typeof v==="number"?String(Math.round(v)):"–";
 const n1=v=>typeof v==="number"?v.toFixed(1):"–";
 const n2=v=>typeof v==="number"?v.toFixed(2):"–";
 
-function windRel(from,facing){
-  if(from==null) return {label:"–",q:.5,cls:"side"};
-  const d=angDiff(from,(facing+180)%360);
-  if(d<=45) return {label:"오프쇼어",q:1,cls:"off"};
-  if(d<=100) return {label:"사이드",q:.5,cls:"side"};
-  return {label:"온쇼어",q:0,cls:"on"};
-}
-/* 스웰이 해변 정면으로 들어오는 정도. 90도를 넘으면 육지에 가려 도달하지 않는다 */
-function swellWindow(from,facing){
-  if(from==null) return {q:.5,label:"–",cls:"mid"};
-  const d=angDiff(from,facing);
-  let q;
-  if(d<=35) q=1;
-  else if(d<=70) q=1-(d-35)/35*0.5;
-  else if(d<=90) q=0.5-(d-70)/20*0.35;
-  else q=Math.max(0,0.15-(d-90)/40*0.15);
-  const label=d<=35?"정면":d<=70?"비스듬":d<=90?"측면":"가림";
-  return {q,label,cls:q>=.75?"good":q>=.4?"mid":"bad",deg:d};
-}
-/* 스웰 대 풍랑 비율 = 파도가 정돈된 정도 */
-function cleanliness(sw,ww){
-  if(sw==null&&ww==null) return {q:.5,label:"–",cls:"mid"};
-  const s=sw||0,w=ww||0;
-  if(s+w<0.05) return {q:.3,label:"–",cls:"mid"};
-  const r=s/(s+w);
-  return {q:r,label:r>=.7?"클린":r>=.45?"보통":"초피",cls:r>=.7?"good":r>=.45?"mid":"bad",ratio:r};
-}
-function evaluate(h,p,wind,windQ,swQ,clQ){
-  if(h==null) return null;
-  let sh;
-  if(h<0.3) sh=0; else if(h<0.8) sh=(h-0.3)/0.5*0.7;
-  else if(h<=1.8) sh=1; else if(h<=3.0) sh=Math.max(.3,1-(h-1.8)/1.2*.6); else sh=.25;
-  const per=p||0, sp=per<4?0:Math.min(1,(per-4)/6);
-  const ws=wind==null?5:wind, sw=Math.max(0,1-ws/12)*(0.45+0.55*windQ);
-  const parts={파고:sh,주기:sp,바람:sw,스웰각:swQ,정돈도:clQ};
-  const total=sh*.30+sp*.20+sw*.22+swQ*.16+clQ*.12;
-  return {total:Math.round(total*100)/10,parts};
-}
-const verdict=s=>s==null?"자료 없음":s>=7.5?"아주 좋음":s>=6?"좋음":s>=4.5?"탈 만함":s>=3?"아쉬움":"플랫에 가까움";
+/* windRel·swellWindow·cleanliness·evaluate·verdict → /score.js (카드 API와 공용) */
 
 function wetsuit(t){
   if(t==null) return "수온 자료 없음";
@@ -647,24 +615,7 @@ const CHECK_SIZES=["장판","발목","무릎","허벅지","허리","가슴","어
 const CONDS=["클린","초피","정크"];
 const RIDE={good:"탈만함",ok:"보통",bad:"별로"};
 
-/* 프로필 반영 판정 */
-function swellWindowP(from,facing,pf){
-  if(from==null) return {q:.5,label:"–",cls:"mid",byProfile:false};
-  if(pf&&pf.swellFrom!=null&&pf.swellTo!=null){
-    const a=pf.swellFrom,b=pf.swellTo,span=((b-a+360)%360)||360,off=(from-a+360)%360;
-    if(off<=span){const edge=Math.min(off,span-off);
-      return {q:edge>=15?1:0.7+edge/15*0.3,label:"잘 받는 각",cls:"good",byProfile:true};}
-    const gap=Math.min((from-b+360)%360,(a-from+360)%360);
-    return {q:gap<=25?0.5:gap<=60?0.25:0.05,label:gap<=25?"가장자리":"안 받는 각",cls:gap<=25?"mid":"bad",byProfile:true};}
-  return Object.assign(swellWindow(from,facing),{byProfile:false});
-}
-function windRelP(from,facing,pf){
-  const base=windRel(from,facing);
-  if(from==null||!pf||pf.blockFrom==null||pf.blockTo==null) return base;
-  const span=((pf.blockTo-pf.blockFrom+360)%360)||360, off=(from-pf.blockFrom+360)%360;
-  if(off<=span&&base.q<0.75) return {label:base.label+" (차폐)",q:0.75,cls:"side",byProfile:true};
-  return base;
-}
+/* swellWindowP·windRelP → /score.js */
 
 /* ================= 선택 흐름 (탭) ================= */
 const COASTS=["동해","남해","서해","제주"];
@@ -717,7 +668,8 @@ function renderPicker(){
 $step.onclick=e=>{
   const b=e.target.closest("button");if(!b)return;
   if(b.dataset.coast){selCoast=b.dataset.coast;renderPicker();}
-  else if(b.dataset.region){selRegion=b.dataset.region;renderPicker();}
+  else if(b.dataset.region){selRegion=b.dataset.region;renderPicker();
+    prefetchRegion(SPOTS.filter(s=>s.coast===selCoast&&s.region===selRegion));}
   else if(b.dataset.spot){pickSpot(SPOTS.find(s=>s.name===b.dataset.spot));}
 };
 
@@ -778,24 +730,74 @@ function drawMini(points, active){
 }
 
 /* ================= 데이터 로드 ================= */
-async function pickSpot(sp){
-  activeSpot=sp; dayIdx=0; renderPicker();
-  $result.innerHTML=`<div class="loading">${sp.name} 파도 정보를 불러오는 중…</div>`;
+/* ---------- 예보 캐시 + 병렬 로딩 ----------
+   같은 해변을 다시 열면 캐시를 즉시 그리고(최대 30분), 뒤에서 새 자료로 갱신한다. */
+const FC_TTL=30*60*1000, FC_KEY="surf.fc.v1";
+const fcMem=new Map();               // spotName -> {at, m, w}
+const fcInflight=new Map();          // spotName -> Promise
+function fcLoadLS(){ const o=LS.get(FC_KEY,{}); const now=Date.now();
+  Object.entries(o).forEach(([k,v])=>{ if(v&&now-v.at<FC_TTL*4) fcMem.set(k,v); }); }
+function fcSaveLS(){ const o={}; [...fcMem.entries()].slice(-12).forEach(([k,v])=>o[k]=v); LS.set(FC_KEY,o); }
+fcLoadLS();
+async function getJSON(u){ const r=await fetch(u); return r.json(); }
+function fetchForecast(sp){
+  if(fcInflight.has(sp.name)) return fcInflight.get(sp.name);
   const q=`latitude=${sp.lat}&longitude=${sp.lon}&timezone=Asia%2FSeoul&forecast_days=4`;
-  try{
-    profileCache = await loadProfile(sp.name);
-    let m=await fetch(`${MARINE}?${q}&hourly=${MFULL.join(",")}`).then(r=>r.json());
-    if(m.error) m=await fetch(`${MARINE}?${q}&hourly=${MCORE.join(",")}`).then(r=>r.json());
+  const pr=(async()=>{
+    const [m0,w]=await Promise.all([
+      getJSON(`${MARINE}?${q}&hourly=${MFULL.join(",")}`),
+      getJSON(`${FORECAST}?${q}&hourly=${WVARS.join(",")}&daily=sunrise,sunset,uv_index_max&wind_speed_unit=ms`)]);
+    let m=m0;
+    if(m.error) m=await getJSON(`${MARINE}?${q}&hourly=${MCORE.join(",")}`);
     if(m.error) throw new Error(m.reason||"해양 자료 요청 오류");
-    const w=await fetch(`${FORECAST}?${q}&hourly=${WVARS.join(",")}&daily=sunrise,sunset,uv_index_max&wind_speed_unit=ms`).then(r=>r.json());
-    daily=w.daily||null;
-    data=merge(m,w,sp);
-    if(!data.length||data.every(h=>h.wave==null)) throw new Error("이 지점은 파랑 모델 격자 밖입니다. 인근 해변을 골라 보세요.");
-    checkinCache = await liveCheckins(sp.name);
-    renderResult();
+    if(w.error) throw new Error(w.reason||"기상 자료 요청 오류");
+    const v={at:Date.now(),m,w}; fcMem.set(sp.name,v); fcSaveLS(); return v;
+  })().finally(()=>fcInflight.delete(sp.name));
+  fcInflight.set(sp.name,pr); return pr;
+}
+/* 지역을 고르면 그 지역 해변 예보를 미리 받아 둔다 (클릭 즉시 표시) */
+function prefetchRegion(spots){
+  spots.forEach((sp,i)=>{ const c=fcMem.get(sp.name);
+    if(!c||Date.now()-c.at>FC_TTL) setTimeout(()=>fetchForecast(sp).catch(()=>{}), i*120); });
+}
+function applyForecast(sp,fc){
+  daily=fc.w.daily||null;
+  data=merge(fc.m,fc.w,sp);
+  if(!data.length||data.every(h=>h.wave==null)) throw new Error("이 지점은 파랑 모델 격자 밖입니다. 인근 해변을 골라 보세요.");
+}
+let pickSeq=0;
+async function pickSpot(sp){
+  const seq=++pickSeq;
+  activeSpot=sp; dayIdx=0; renderPicker();
+  const cached=fcMem.get(sp.name), fresh=cached&&Date.now()-cached.at<FC_TTL;
+  // 프로필·체크인·예보를 동시에 요청 (예전엔 순서대로 기다려서 느렸음)
+  const pfP=loadProfile(sp.name), ciP=liveCheckins(sp.name);
+  const fcP=fresh?Promise.resolve(cached):fetchForecast(sp);
+  try{
+    if(cached){                       // 캐시가 있으면 바로 그린다
+      profileCache=await Promise.race([pfP,new Promise(r=>setTimeout(()=>r(localProfiles()[sp.name]||null),250))]);
+      checkinCache=await Promise.race([ciP,new Promise(r=>setTimeout(()=>r([]),250))]);
+      if(seq!==pickSeq) return;
+      applyForecast(sp,cached); renderResult();
+      if(fresh){                      // 프로필·체크인만 늦게 도착하면 다시 그림
+        const [pf,ci]=await Promise.all([pfP,ciP]);
+        if(seq!==pickSeq) return;
+        if(JSON.stringify(pf)!==JSON.stringify(profileCache)||ci.length!==checkinCache.length){
+          profileCache=pf; checkinCache=ci; applyForecast(sp,cached); renderResult(); }
+        return;
+      }
+    } else {
+      $result.innerHTML=`<div class="loading">${sp.name} 파도 정보를 불러오는 중…</div>`;
+    }
+    const [pf,fc,ci]=await Promise.all([pfP,fcP,ciP]);
+    if(seq!==pickSeq) return;
+    profileCache=pf; checkinCache=ci;
+    applyForecast(sp,fc); renderResult();
   }catch(err){
+    if(seq!==pickSeq) return;
+    if(cached) return;                // 캐시 화면은 유지
     $result.innerHTML=`<div class="err"><b>데이터를 불러오지 못했습니다</b>${err.message}<br><br>
-      브라우저에서 이 파일을 직접 열었는지, 인터넷이 연결돼 있는지 확인해 주세요.</div>`;
+      인터넷 연결을 확인한 뒤 해변을 다시 눌러 주세요.</div>`;
   }
 }
 function merge(m,w,sp){
@@ -810,13 +812,8 @@ function merge(m,w,sp){
     const h=mh.wave_height?.[i],p=mh.wave_period?.[i];
     const swH=mh.swell_wave_height?.[i],swD=mh.swell_wave_direction?.[i],swP=mh.swell_wave_period?.[i];
     const wwH=mh.wind_wave_height?.[i],tide=mh.sea_level_height_msl?.[i];
-    const rel=windRelP(wd,facing,pf), win=swellWindowP(swD??mh.wave_direction?.[i],facing,pf), cl=cleanliness(swH,wwH);
-    const ev=evaluate(h,p,ws,rel.q,win.q,cl.q);
-    let tideFit=null;
-    if(pf&&pf.tide&&tide!=null&&tmin!=null&&tmax>tmin){
-      const pos=(tide-tmin)/(tmax-tmin);
-      tideFit=pf.tide==="high"?pos:pf.tide==="low"?1-pos:1-Math.abs(pos-0.5)*2;
-      if(ev) ev.total=Math.round(ev.total*(0.94+0.12*tideFit)*10)/10;}
+    const sc=scoreHour({h,p,ws,wd,swD,waveDir:mh.wave_direction?.[i],swH,wwH,tide,tmin,tmax,facing,pf});
+    const {rel,win,cl,tideFit}=sc;
     return {t,date:t.slice(0,10),hour:+t.slice(11,13),
       wave:h,period:p,dir:mh.wave_direction?.[i],swellH:swH,swellP:swP,swellD:swD,
       sw2H:mh.secondary_swell_wave_height?.[i],sw2D:mh.secondary_swell_wave_direction?.[i],sw2P:mh.secondary_swell_wave_period?.[i],
@@ -824,7 +821,7 @@ function merge(m,w,sp){
       curV:mh.ocean_current_velocity?.[i],curD:mh.ocean_current_direction?.[i],
       wind:ws,gust:g("wind_gusts_10m"),windDir:wd,air:g("temperature_2m"),rain:g("precipitation"),code:g("weather_code"),
       rel,win,cl,tideFit,face:h==null?null:h*1.4,power:(h==null||p==null)?null:0.49*h*h*p,
-      s:ev?ev.total:null,parts:ev?ev.parts:null};
+      s:sc.s,parts:sc.parts};
   });
   rows.forEach((r,i)=>{const a=rows[i-3]?.wave,b=rows[i+3]?.wave;
     r.trend=(a==null||b==null)?0:(b-a>0.12?1:b-a<-0.12?-1:0);});
@@ -837,7 +834,7 @@ function renderResult(){
   const cur=data.reduce((a,b)=>Math.abs(new Date(b.t)-now)<Math.abs(new Date(a.t)-now)?b:a);
   const dates=[...new Set(data.map(h=>h.date))],day=dates[dayIdx];
   const all=data.filter(h=>h.date===day);
-  const best=all.filter(h=>h.s!=null&&h.hour>=5&&h.hour<=19).reduce((a,b)=>!a||b.s>a.s?b:a,null);
+  const best=bestOfDay(all);
   const tides=tideEvents(all);
   const di=daily?daily.time.indexOf(day):-1;
   const sun=di>=0?{rise:daily.sunrise[di].slice(11,16),set:daily.sunset[di].slice(11,16),uv:daily.uv_index_max?.[di]}:null;

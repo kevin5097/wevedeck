@@ -1,0 +1,101 @@
+/* WAVEDECK 점수 엔진 — 앱(index.html)과 카드 API(api/*)가 함께 쓰는 단일 소스.
+   브라우저: <script src="/score.js"> (classic) → window.WAVESCORE
+   서버:     import '../score.js' → globalThis.WAVESCORE
+   점수 로직을 바꿀 때는 이 파일만 고치면 앱과 카드가 같이 바뀝니다. */
+(function (root) {
+  const angDiff = (a, b) => Math.abs(((a - b + 540) % 360) - 180);
+
+  function windRel(from, facing) {
+    if (from == null) return { label: "–", q: .5, cls: "side" };
+    const d = angDiff(from, (facing + 180) % 360);
+    if (d <= 45) return { label: "오프쇼어", q: 1, cls: "off" };
+    if (d <= 100) return { label: "사이드", q: .5, cls: "side" };
+    return { label: "온쇼어", q: 0, cls: "on" };
+  }
+  /* 스웰이 해변 정면으로 들어오는 정도. 90도를 넘으면 육지에 가려 도달하지 않는다 */
+  function swellWindow(from, facing) {
+    if (from == null) return { q: .5, label: "–", cls: "mid" };
+    const d = angDiff(from, facing);
+    let q;
+    if (d <= 35) q = 1;
+    else if (d <= 70) q = 1 - (d - 35) / 35 * 0.5;
+    else if (d <= 90) q = 0.5 - (d - 70) / 20 * 0.35;
+    else q = Math.max(0, 0.15 - (d - 90) / 40 * 0.15);
+    const label = d <= 35 ? "정면" : d <= 70 ? "비스듬" : d <= 90 ? "측면" : "가림";
+    return { q, label, cls: q >= .75 ? "good" : q >= .4 ? "mid" : "bad", deg: d };
+  }
+  /* 스웰 대 풍랑 비율 = 파도가 정돈된 정도 */
+  function cleanliness(sw, ww) {
+    if (sw == null && ww == null) return { q: .5, label: "–", cls: "mid" };
+    const s = sw || 0, w = ww || 0;
+    if (s + w < 0.05) return { q: .3, label: "–", cls: "mid" };
+    const r = s / (s + w);
+    return { q: r, label: r >= .7 ? "클린" : r >= .45 ? "보통" : "초피", cls: r >= .7 ? "good" : r >= .45 ? "mid" : "bad", ratio: r };
+  }
+  function evaluate(h, p, wind, windQ, swQ, clQ) {
+    if (h == null) return null;
+    let sh;
+    if (h < 0.3) sh = 0; else if (h < 0.8) sh = (h - 0.3) / 0.5 * 0.7;
+    else if (h <= 1.8) sh = 1; else if (h <= 3.0) sh = Math.max(.3, 1 - (h - 1.8) / 1.2 * .6); else sh = .25;
+    const per = p || 0, sp = per < 4 ? 0 : Math.min(1, (per - 4) / 6);
+    const ws = wind == null ? 5 : wind, sw = Math.max(0, 1 - ws / 12) * (0.45 + 0.55 * windQ);
+    const parts = { 파고: sh, 주기: sp, 바람: sw, 스웰각: swQ, 정돈도: clQ };
+    const total = sh * .30 + sp * .20 + sw * .22 + swQ * .16 + clQ * .12;
+    return { total: Math.round(total * 100) / 10, parts };
+  }
+  const verdict = s => s == null ? "자료 없음" : s >= 7.5 ? "아주 좋음" : s >= 6 ? "좋음" : s >= 4.5 ? "탈 만함" : s >= 3 ? "아쉬움" : "플랫에 가까움";
+  const verdictKey = s => s == null ? "none" : s >= 7.5 ? "great" : s >= 6 ? "good" : s >= 4.5 ? "fair" : s >= 3 ? "poor" : "flat";
+
+  /* 지형 프로필 반영 판정 */
+  function swellWindowP(from, facing, pf) {
+    if (from == null) return { q: .5, label: "–", cls: "mid", byProfile: false };
+    if (pf && pf.swellFrom != null && pf.swellTo != null) {
+      const a = pf.swellFrom, b = pf.swellTo, span = ((b - a + 360) % 360) || 360, off = (from - a + 360) % 360;
+      if (off <= span) {
+        const edge = Math.min(off, span - off);
+        return { q: edge >= 15 ? 1 : 0.7 + edge / 15 * 0.3, label: "잘 받는 각", cls: "good", byProfile: true };
+      }
+      const gap = Math.min((from - b + 360) % 360, (a - from + 360) % 360);
+      return { q: gap <= 25 ? 0.5 : gap <= 60 ? 0.25 : 0.05, label: gap <= 25 ? "가장자리" : "안 받는 각", cls: gap <= 25 ? "mid" : "bad", byProfile: true };
+    }
+    return Object.assign(swellWindow(from, facing), { byProfile: false });
+  }
+  function windRelP(from, facing, pf) {
+    const base = windRel(from, facing);
+    if (from == null || !pf || pf.blockFrom == null || pf.blockTo == null) return base;
+    const span = ((pf.blockTo - pf.blockFrom + 360) % 360) || 360, off = (from - pf.blockFrom + 360) % 360;
+    if (off <= span && base.q < 0.75) return { label: base.label + " (차폐)", q: 0.75, cls: "side", byProfile: true };
+    return base;
+  }
+
+  /* 한 시간 단위 점수 — 앱 merge()와 카드가 동일하게 사용
+     o: {h,p,ws,wd,swD,waveDir,swH,wwH,tide,tmin,tmax,facing,pf} */
+  function scoreHour(o) {
+    const pf = o.pf || null;
+    const rel = windRelP(o.wd, o.facing, pf);
+    const win = swellWindowP(o.swD ?? o.waveDir, o.facing, pf);
+    const cl = cleanliness(o.swH, o.wwH);
+    const ev = evaluate(o.h, o.p, o.ws, rel.q, win.q, cl.q);
+    let tideFit = null;
+    if (pf && pf.tide && o.tide != null && o.tmin != null && o.tmax > o.tmin) {
+      const pos = (o.tide - o.tmin) / (o.tmax - o.tmin);
+      tideFit = pf.tide === "high" ? pos : pf.tide === "low" ? 1 - pos : 1 - Math.abs(pos - 0.5) * 2;
+      if (ev) ev.total = Math.round(ev.total * (0.94 + 0.12 * tideFit) * 10) / 10;
+    }
+    return { rel, win, cl, tideFit, s: ev ? ev.total : null, parts: ev ? ev.parts : null };
+  }
+
+  /* 하루 중 가장 좋은 시간 (05~19시) — 앱 '가장 좋은 시간대'와 동일 */
+  function bestOfDay(rows) {
+    return rows.filter(h => h.s != null && h.hour >= 5 && h.hour <= 19).reduce((a, b) => !a || b.s > a.s ? b : a, null);
+  }
+
+  /* Supabase spot_profiles 행 → 프로필 객체 */
+  function profileFromRow(r) {
+    return { bottom: r.bottom || "", level: r.level || "", tide: r.tide_pref || "",
+      swellFrom: r.swell_from, swellTo: r.swell_to, blockFrom: r.block_from, blockTo: r.block_to, note: r.note || "" };
+  }
+
+  root.WAVESCORE = { angDiff, windRel, swellWindow, cleanliness, evaluate, verdict, verdictKey,
+    swellWindowP, windRelP, scoreHour, bestOfDay, profileFromRow };
+})(typeof globalThis !== "undefined" ? globalThis : window);
