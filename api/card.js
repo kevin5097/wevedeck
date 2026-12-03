@@ -3,7 +3,7 @@ import { ImageResponse } from '@vercel/og';
 import { getForecast, kstDate } from './_forecast.js';
 import { cardTree } from './_render.js';
 
-export const config = { runtime: 'edge' };
+// Node.js 런타임 (Web 표준 Request/Response 시그니처)
 
 const FONT = (subset, w) =>
   `https://cdn.jsdelivr.net/fontsource/fonts/noto-sans-kr@latest/${subset}-${w}-normal.woff`;
@@ -18,7 +18,7 @@ async function loadFonts() {
   );
 }
 
-export default async function handler(req) {
+export async function GET(req) {
   const { searchParams } = new URL(req.url);
   const date = /^\d{4}-\d{2}-\d{2}$/.test(searchParams.get('date') || '') ? searchParams.get('date') : kstDate(1);
   try {

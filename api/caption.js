@@ -2,9 +2,9 @@
 // Zapier/텔레그램용. image_url에는 캐시 우회용 v 파라미터 포함.
 import { getForecast, kstDate, buildCaption } from './_forecast.js';
 
-export const config = { runtime: 'edge' };
+// Node.js 런타임 (Web 표준 Request/Response 시그니처)
 
-export default async function handler(req) {
+export async function GET(req) {
   const url = new URL(req.url);
   const q = url.searchParams.get('date') || '';
   const date = /^\d{4}-\d{2}-\d{2}$/.test(q) ? q : kstDate(1);
