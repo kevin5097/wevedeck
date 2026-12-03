@@ -48,11 +48,11 @@ export function score({ wave, period, wind, windDir, facing }) {
   let h;
   if (wave < 0.3) h = 0;
   else if (wave < 0.5) h = 1.5;
-  else if (wave < 0.8) h = 3;
+  else if (wave < 0.8) h = 2.5;
   else if (wave <= 1.8) h = 4;
   else if (wave <= 2.5) h = 3;
   else h = 1.5; // 과도한 파고
-  const p = period == null ? 1 : period < 5 ? 0.5 : period < 7 ? 1.5 : period < 9 ? 2.3 : 3;
+  const p = period == null ? 1 : period < 5 ? 0 : period < 6 ? 0.8 : period < 7 ? 1.5 : period < 9 ? 2.3 : 3;
   let w = 1.5;
   if (wind != null) {
     // 바람이 불어오는 방향이 해변 반대편(육지)일수록 offshore
@@ -61,7 +61,9 @@ export function score({ wave, period, wind, windDir, facing }) {
     const dirBonus = off < 60 ? 0.5 : off > 120 ? -0.5 : 0;
     w = Math.max(0, Math.min(3, 3 - speedPen + dirBonus));
   }
-  return Math.round((h + p + w) * 10) / 10;
+  // 파고가 작으면 주기·바람이 좋아도 점수 상한 제한
+  const total = Math.min(h + p + w, h * 2 + 1);
+  return Math.round(total * 10) / 10;
 }
 
 export function grade(s) {
@@ -117,7 +119,7 @@ export function buildCaption(date, rows) {
   const { long } = dateLabel(date);
   const best = [...rows].filter((r) => r.score != null).sort((a, b) => b.score - a.score)[0];
   const lines = rows.map(
-    (r) => `${r.name}(${r.region}) ${f1(r.wave, 'm')} · ${f0(r.period, 's')} · ${r.windText}${r.offshore ? '(오프쇼어)' : ''} → ${r.score ?? '-'} ${r.grade.label}`
+    (r) => `${r.name}(${r.region}) ${f1(r.wave, 'm')} · ${f0(r.period, 's')} · ${r.windText}${r.offshore ? '(오프쇼어)' : ''} → ${r.score == null ? '-' : r.score.toFixed(1)} ${r.grade.label}`
   );
   const tags = '#서핑 #서핑예보 #파도 #양양서핑 #죽도해변 #설악해변 #만리포 #송정해수욕장 #중문색달해변 #wavedeck #surfkorea';
   return [
@@ -125,7 +127,7 @@ export function buildCaption(date, rows) {
     '',
     ...lines,
     '',
-    best ? `👉 내일 추천: ${best.name} (${best.score}점)` : '',
+    best ? `👉 내일 추천: ${best.name} (${best.score.toFixed(1)}점)` : '',
     '오전 6~12시 평균 · Open-Meteo 모델 예보라 현장과 차이가 있을 수 있어요.',
     '실시간 체크인은 프로필 링크에서 🏄',
     '',
