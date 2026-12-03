@@ -1377,7 +1377,7 @@ function renderHome(){
       <div class="cover-head"><div><div class="where">${r.spot.coast} · ${r.spot.region}</div>
         <h2><button data-go="${r.spot.name}">${r.spot.name}</button></h2></div>
         <div class="bigscore"><b>${r.score.toFixed(1)}</b><span>${r.verdict}</span></div></div>
-      <p class="lede">${dayOf(r)}${WAVENATIONAL.comment(r)}</p>
+      <p class="lede">${wk&&r.best?DOW[WAVENATIONAL.dow(r.best.date)]+"요일 ":""}${WAVENATIONAL.comment(r)}</p>
       <dl class="statrow"><div><dt>베스트</dt><dd>${dayOf(r)}${b.hour}시</dd></div><div><dt>파고</dt><dd>${n1(b.wave)}m</dd></div>
         <div><dt>주기</dt><dd>${n0(b.period)}초</dd></div><div><dt>수온</dt><dd>${n0(b.sst)}°</dd></div></dl>`;
   }
