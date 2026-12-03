@@ -274,8 +274,9 @@ h1,h2,h3,.serif{font-family:var(--serif)}
 .mast-bar{display:flex;align-items:center;gap:10px;border-top:2px solid var(--ink);border-bottom:1px solid var(--ink);padding:8px 0 6px;margin-top:6px}
 .mast-bar h1{font-family:var(--serif);font-weight:900;font-size:40px;line-height:1;letter-spacing:-.01em;margin:0}
 .mast-bar h1 a{color:inherit;text-decoration:none}
-.mast-bar .tagline{font-family:var(--serif);font-style:italic;font-size:13px;color:var(--ink-dim);margin-right:auto;white-space:nowrap}
-@media(max-width:480px){.mast-bar .tagline{display:none}.mast-bar h1{font-size:34px;margin-right:auto}}
+.mast-title{display:flex;flex-direction:column;gap:4px;margin-right:auto;min-width:0}
+.mast-bar .tagline{font-family:var(--serif);font-style:italic;font-size:13px;color:var(--ink-dim);white-space:nowrap}
+@media(max-width:480px){.mast-bar h1{font-size:36px}}
 .igbtn,.helpbtn{border-radius:0;border-color:var(--ink);color:var(--ink)}
 .igbtn:hover,.helpbtn:hover{color:var(--accent);border-color:var(--accent)}
 .kicker{font-size:11px;letter-spacing:.14em;color:var(--accent);font-weight:600;text-transform:uppercase}
@@ -375,8 +376,8 @@ table.board-tbl tr.me{background:rgba(194,59,34,.06)}
 <header class="mast">
   <div class="mast-top"><span id="issueNo">VOL. 1</span><span id="issueDate"></span></div>
   <div class="mast-bar">
-    <h1><a href="/" id="homeLink">WAVEDECK</a></h1>
-    <span class="tagline">국내 파도 일간지</span>
+    <div class="mast-title"><h1><a href="/" id="homeLink">WAVEDECK</a></h1>
+    <span class="tagline">국내 파도 일간지</span></div>
     <a class="igbtn" id="igBtn" href="https://instagram.com/wavedeck_" target="_blank" rel="noopener" aria-label="인스타그램 @wavedeck_">
       <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <rect x="2" y="2" width="20" height="20" rx="5.5"/>
