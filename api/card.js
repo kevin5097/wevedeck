@@ -1,5 +1,6 @@
 // GET /api/card?date=YYYY-MM-DD  → 1080x1350 PNG (기본: 내일, KST)
-import { ImageResponse } from '@vercel/og';
+import satori from 'satori';
+import { Resvg } from '@resvg/resvg-js';
 import { getForecast, kstDate } from './_forecast.js';
 import { cardTree } from './_render.js';
 
@@ -23,9 +24,10 @@ export async function GET(req) {
   const date = /^\d{4}-\d{2}-\d{2}$/.test(searchParams.get('date') || '') ? searchParams.get('date') : kstDate(1);
   try {
     const [rows, fonts] = await Promise.all([getForecast(date), loadFonts()]);
-    return new ImageResponse(cardTree(date, rows), {
-      width: 1080, height: 1350, fonts,
-      headers: { 'Cache-Control': 'public, s-maxage=1800, stale-while-revalidate=600' },
+    const svg = await satori(cardTree(date, rows), { width: 1080, height: 1350, fonts });
+    const png = new Resvg(svg, { fitTo: { mode: 'width', value: 1080 } }).render().asPng();
+    return new Response(png, {
+      headers: { 'Content-Type': 'image/png', 'Cache-Control': 'public, s-maxage=1800, stale-while-revalidate=600' },
     });
   } catch (e) {
     return new Response(`card error: ${e.message}`, { status: 502 });
