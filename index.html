@@ -917,7 +917,7 @@ function renderResult(){
       <div><dt>정돈도</dt><dd>${cur.cl.ratio!=null?Math.round(cur.cl.ratio*100):"–"}<small>% 스웰</small><br><span class="tag ${cur.cl.cls}">${cur.cl.label}</span></dd></div>
       <div><dt>바람</dt><dd>${n1(cur.wind)}<small>m/s ${compass(cur.windDir)}</small><br><span class="tag ${cur.rel.cls}">${cur.rel.label}</span></dd></div>
       <div><dt>돌풍</dt><dd>${n1(cur.gust)}<small>m/s</small></dd></div>
-      <div><dt>수온·기온</dt><dd>${n1(cur.sst)}<small>℃/${n0(cur.air)}℃</small></dd></div>
+      <div><dt>수온·기온</dt><dd>${n1(cur.sst)}<small>°C / ${n0(cur.air)}°C</small></dd></div>
       <div><dt>하늘</dt><dd style="font-size:14px">${WMO[cur.code]||"–"}<small>${cur.rain?` ${n1(cur.rain)}mm`:""}</small></dd></div>
     </dl>
   </div>
@@ -1379,7 +1379,7 @@ function renderHome(){
         <div class="bigscore"><b>${r.score.toFixed(1)}</b><span>${r.verdict}</span></div></div>
       <p class="lede">${wk&&r.best?DOW[WAVENATIONAL.dow(r.best.date)]+"요일 ":""}${WAVENATIONAL.comment(r)}</p>
       <dl class="statrow"><div><dt>베스트</dt><dd>${dayOf(r)}${b.hour}시</dd></div><div><dt>파고</dt><dd>${n1(b.wave)}m</dd></div>
-        <div><dt>주기</dt><dd>${n0(b.period)}초</dd></div><div><dt>수온</dt><dd>${n0(b.sst)}°</dd></div></dl>`;
+        <div><dt>주기</dt><dd>${n0(b.period)}초</dd></div><div><dt>수온</dt><dd>${n0(b.sst)}°C</dd></div></dl>`;
   }
   document.getElementById("topTitle").textContent=`${dayWord}의 TOP 10`;
   document.getElementById("topSub").textContent=wk?"토·일 중 베스트 타임 05–19시":homeDay==="tomorrow"?"해변별 베스트 타임 05–19시":"지금 이후 05–19시 베스트";
