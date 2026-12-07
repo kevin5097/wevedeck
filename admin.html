@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>WAVEDECK 편집국 · 관리자</title>
+<link rel="preconnect" href="https://lgrgsvoxdzzbbrxbnalx.supabase.co">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@700;900&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#f3efe6;--ink:#141210;--dim:#5f594f;--grid:#cfc8ba;--land:#e7e1d4;--accent:#c23b22;--good:#2f5d3a;--bad:#8a2a1a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:'IBM Plex Sans KR',sans-serif;font-size:15px;line-height:1.5}
+.serif{font-family:'Noto Serif KR',serif}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 20px 60px}
+header{border-bottom:2px solid var(--ink);padding-bottom:10px;display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
+header h1{margin:0;font-family:'Noto Serif KR',serif;font-weight:900;font-size:34px;letter-spacing:-.01em}
+header h1 small{display:block;font-family:'IBM Plex Sans KR';font-weight:500;font-size:13px;color:var(--dim);letter-spacing:.12em}
+.ctl{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--dim)}
+button{font:inherit;border:1px solid var(--ink);background:transparent;color:var(--ink);padding:6px 12px;cursor:pointer}
+button.solid{background:var(--ink);color:var(--paper)}
+.kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-bottom:1px solid var(--ink);margin-top:14px}
+.kpi{padding:14px 14px 14px 0;border-right:1px solid var(--grid)}
+.kpi+.kpi{padding-left:16px}
+.kpi:last-child{border-right:0}
+.kpi dt{font-size:12px;color:var(--dim);letter-spacing:.06em}
+.kpi dd{margin:2px 0 0;font-family:'Noto Serif KR',serif;font-weight:900;font-size:30px}
+.kpi dd.new{color:var(--accent)}
+.kpi small{display:block;font-size:12px;color:var(--dim)}
+.cols{display:grid;grid-template-columns:2fr 1fr;gap:28px;margin-top:26px}
+h2{font-family:'Noto Serif KR',serif;font-weight:900;font-size:20px;margin:0 0 8px;border-bottom:1px solid var(--ink);padding-bottom:6px;display:flex;justify-content:space-between;align-items:baseline}
+h2 span{font-family:'IBM Plex Sans KR';font-weight:400;font-size:12px;color:var(--dim)}
+section{margin-bottom:28px}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th{text-align:left;font-weight:600;font-size:12px;color:var(--dim);border-bottom:1px solid var(--grid);padding:6px 6px 6px 0}
+td{border-bottom:1px solid var(--grid);padding:7px 6px 7px 0;vertical-align:top}
+tr.isnew td:first-child{box-shadow:inset 3px 0 var(--accent);padding-left:8px}
+.tag{display:inline-block;font-size:11.5px;padding:1px 6px;border:1px solid currentColor;white-space:nowrap}
+.tag.good{color:var(--good)}.tag.ok{color:var(--dim)}.tag.bad{color:var(--bad)}
+.tag.op{color:var(--ink);background:var(--land);border-color:var(--land)}
+.tag.v{color:var(--good)}.tag.nv{color:var(--dim)}
+.muted{color:var(--dim)}
+.note{font-style:italic;color:var(--ink)}
+.bar{height:8px;background:var(--land);position:relative;margin-top:3px}
+.bar i{position:absolute;left:0;top:0;bottom:0;background:var(--ink)}
+.row{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid var(--grid);font-size:13.5px}
+.ok-dot,.bad-dot,.wait-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}
+.ok-dot{background:var(--good)}.bad-dot{background:var(--accent)}.wait-dot{background:var(--grid)}
+.err{border:1px solid var(--accent);color:var(--accent);padding:10px 12px;margin-top:14px;font-size:13px}
+.filters{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 8px}
+.filters button{padding:3px 9px;font-size:12.5px}
+.filters button.on{background:var(--ink);color:var(--paper)}
+#gate{max-width:360px;margin:18vh auto;text-align:center}
+#gate h1{font-family:'Noto Serif KR',serif;font-weight:900;font-size:40px;margin:0}
+#gate input{font:inherit;width:100%;padding:10px;border:1px solid var(--ink);background:#fff;margin:16px 0 8px}
+.spark{display:flex;align-items:flex-end;gap:2px;height:60px;margin-top:6px}
+.spark div{flex:1;background:var(--ink);min-height:1px}
+.spark div.today{background:var(--accent)}
+.sparkx{display:flex;justify-content:space-between;font-size:11px;color:var(--dim)}
+@media(max-width:860px){.cols{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,1fr)}.kpi{padding-left:0!important;border-right:0}}
+</style>
+</head>
+<body>
+
+<div id="gate">
+  <h1>WAVEDECK</h1>
+  <p class="muted">편집국 · 관리자 전용</p>
+  <form id="gateForm"><input id="pw" type="password" placeholder="운영자 비밀번호" autocomplete="current-password"><button class="solid" style="width:100%">들어가기</button></form>
+  <p id="gateErr" class="muted" style="color:var(--accent)"></p>
+</div>
+
+<div class="wrap" id="app" hidden>
+  <header>
+    <h1>WAVEDECK 편집국<small>신규 데이터 · 현장 통신 · 시스템 상태</small></h1>
+    <div class="ctl"><span id="updated">불러오는 중…</span><button id="refresh">새로고침</button><button id="markRead">모두 읽음</button><a href="/" style="color:var(--dim)">사이트로</a></div>
+  </header>
+
+  <dl class="kpis">
+    <div class="kpi"><dt>지난 확인 이후 새 통신</dt><dd id="kNew" class="new">–</dd><small id="kNewSince"></small></div>
+    <div class="kpi"><dt>오늘 들어온 통신</dt><dd id="kToday">–</dd><small id="kTodaySub"></small></div>
+    <div class="kpi"><dt>최근 7일</dt><dd id="k7">–</dd><small id="k7sub"></small></div>
+    <div class="kpi"><dt>지금 유효한 통신</dt><dd id="kLive">–</dd><small>만료 전 · 해변 화면에 노출 중</small></div>
+    <div class="kpi"><dt>마지막 수신</dt><dd id="kLast" style="font-size:22px">–</dd><small id="kLastSpot"></small></div>
+  </dl>
+  <div id="errBox"></div>
+
+  <div class="cols">
+    <div>
+      <section>
+        <h2>현장 통신 수신함 <span id="inboxMeta"></span></h2>
+        <div class="filters" id="filters">
+          <button data-f="all" class="on">전체</button><button data-f="new">새 통신</button><button data-f="user">통신원</button><button data-f="operator">운영자</button><button data-f="verified">현장 인증</button><button data-f="note">메모 있음</button>
+        </div>
+        <table><thead><tr><th>시각</th><th>해변</th><th>판정</th><th>현장</th><th>예보(당시)</th><th>출처</th></tr></thead><tbody id="inbox"></tbody></table>
+      </section>
+      <section>
+        <h2>해변 지형 프로필 변경 <span>spot_profiles · 최근 수정 순</span></h2>
+        <table><thead><tr><th>수정</th><th>해변</th><th>바닥 · 레벨 · 물때</th><th>메모</th></tr></thead><tbody id="profiles"></tbody></table>
+      </section>
+    </div>
+    <div>
+      <section>
+        <h2>일별 수신 <span>최근 14일</span></h2>
+        <div class="spark" id="spark"></div><div class="sparkx"><span id="sx0"></span><span>오늘</span></div>
+      </section>
+      <section>
+        <h2>해변별 통신 <span>최근 7일</span></h2>
+        <div id="bySpot"></div>
+      </section>
+      <section>
+        <h2>통신원 <span>최근 7일 · 기기 기준</span></h2>
+        <div id="reporters"></div>
+      </section>
+      <section>
+        <h2>시스템 상태</h2>
+        <div id="health"></div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<script>
+const SB_URL="https://lgrgsvoxdzzbbrxbnalx.supabase.co";
+const SB_KEY="sb_publishable_2-T72SgnioMi0y3UJ2gaEQ_urpoAq-Q";
+// index.html 운영자 모드와 같은 비밀번호 해시(SHA-256). 클라이언트 잠금이라 '훔쳐보기 방지' 수준이다.
+const ADMIN_HASH="747361973d10e3c66b5d2e34c9ac7bc64707a6d2c00722d4044fa6021ba00f3b";
+const RIDE={good:"탈 만함",ok:"보통",bad:"별로"};
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $=id=>document.getElementById(id);
+
+async function sha256hex(s){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
+function unlock(){$("gate").hidden=true;$("app").hidden=false;load();setInterval(load,60000)}
+if(LS.get("surf.admin",false)===true) unlock();
+$("gateForm").onsubmit=async e=>{e.preventDefault();
+  if(await sha256hex($("pw").value)===ADMIN_HASH){LS.set("surf.admin",true);unlock()} else $("gateErr").textContent="비밀번호가 맞지 않습니다."};
+
+async function sb(path){
+  const r=await fetch(SB_URL+"/rest/v1/"+path,{headers:{apikey:SB_KEY}});
+  if(!r.ok) throw new Error(r.status+" "+(await r.text()).slice(0,160));
+  return r.json();
+}
+const kst=d=>new Date(d).toLocaleString("ko-KR",{timeZone:"Asia/Seoul",month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit",hour12:false});
+const dayKey=d=>new Date(d).toLocaleDateString("sv-SE",{timeZone:"Asia/Seoul"});
+function ago(iso){const m=Math.round((Date.now()-new Date(iso))/60000);if(m<1)return"방금";if(m<60)return m+"분 전";if(m<1440)return Math.floor(m/60)+"시간 전";return Math.floor(m/1440)+"일 전"}
+
+let rows=[],filter="all",lastSeen=LS.get("surf.admin.lastSeen",null);
+document.querySelectorAll("#filters button").forEach(b=>b.onclick=()=>{filter=b.dataset.f;document.querySelectorAll("#filters button").forEach(x=>x.classList.toggle("on",x===b));renderInbox()});
+$("refresh").onclick=load;
+$("markRead").onclick=()=>{lastSeen=new Date().toISOString();LS.set("surf.admin.lastSeen",lastSeen);render()};
+
+async function load(){
+  $("errBox").innerHTML="";
+  const since=new Date(Date.now()-14*864e5).toISOString();
+  const [ci,pf]=await Promise.allSettled([
+    sb(`surf_checkins?select=*&created_at=gte.${since}&order=created_at.desc&limit=1000`),
+    sb(`spot_profiles?select=*&order=updated_at.desc.nullslast&limit=40`)
+  ]);
+  if(ci.status==="fulfilled") rows=ci.value||[]; else showErr("현장 통신을 읽지 못했습니다: "+ci.reason.message);
+  if(pf.status==="fulfilled") renderProfiles(pf.value||[]); else showErr("지형 프로필을 읽지 못했습니다: "+pf.reason.message);
+  render(); health();
+  $("updated").textContent=kst(Date.now())+" 갱신 · 1분마다 자동";
+}
+function showErr(m){$("errBox").insertAdjacentHTML("beforeend",`<div class="err">${esc(m)}</div>`)}
+const isNew=r=>lastSeen && new Date(r.created_at)>new Date(lastSeen);
+
+function render(){
+  const now=Date.now(),today=dayKey(now);
+  const newRows=lastSeen?rows.filter(isNew):[];
+  $("kNew").textContent=lastSeen?newRows.length:"–";
+  $("kNewSince").textContent=lastSeen?kst(lastSeen)+" 이후":"‘모두 읽음’을 누르면 기준 시각이 생깁니다";
+  const tRows=rows.filter(r=>dayKey(r.created_at)===today);
+  $("kToday").textContent=tRows.length;
+  $("kTodaySub").textContent=`통신원 ${tRows.filter(r=>r.source!=="operator").length} · 운영자 ${tRows.filter(r=>r.source==="operator").length}`;
+  const w=rows.filter(r=>now-new Date(r.created_at)<7*864e5);
+  $("k7").textContent=w.length;
+  const u=w.filter(r=>r.source!=="operator"), v=u.filter(r=>r.verified).length;
+  $("k7sub").textContent=u.length?`현장 인증 ${Math.round(v/u.length*100)}% (통신원 기준)`:"통신원 0건";
+  $("kLive").textContent=rows.filter(r=>r.expires_at&&new Date(r.expires_at)>now).length;
+  if(rows[0]){$("kLast").textContent=ago(rows[0].created_at);$("kLastSpot").textContent=rows[0].spot+" · "+kst(rows[0].created_at)}
+  else{$("kLast").textContent="없음";$("kLastSpot").textContent="최근 14일 수신 없음"}
+  renderInbox();
+  // 14일 막대
+  const days=[...Array(14)].map((_,i)=>dayKey(now-(13-i)*864e5));
+  const cnt=Object.fromEntries(days.map(d=>[d,0]));rows.forEach(r=>{const k=dayKey(r.created_at);if(k in cnt)cnt[k]++});
+  const max=Math.max(1,...Object.values(cnt));
+  $("spark").innerHTML=days.map(d=>`<div class="${d===today?"today":""}" title="${d} · ${cnt[d]}건" style="height:${cnt[d]/max*100}%"></div>`).join("");
+  $("sx0").textContent=days[0].slice(5).replace("-",".");
+  // 해변별
+  const by={};w.forEach(r=>{(by[r.spot]??={n:0,g:0,last:r.created_at}).n++;if(r.rideable==="good")by[r.spot].g++});
+  const list=Object.entries(by).sort((a,b)=>b[1].n-a[1].n);const m2=list[0]?.[1].n||1;
+  $("bySpot").innerHTML=list.length?list.slice(0,12).map(([s,o])=>`<div style="padding:5px 0;border-bottom:1px solid var(--grid)"><div class="row" style="border:0;padding:0"><span>${esc(s)}</span><span class="muted">${o.n}건 · 탈 만함 ${o.g} · ${ago(o.last)}</span></div><div class="bar"><i style="width:${o.n/m2*100}%"></i></div></div>`).join(""):`<p class="muted">최근 7일 통신이 없습니다.</p>`;
+  // 통신원
+  const rep={};u.forEach(r=>{const k=r.client_id||"(익명)";(rep[k]??={n:0,v:0,spots:new Set()}).n++;if(r.verified)rep[k].v++;rep[k].spots.add(r.spot)});
+  const rl=Object.entries(rep).sort((a,b)=>b[1].n-a[1].n);
+  $("reporters").innerHTML=rl.length?`<p class="muted" style="margin:0 0 4px;font-size:12.5px">고유 기기 ${rl.length}대</p>`+rl.slice(0,8).map(([k,o])=>`<div class="row"><span>${esc(k)}</span><span class="muted">${o.n}건 · 인증 ${o.v} · ${[...o.spots].map(esc).join(", ")}</span></div>`).join(""):`<p class="muted">최근 7일 통신원 제보가 없습니다.</p>`;
+}
+function renderInbox(){
+  let l=rows;
+  if(filter==="new")l=l.filter(isNew);
+  if(filter==="user")l=l.filter(r=>r.source!=="operator");
+  if(filter==="operator")l=l.filter(r=>r.source==="operator");
+  if(filter==="verified")l=l.filter(r=>r.verified);
+  if(filter==="note")l=l.filter(r=>r.note);
+  $("inboxMeta").textContent=`최근 14일 ${rows.length}건 중 ${l.length}건`;
+  $("inbox").innerHTML=l.length?l.slice(0,150).map(r=>{
+    const live=r.expires_at&&new Date(r.expires_at)>Date.now();
+    const src=r.source==="operator"?`<span class="tag op">운영자</span>`:(r.verified?`<span class="tag v">현장 인증${r.dist_m!=null?` ${Math.round(r.dist_m)}m`:""}</span>`:`<span class="tag nv">위치 미인증</span>`);
+    const model=r.model_score!=null||r.model_wave!=null?`${r.model_wave!=null?(+r.model_wave).toFixed(1)+"m":""}${r.model_period!=null?" "+Math.round(r.model_period)+"초":""}${r.model_score!=null?` · ${(+r.model_score).toFixed(1)}점`:""}`:`<span class="muted">–</span>`;
+    return `<tr class="${isNew(r)?"isnew":""}"><td>${kst(r.created_at)}<br><small class="muted">${ago(r.created_at)}${live?" · 노출 중":""}</small></td>
+      <td>${esc(r.spot)}</td>
+      <td><span class="tag ${esc(r.rideable||"ok")}">${RIDE[r.rideable]||"–"}</span></td>
+      <td>${esc(r.size_label||"")}${r.cond_label?" · "+esc(r.cond_label):""}${r.crowd?" · "+esc(r.crowd):""}${r.note?`<br><span class="note">“${esc(r.note)}”</span>`:""}</td>
+      <td>${model}</td><td>${src}<br><small class="muted">${esc(r.client_id||"")}</small></td></tr>`}).join("")
+    :`<tr><td colspan="6" class="muted" style="padding:16px 0">${filter==="new"?"새로 들어온 통신이 없습니다.":"해당하는 통신이 없습니다."}</td></tr>`;
+}
+function renderProfiles(list){
+  $("profiles").innerHTML=list.length?list.map(p=>`<tr><td>${p.updated_at?kst(p.updated_at)+`<br><small class="muted">${ago(p.updated_at)}</small>`:"–"}</td><td>${esc(p.spot)}</td><td>${[p.bottom,p.level,p.tide_pref].filter(Boolean).map(esc).join(" · ")||"–"}${p.swell_from!=null?`<br><small class="muted">스웰 ${p.swell_from}°–${p.swell_to}°</small>`:""}</td><td>${p.note?`<span class="note">${esc(p.note)}</span>`:"–"}</td></tr>`).join(""):`<tr><td colspan="4" class="muted">프로필이 없습니다.</td></tr>`;
+}
+async function health(){
+  const items=[
+    ["Supabase (현장 통신 DB)",()=>sb("spot_profiles?select=spot&limit=1").then(()=>"응답 정상")],
+    ["카드 API · /api/caption",()=>fetch("/api/caption").then(async r=>{if(!r.ok)throw new Error(r.status);const j=await r.json();return `이번 호 ${j.date||""} · 해변 ${j.rows?.length??"?"}곳`})],
+    ["Open-Meteo 예보",()=>fetch("https://marine-api.open-meteo.com/v1/marine?latitude=38.02&longitude=128.72&hourly=wave_height&forecast_days=1").then(r=>{if(!r.ok)throw new Error(r.status);return "응답 정상"})]
+  ];
+  $("health").innerHTML=items.map((it,i)=>`<div class="row"><span><i class="wait-dot" id="hd${i}"></i>${it[0]}</span><span class="muted" id="hm${i}">확인 중</span></div>`).join("")
+    +`<p class="muted" style="font-size:12px;margin:8px 0 0">발행: 매일 17:00 Zapier → 텔레그램. 발송 성공 여부는 Zapier 실행 기록에서 확인합니다.</p>`;
+  items.forEach(async([,fn],i)=>{const t=performance.now();
+    try{const msg=await fn();$("hd"+i).className="ok-dot";$("hm"+i).textContent=`${msg} · ${Math.round(performance.now()-t)}ms`}
+    catch(e){$("hd"+i).className="bad-dot";$("hm"+i).textContent="실패 "+e.message}});
+}
+</script>
+</body>
+</html>

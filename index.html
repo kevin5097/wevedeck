@@ -953,12 +953,12 @@ function renderResult(){
 function profileView(sp){
   const pf=profileCache; const rows=[];
   if(pf){
-    if(pf.bottom) rows.push(["바닥",pf.bottom]);
+    if(pf.bottom) rows.push(["바닥",escH(pf.bottom)]);
     if(pf.swellFrom!=null) rows.push(["잘 받는 스웰",`${compass(pf.swellFrom)}~${compass(pf.swellTo)} (${pf.swellFrom}–${pf.swellTo}°)`]);
     if(pf.blockFrom!=null) rows.push(["막는 바람",`${compass(pf.blockFrom)}~${compass(pf.blockTo)}`]);
     if(pf.tide) rows.push(["물때",TIDEPREF[pf.tide]]);
-    if(pf.level) rows.push(["난이도",pf.level]);
-    if(pf.note) rows.push(["메모",pf.note]);
+    if(pf.level) rows.push(["난이도",escH(pf.level)]);
+    if(pf.note) rows.push(["메모",escH(pf.note)]);
   }
   return `<h3>지형 조건${hasCloud()?'<span class="synced on">공유</span>':'<span class="synced off">이 기기</span>'}
     <button class="mini" id="pfEdit">${rows.length?"고치기":"입력"}</button></h3>
@@ -979,7 +979,7 @@ function profileForm(){
       <input id="pfBlF" type="number" inputmode="numeric" min="0" max="359" placeholder="시작" value="${p.blockFrom??""}">
       <input id="pfBlT" type="number" inputmode="numeric" min="0" max="359" placeholder="끝" value="${p.blockTo??""}"></div></label>
     <label>물때<select id="pfTide">${Object.entries(TIDEPREF).map(([k,v])=>`<option value="${k}" ${p.tide===k?"selected":""}>${v}</option>`).join("")}</select></label>
-    <label>메모<input id="pfNote" type="text" maxlength="60" value="${p.note||""}" placeholder="예: 남쪽 방파제 옆이 깔끔"></label>
+    <label>메모<input id="pfNote" type="text" maxlength="60" value="${escH(p.note)}" placeholder="예: 남쪽 방파제 옆이 깔끔"></label>
     <div class="btns"><button id="pfCancel">취소</button><button id="pfSave" class="primary">저장</button></div>
     <p class="hint">방향은 파도·바람이 <b>불어오는</b> 쪽입니다. 모르면 비워 두세요.</p></div>`;
 }
@@ -1007,6 +1007,7 @@ function agoText(iso){
   if(m<1) return "방금"; if(m<60) return m+"분 전";
   return Math.floor(m/60)+"시간 "+(m%60)+"분 전";
 }
+const escH=v=>String(v??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
 function checkinSummary(list){
   const live=list.filter(c=>new Date(c.expires_at)>new Date());
   if(!live.length) return null;
@@ -1032,10 +1033,10 @@ function checkinCardBody(sum){
       </div>
       <p class="ci-meta">${sum.topSize?`대체로 <b>${sum.topSize}</b>`:""}${sum.crowded?` · 붐빔 ${sum.crowded}명`:""}${sum.metaTail||` · 최근 ${agoText(sum.live[0].created_at)}`}</p>
       <ul class="ci-list">${sum.live.slice(0,5).map(c=>`<li>
-        <span class="tag ${c.rideable||'mid'}">${RIDE[c.rideable]||"–"}</span>
-        ${c.size_label}${c.cond_label?` · ${c.cond_label}`:""}${c.crowd?` · ${c.crowd}`:""}
+        <span class="tag ${RIDE[c.rideable]?c.rideable:'mid'}">${RIDE[c.rideable]||"–"}</span>
+        ${escH(c.size_label)}${c.cond_label?` · ${escH(c.cond_label)}`:""}${c.crowd?` · ${escH(c.crowd)}`:""}
         ${c.source==='operator'?'<span class="ci-op">운영자</span>':(c.verified?'<span class="ci-v">📍현장</span>':'<span class="ci-nv">위치 미인증</span>')}
-        ${c.note?`<i>${c.note}</i>`:""}<small>${c.agoLabel||agoText(c.created_at)}</small></li>`).join("")}</ul>
+        ${c.note?`<i>${escH(c.note)}</i>`:""}<small>${c.agoLabel||agoText(c.created_at)}</small></li>`).join("")}</ul>
     </div>`;
 }
 // 체크인이 0건일 때 보여줄 예시(샘플). 실제 데이터가 아님을 분명히 표시한다.
