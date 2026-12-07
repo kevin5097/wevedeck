@@ -573,6 +573,7 @@ async function sha256hex(s){
   return [...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,"0")).join("");
 }
 
+const escH=v=>String(v??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
 const LS = {
   get(k, d){ try{ const v=localStorage.getItem(k); return v?JSON.parse(v):d; }catch(e){ return d; } },
   set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); return true; }catch(e){ return false; } }
@@ -1007,7 +1008,6 @@ function agoText(iso){
   if(m<1) return "방금"; if(m<60) return m+"분 전";
   return Math.floor(m/60)+"시간 "+(m%60)+"분 전";
 }
-const escH=v=>String(v??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
 function checkinSummary(list){
   const live=list.filter(c=>new Date(c.expires_at)>new Date());
   if(!live.length) return null;
