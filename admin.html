@@ -84,6 +84,22 @@ tr.isnew td:first-child{box-shadow:inset 3px 0 var(--accent);padding-left:8px}
   </dl>
   <div id="errBox"></div>
 
+  <section style="margin-top:26px">
+    <h2>방문 현황 <span id="pvMeta">불러오는 중…</span></h2>
+    <dl class="kpis" style="margin-top:0;grid-template-columns:repeat(5,minmax(0,1fr))">
+      <div class="kpi"><dt>오늘 방문자</dt><dd id="vToday">–</dd><small id="vTodaySub"></small></div>
+      <div class="kpi"><dt>오늘 화면 조회</dt><dd id="vPv">–</dd><small>홈·지도·해변 상세 합계</small></div>
+      <div class="kpi"><dt>최근 7일 방문자</dt><dd id="v7">–</dd><small id="v7sub"></small></div>
+      <div class="kpi"><dt>신규 방문자 (7일)</dt><dd id="vNew">–</dd><small id="vNewSub"></small></div>
+      <div class="kpi"><dt>모바일 비율 (7일)</dt><dd id="vMob">–</dd><small>기기 기준</small></div>
+    </dl>
+    <div class="cols" style="margin-top:16px;grid-template-columns:1.2fr 1fr 1fr">
+      <div><h2 style="font-size:16px">일별 방문자 <span>최근 14일 · 막대 위 숫자 = 방문자</span></h2><div class="spark" id="vSpark" style="height:90px;padding-top:16px;box-sizing:content-box"></div><div class="sparkx"><span id="vsx0"></span><span>오늘</span></div></div>
+      <div><h2 style="font-size:16px">유입 경로 <span>7일 · 방문자 기준</span></h2><div id="vSrc"></div></div>
+      <div><h2 style="font-size:16px">많이 본 해변 <span>7일 · 상세 조회</span></h2><div id="vSpot"></div></div>
+    </div>
+  </section>
+
   <div class="cols">
     <div>
       <section>
@@ -156,10 +172,54 @@ async function load(){
     sb(`surf_checkins?select=*&created_at=gte.${since}&order=created_at.desc&limit=1000`),
     sb(`spot_profiles?select=*&order=updated_at.desc.nullslast&limit=40`)
   ]);
+  loadViews(since);
   if(ci.status==="fulfilled") rows=ci.value||[]; else showErr("현장 통신을 읽지 못했습니다: "+ci.reason.message);
   if(pf.status==="fulfilled") renderProfiles(pf.value||[]); else showErr("지형 프로필을 읽지 못했습니다: "+pf.reason.message);
   render(); health();
   $("updated").textContent=kst(Date.now())+" 갱신 · 1분마다 자동";
+}
+async function loadViews(since){
+  try{
+    const v=await sb(`page_views?select=created_at,path,spot,source,client_id,is_new,mobile&created_at=gte.${since}&order=created_at.desc&limit=10000`);
+    renderViews(v||[]);
+  }catch(e){
+    const missing=/PGRST205|42P01|does not exist|Could not find/.test(e.message);
+    $("pvMeta").textContent=missing?"기록 테이블이 아직 없습니다":"읽기 실패";
+    if(!missing) showErr("방문 기록을 읽지 못했습니다: "+e.message);
+  }
+}
+const SRC_LABEL={direct:"직접 입력·북마크",internal:"사이트 내부",instagram:"인스타그램",ig:"인스타그램(프로필 링크)",kakaotalk:"카카오톡",facebook:"페이스북",telegram:"텔레그램"};
+function renderViews(v){
+  const now=Date.now(),today=dayKey(now);
+  const uniq=a=>new Set(a.map(r=>r.client_id)).size;
+  const t=v.filter(r=>dayKey(r.created_at)===today);
+  const w=v.filter(r=>now-new Date(r.created_at)<7*864e5);
+  $("vToday").textContent=uniq(t);
+  $("vTodaySub").textContent=`신규 ${t.filter(r=>r.is_new).length}명`;
+  $("vPv").textContent=t.length;
+  $("v7").textContent=uniq(w);
+  $("v7sub").textContent=`조회 ${w.length}회`;
+  const nw=w.filter(r=>r.is_new).length, uw=uniq(w);
+  $("vNew").textContent=nw; $("vNewSub").textContent=uw?`7일 방문자의 ${Math.round(nw/uw*100)}%`:"";
+  const dev={};w.forEach(r=>dev[r.client_id]=r.mobile);const dv=Object.values(dev);
+  $("vMob").textContent=dv.length?Math.round(dv.filter(Boolean).length/dv.length*100)+"%":"–";
+  $("pvMeta").textContent=v.length?`최근 14일 기록 ${v.length}건 · 운영자 본인 방문 제외`:"아직 기록이 없습니다 · 방문이 들어오면 쌓입니다";
+  const days=[...Array(14)].map((_,i)=>dayKey(now-(13-i)*864e5));
+  const per=Object.fromEntries(days.map(d=>[d,new Set()]));v.forEach(r=>{const k=dayKey(r.created_at);if(per[k])per[k].add(r.client_id)});
+  const max=Math.max(1,...days.map(d=>per[d].size));
+  $("vSpark").innerHTML=days.map(d=>`<div class="${d===today?"today":""}" title="${d} · 방문자 ${per[d].size}명" style="height:${per[d].size/max*100}%;position:relative"><span style="position:absolute;top:-15px;left:0;right:0;text-align:center;font-size:10px;color:var(--dim)">${per[d].size||""}</span></div>`).join("");
+  $("vsx0").textContent=days[0].slice(5).replace("-",".");
+  // 유입: 기기별 첫 유입 경로(내부 이동 제외)
+  const first={};[...w].reverse().forEach(r=>{if(r.source!=="internal"&&!first[r.client_id])first[r.client_id]=r.source});
+  const src={};Object.values(first).forEach(s=>src[s]=(src[s]||0)+1);
+  $("vSrc").innerHTML=bars(Object.entries(src).sort((a,b)=>b[1]-a[1]).slice(0,8),k=>SRC_LABEL[k]||k,"명");
+  const sp={};w.filter(r=>r.spot).forEach(r=>sp[r.spot]=(sp[r.spot]||0)+1);
+  $("vSpot").innerHTML=bars(Object.entries(sp).sort((a,b)=>b[1]-a[1]).slice(0,8),k=>k,"회");
+}
+function bars(list,label,unit){
+  if(!list.length) return `<p class="muted">아직 없습니다.</p>`;
+  const m=list[0][1]||1;
+  return list.map(([k,n])=>`<div style="padding:4px 0;border-bottom:1px solid var(--grid)"><div class="row" style="border:0;padding:0"><span>${esc(label(k))}</span><span class="muted">${n}${unit}</span></div><div class="bar"><i style="width:${n/m*100}%"></i></div></div>`).join("");
 }
 function showErr(m){$("errBox").insertAdjacentHTML("beforeend",`<div class="err">${esc(m)}</div>`)}
 const isNew=r=>lastSeen && new Date(r.created_at)>new Date(lastSeen);

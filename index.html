@@ -493,6 +493,7 @@ table.board-tbl tr.me{background:rgba(194,59,34,.06)}
 <script src="/spots.js"></script>
 <script src="/national.js"></script>
 <script src="/map.js"></script>
+<script src="/track.js" defer></script>
 <script>
 const SPOTS=WAVESPOTS; // /spots.js
 const COAST=[[128.35,38.60],[128.55,38.30],[128.75,38.10],[129.00,37.65],[129.20,37.30],
@@ -822,6 +823,7 @@ let pickSeq=0;
 async function pickSpot(sp, opts){
   const seq=++pickSeq;
   activeSpot=sp; dayIdx=(opts&&opts.day)||0; renderPicker(); showDetail(sp);
+  if(window.WAVETRACK) WAVETRACK.view(sp.name);
   const cached=fcMem.get(sp.name), fresh=cached&&Date.now()-cached.at<FC_TTL;
   // 프로필·체크인·예보를 동시에 요청 (예전엔 순서대로 기다려서 느렸음)
   const pfP=loadProfile(sp.name), ciP=liveCheckins(sp.name);
