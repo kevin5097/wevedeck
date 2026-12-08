@@ -188,7 +188,7 @@ async function loadViews(since){
     if(!missing) showErr("방문 기록을 읽지 못했습니다: "+e.message);
   }
 }
-const SRC_LABEL={direct:"직접 입력·북마크",internal:"사이트 내부",instagram:"인스타그램",ig:"인스타그램(프로필 링크)",kakaotalk:"카카오톡",facebook:"페이스북",telegram:"텔레그램"};
+const SRC_LABEL={direct:"직접 입력·북마크",internal:"사이트 내부",instagram:"인스타그램",ig:"인스타그램(프로필 링크)",ig_story:"인스타 스토리",ig_post:"인스타 게시물",kakaotalk:"카카오톡",facebook:"페이스북",telegram:"텔레그램"};
 function renderViews(v){
   const now=Date.now(),today=dayKey(now);
   const uniq=a=>new Set(a.map(r=>r.client_id)).size;
