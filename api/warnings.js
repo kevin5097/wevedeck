@@ -25,11 +25,15 @@ export async function GET() {
     if (!Array.isArray(items)) items = [items];
     items.sort((a, b) => String(b.tmFc).localeCompare(String(a.tmFc)));
     const cur = items[0];
-    if (!cur) return json({ ok: true, tmFc: null, warnings: [], bySpot: {} });
+    if (!cur) return json({ ok: true, tmFc: null, warnings: [], bySpot: {}, pre: [], preBySpot: {} });
     const parsed = W.parse(cur.t6);
-    const bySpot = {};
-    SPOTS.forEach((s) => { const h = W.forSpot(s, parsed); if (h) bySpot[s.name] = h; });
-    return json({ ok: true, tmFc: String(cur.tmFc), tmEf: String(cur.tmEf || ''), warnings: parsed, bySpot, source: '기상청 특보현황' });
+    const pre = W.parsePre(cur.t7);
+    const bySpot = {}, preBySpot = {};
+    SPOTS.forEach((s) => {
+      const h = W.forSpot(s, parsed); if (h) bySpot[s.name] = h;
+      const p = W.forSpotPre(s, pre); if (p) preBySpot[s.name] = p;
+    });
+    return json({ ok: true, tmFc: String(cur.tmFc), tmEf: String(cur.tmEf || ''), warnings: parsed, bySpot, pre, preBySpot, t7: String(cur.t7 || ''), source: '기상청 특보현황' });
   } catch (e) {
     return json({ ok: false, reason: e.message, warnings: [], bySpot: {} }, 200, 'no-store');
   }

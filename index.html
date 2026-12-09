@@ -312,6 +312,8 @@ ol.toplist li button:focus-visible{outline:2px solid var(--accent);outline-offse
 .wtag{display:inline-block;margin-left:6px;padding:0 5px;font-size:11px;font-weight:700;color:var(--warn);border:1px solid var(--warn);vertical-align:2px;white-space:nowrap}
 .wstrip{margin:10px 0 0;padding:8px 0;border-top:2px solid var(--warn);border-bottom:1px solid var(--grid);font-size:13px;line-height:1.5}
 .wstrip b{color:var(--warn)}
+.wtag.pre{color:var(--ink-dim);border-color:var(--ink-dim);font-weight:600}
+.alert.pre{border-top-color:var(--ink-dim)}.alert.pre b{color:var(--ink)}
 .toplist .ln{display:block;font-size:12px;color:var(--ink-dim)}
 .toplist .sc{font-family:var(--serif);font-weight:900;font-size:24px}
 .toplist .sc.great{color:var(--accent)}
@@ -1350,8 +1352,12 @@ let natData=null, homeDay="today", mapFocus="", natRanked=null;
 let warnData=null;
 function warnFor(name){ return warnData&&warnData.bySpot?warnData.bySpot[name]||null:null; }
 function warnTime(){ const t=warnData&&warnData.tmFc; return t&&t.length>=12?`${+t.slice(4,6)}.${+t.slice(6,8)} ${t.slice(8,10)}:${t.slice(10,12)}`:""; }
-const wtag=name=>{ const w=warnFor(name); return w?`<span class="wtag">풍랑${w.level}</span>`:""; };
-function warnLine(name){ const w=warnFor(name); if(!w) return "";
+function preFor(name){ return warnData&&warnData.preBySpot?warnData.preBySpot[name]||null:null; }
+const shortWhen=w=>String(w||"").replace(/^\d+월\s*/,"").replace(/(\d+)일\s*/,"$1일 ").replace(/\((\d+)시~(\d+)시\)/,"($1~$2시)");
+const wtag=name=>{ const w=warnFor(name); if(w) return `<span class="wtag">풍랑${w.level}</span>`;
+  const p=preFor(name); return p?`<span class="wtag pre">풍랑 예비</span>`:""; };
+function warnLine(name){ const w=warnFor(name);
+  if(!w){ const p=preFor(name); return p?`<p class="alert pre"><b>풍랑 예비특보</b> ${p.zone} · ${shortWhen(p.when)} 발효 예정${warnTime()?` (기상청 ${warnTime()} 발표)`:""}. 바람과 물결이 높아질 수 있으니 입수 전 확인하세요.</p>`:""; }
   return `<p class="alert"><b>풍랑${w.level}</b> ${w.zone} 발효 중${warnTime()?` (기상청 ${warnTime()} 발표 기준)`:""}. 특보 구역에서는 수상레저활동이 제한됩니다. 현장 안내와 해경 지시를 따르세요.</p>`; }
 async function loadWarnings(){
   try{
@@ -1364,9 +1370,13 @@ async function loadWarnings(){
 function renderWarnStrip(){
   const el=document.getElementById("warnStrip"); if(!el) return;
   const names=warnData?Object.keys(warnData.bySpot||{}):[];
-  if(!names.length){ el.innerHTML=""; return; }
+  const preNames=warnData?Object.keys(warnData.preBySpot||{}).filter(n=>!warnFor(n)):[];
+  if(!names.length&&!preNames.length){ el.innerHTML=""; return; }
+  const preZones={}; preNames.forEach(n=>{const p=warnData.preBySpot[n]; (preZones[p.zone]??=shortWhen(p.when));});
+  const preHtml=preNames.length?`<br><b>예비특보</b> · ${Object.entries(preZones).map(([z,w])=>`${z.replace("앞바다","")} ${w}`).join(", ")} 발효 예정 — 해변 ${preNames.length}곳`:"";
+  if(!names.length){ el.innerHTML=`<p class="wstrip">${preHtml.replace(/^<br>/,"")}${warnTime()?` · 기상청 ${warnTime()} 발표`:""}</p>`; return; }
   const zones={}; names.forEach(n=>{const w=warnData.bySpot[n]; (zones[w.zone]??={level:w.level,n:0}).n++; if(w.level==="경보") zones[w.zone].level="경보";});
-  el.innerHTML=`<p class="wstrip"><b>풍랑특보 발효 중</b> · ${Object.entries(zones).map(([z,o])=>`${z.replace("앞바다","")} ${o.level}`).join(", ")} — WAVEDECK 해변 ${names.length}곳 해당${warnTime()?` · 기상청 ${warnTime()} 발표`:""}</p>`;
+  el.innerHTML=`<p class="wstrip"><b>풍랑특보 발효 중</b> · ${Object.entries(zones).map(([z,o])=>`${z.replace("앞바다","")} ${o.level}`).join(", ")} — WAVEDECK 해변 ${names.length}곳 해당${homeDay==="today"?", 오늘 순위에서 제외":""}${warnTime()?` · 기상청 ${warnTime()} 발표`:""}${preHtml}</p>`;
 }
 const $home=document.getElementById("home"), $detail=document.getElementById("detail");
 const DOW="일월화수목금토";
@@ -1387,7 +1397,10 @@ async function loadHome(force){
 function renderHome(){
   if(!natData) return;
   natRanked=WAVENATIONAL.rank(natData.computed, homeDay);
-  const L=natRanked.list.filter(r=>r.best), wk=homeDay==="weekend";
+  renderWarnStrip();
+  const wk=homeDay==="weekend";
+  // 오늘 화면: 현재 풍랑특보 구역 해변은 순위에서 뺀다(내일·주말판은 표시만)
+  const L=natRanked.list.filter(r=>r.best&&!(homeDay==="today"&&warnFor(r.spot.name)));
   const dayWord=wk?"주말":homeDay==="tomorrow"?"내일":"오늘";
   const dayOf=r=>wk&&r.best?`${DOW[WAVENATIONAL.dow(r.best.date)]} `:"";
   const wkd=WAVENATIONAL.weekendDates();
@@ -1398,7 +1411,8 @@ function renderHome(){
     b.setAttribute("aria-pressed", String(k===homeDay)); });
   const $c=document.getElementById("cover");
   if(!L.length){
-    $c.innerHTML=`<div class="kicker">${dayWord}</div><p class="lede">오늘 남은 시간대(05–19시)가 없습니다. 내일 예보를 확인하세요.</p>
+    const allWarned=homeDay==="today"&&natRanked.list.some(r=>r.best);
+    $c.innerHTML=`<div class="kicker">${dayWord}</div><p class="lede">${allWarned?"오늘은 풍랑특보로 추천할 해변이 없습니다.":"오늘 남은 시간대(05–19시)가 없습니다."} 내일 예보를 확인하세요.</p>
       <button class="backlink" data-hday="tomorrow" style="color:var(--accent);font-weight:600">내일 추천 보기 →</button>`;
   } else {
     const r=L[0], b=r.best;

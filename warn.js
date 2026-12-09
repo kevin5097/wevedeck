@@ -62,6 +62,25 @@
     });
     return hit;
   }
-  var api={zoneOf:zoneOf, parse:parse, forSpot:forSpot};
+  // 예비특보(t7) → [{when:"12월 09일 밤(18시~24시)", items:[...]}] — 풍랑 예비특보만
+  function parsePre(t7){
+    var s=String(t7||"").replace(/\r?\n/g," ").replace(/\s+/g," ");
+    var secs=s.split(/\(\d+\)\s*/), out=[];
+    secs.forEach(function(sec){
+      if(!/풍랑/.test(sec.slice(0,20))) return;
+      sec.split(/\s*o\s+/).slice(1).forEach(function(ent){
+        var i=ent.indexOf(" : "); if(i<0) i=ent.indexOf(":");
+        if(i<0) return;
+        out.push({ when:ent.slice(0,i).trim(), items:splitTop(ent.slice(i+1).replace(/^:\s*/,"").trim()) });
+      });
+    });
+    return out;
+  }
+  function forSpotPre(spot, pre){
+    var z=zoneOf(spot); if(!z||!pre) return null;
+    for(var i=0;i<pre.length;i++){ if(pre[i].items.some(function(it){return itemHits(it,z);})) return {when:pre[i].when, zone:z[0]}; }
+    return null;
+  }
+  var api={zoneOf:zoneOf, parse:parse, forSpot:forSpot, parsePre:parsePre, forSpotPre:forSpotPre};
   if(typeof globalThis!=="undefined") globalThis.WAVEWARN=api;
 })();

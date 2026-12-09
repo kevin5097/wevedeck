@@ -132,6 +132,14 @@ export function warnLine(rows, warn) {
   hits.forEach(({ r, w }) => { (byZone[`${w.zone} 풍랑${w.level}`] ??= []).push(r.name); });
   return `[특보] 현재 ${Object.entries(byZone).map(([z, n]) => `${n.join('·')}(${z})`).join(', ')}${t ? ` — 기상청 ${t} 발표 기준` : ''}. 특보 구역에서는 수상레저활동이 제한됩니다.`;
 }
+export function preLine(rows, warn) {
+  if (!warn || !warn.preBySpot) return '';
+  const hits = rows.filter((r) => !(warn.bySpot || {})[r.spot] && warn.preBySpot[r.spot]);
+  if (!hits.length) return '';
+  const by = {};
+  hits.forEach((r) => { const p = warn.preBySpot[r.spot]; (by[`${p.zone} ${p.when.replace(/^\d+월\s*/, '')}`] ??= []).push(r.name); });
+  return `[예비특보] ${Object.entries(by).map(([z, n]) => `${n.join('·')}(${z})`).join(', ')} 풍랑특보 발효 예정.`;
+}
 
 export function buildCaption(date, rows, warn) {
   const { long } = dateLabel(date);
@@ -152,6 +160,7 @@ export function buildCaption(date, rows, warn) {
     '',
     cover,
     warnLine(rows, warn),
+    preLine(rows, warn),
     '',
     `— 해변별 베스트 타임${ed.weekend ? ' (토·일)' : ''} —`,
     ...lines,
