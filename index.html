@@ -309,6 +309,9 @@ ol.toplist li button:focus-visible{outline:2px solid var(--accent);outline-offse
 .toplist .rk{font-family:var(--serif);font-weight:700;font-size:18px;color:#6f685d}
 .toplist .nm{font-weight:600;font-size:16px}
 .toplist .nm small{font-weight:400;font-size:12px;color:var(--ink-dim);margin-left:4px}
+.wtag{display:inline-block;margin-left:6px;padding:0 5px;font-size:11px;font-weight:700;color:var(--warn);border:1px solid var(--warn);vertical-align:2px;white-space:nowrap}
+.wstrip{margin:10px 0 0;padding:8px 0;border-top:2px solid var(--warn);border-bottom:1px solid var(--grid);font-size:13px;line-height:1.5}
+.wstrip b{color:var(--warn)}
 .toplist .ln{display:block;font-size:12px;color:var(--ink-dim)}
 .toplist .sc{font-family:var(--serif);font-weight:900;font-size:24px}
 .toplist .sc.great{color:var(--accent)}
@@ -396,6 +399,7 @@ table.board-tbl tr.me{background:rgba(194,59,34,.06)}
     <button data-hday="tomorrow" aria-pressed="false">내일</button>
     <button data-hday="weekend" aria-pressed="false" hidden>주말판</button>
   </div>
+  <div id="warnStrip"></div>
   <section class="cover" id="cover"><div class="loading">전국 해변 예보를 불러오는 중…</div></section>
   <div class="sechead"><h3 id="topTitle">TOP 10</h3><span id="topSub"></span></div>
   <ol class="toplist" id="topList"></ol>
@@ -909,6 +913,7 @@ function renderResult(){
   <div class="spotname"><h2>${sp.name}</h2>
     <span class="kicker">${sp.coast} · ${sp.region} · 해변이 ${compass(sp.facing)}쪽${applied?" · 지형 반영":""}</span></div>
   ${best?`<p class="lede" style="margin:0 0 16px">${dayIdx===0?"오늘":dayIdx===1?"내일":fmtDate(day)} 베스트 — ${WAVENATIONAL.comment({score:best.s,best})}</p>`:""}
+  ${warnLine(sp.name)}
   ${alerts.map(a=>`<p class="alert"><b>확인</b> ${a}</p>`).join("")}
   <div class="now">
     <div class="score"><b>${n1(cur.s)}</b><i>${verdict(cur.s)}</i><div class="bd">${bd}</div></div>
@@ -1341,6 +1346,28 @@ function opRenderRows(){
 
 /* ================= 홈: 전국 추천 · 해안선 지도 ================= */
 let natData=null, homeDay="today", mapFocus="", natRanked=null;
+/* 풍랑특보 — /api/warnings (기상청 특보현황). 10분 캐시. */
+let warnData=null;
+function warnFor(name){ return warnData&&warnData.bySpot?warnData.bySpot[name]||null:null; }
+function warnTime(){ const t=warnData&&warnData.tmFc; return t&&t.length>=12?`${+t.slice(4,6)}.${+t.slice(6,8)} ${t.slice(8,10)}:${t.slice(10,12)}`:""; }
+const wtag=name=>{ const w=warnFor(name); return w?`<span class="wtag">풍랑${w.level}</span>`:""; };
+function warnLine(name){ const w=warnFor(name); if(!w) return "";
+  return `<p class="alert"><b>풍랑${w.level}</b> ${w.zone} 발효 중${warnTime()?` (기상청 ${warnTime()} 발표 기준)`:""}. 특보 구역에서는 수상레저활동이 제한됩니다. 현장 안내와 해경 지시를 따르세요.</p>`; }
+async function loadWarnings(){
+  try{
+    const c=JSON.parse(localStorage.getItem("surf.warn.v1")||"null");
+    if(c&&Date.now()-c.at<10*60*1000){ warnData=c.d; }
+    else{ const r=await fetch("/api/warnings"); const d=await r.json(); if(d&&d.ok){ warnData=d; try{localStorage.setItem("surf.warn.v1",JSON.stringify({at:Date.now(),d}))}catch(e){} } }
+  }catch(e){}
+  renderWarnStrip(); if(natData) renderHome(); if(activeSpot&&data&&!$detail.hidden) renderResult();
+}
+function renderWarnStrip(){
+  const el=document.getElementById("warnStrip"); if(!el) return;
+  const names=warnData?Object.keys(warnData.bySpot||{}):[];
+  if(!names.length){ el.innerHTML=""; return; }
+  const zones={}; names.forEach(n=>{const w=warnData.bySpot[n]; (zones[w.zone]??={level:w.level,n:0}).n++; if(w.level==="경보") zones[w.zone].level="경보";});
+  el.innerHTML=`<p class="wstrip"><b>풍랑특보 발효 중</b> · ${Object.entries(zones).map(([z,o])=>`${z.replace("앞바다","")} ${o.level}`).join(", ")} — WAVEDECK 해변 ${names.length}곳 해당${warnTime()?` · 기상청 ${warnTime()} 발표`:""}</p>`;
+}
 const $home=document.getElementById("home"), $detail=document.getElementById("detail");
 const DOW="일월화수목금토";
 function natScore(name){ if(!natRanked) return null; return natRanked.list.find(r=>r.spot.name===name)||null; }
@@ -1381,6 +1408,7 @@ function renderHome(){
         <h2><button data-go="${r.spot.name}">${r.spot.name}</button></h2></div>
         <div class="bigscore"><b>${r.score.toFixed(1)}</b><span>${r.verdict}</span></div></div>
       <p class="lede">${wk&&r.best?DOW[WAVENATIONAL.dow(r.best.date)]+"요일 ":""}${WAVENATIONAL.comment(r)}</p>
+      ${warnLine(r.spot.name)}
       <dl class="statrow"><div><dt>베스트</dt><dd>${dayOf(r)}${b.hour}시</dd></div><div><dt>파고</dt><dd>${n1(b.wave)}m</dd></div>
         <div><dt>주기</dt><dd>${n0(b.period)}초</dd></div><div><dt>수온</dt><dd>${n0(b.sst)}°C</dd></div></dl>`;
   }
@@ -1388,7 +1416,7 @@ function renderHome(){
   document.getElementById("topSub").textContent=wk?"토·일 중 베스트 타임 05–19시":homeDay==="tomorrow"?"해변별 베스트 타임 05–19시":"지금 이후 05–19시 베스트";
   document.getElementById("topList").innerHTML=L.slice(1,10).map((r,i)=>{const b=r.best;
     return `<li><button data-go="${r.spot.name}"><span class="rk">${String(i+2).padStart(2,"0")}</span>
-      <span><span class="nm">${r.spot.name}<small>${r.spot.region}</small></span>
+      <span><span class="nm">${r.spot.name}<small>${r.spot.region}</small>${wtag(r.spot.name)}</span>
       <span class="ln">${dayOf(r)}${b.hour}시 · ${n1(b.wave)}m · ${n0(b.period)}초 · ${WAVENATIONAL.dir8(b.windDir)}풍 ${n0(b.wind)}m/s ${b.rel.label}</span></span>
       <span class="sc ${r.grade==="great"?"great":""}">${r.score.toFixed(1)}</span></button></li>`;}).join("");
   renderHomeMap();
@@ -1431,6 +1459,7 @@ window.addEventListener("popstate",()=>{ const n=new URL(location.href).searchPa
 renderPicker();
 applyAdmin();
 loadHome();
+loadWarnings();
 { const n=new URL(location.href).searchParams.get("spot"); const sp=n&&SPOTS.find(s=>s.name===n); if(sp) pickSpot(sp); }
 checkOpHash();
 if(!LS.get("surf.introSeen", false)) openIntro();

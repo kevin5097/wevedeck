@@ -122,7 +122,18 @@ export const hh = (h, day) => (h == null ? '-' : `${day ? day + ' ' : ''}${Strin
 export const edition = (date) => ({ label: N.issueLabel(date), weekend: N.dow(date) === 6 });
 export const isExtra = (r) => N.isExtra(r);
 
-export function buildCaption(date, rows) {
+// 현재 풍랑특보 한 줄 (warn = /api/warnings 응답)
+export function warnLine(rows, warn) {
+  if (!warn || !warn.bySpot) return '';
+  const hits = rows.map((r) => ({ r, w: warn.bySpot[r.spot] })).filter((x) => x.w);
+  if (!hits.length) return '';
+  const t = warn.tmFc && warn.tmFc.length >= 12 ? `${+warn.tmFc.slice(4, 6)}.${+warn.tmFc.slice(6, 8)} ${warn.tmFc.slice(8, 10)}:${warn.tmFc.slice(10, 12)}` : '';
+  const byZone = {};
+  hits.forEach(({ r, w }) => { (byZone[`${w.zone} 풍랑${w.level}`] ??= []).push(r.name); });
+  return `[특보] 현재 ${Object.entries(byZone).map(([z, n]) => `${n.join('·')}(${z})`).join(', ')}${t ? ` — 기상청 ${t} 발표 기준` : ''}. 특보 구역에서는 수상레저활동이 제한됩니다.`;
+}
+
+export function buildCaption(date, rows, warn) {
   const { long } = dateLabel(date);
   const ed = edition(date);
   const sorted = [...rows].filter((r) => r.score != null).sort((a, b) => b.score - a.score);
@@ -140,6 +151,7 @@ export function buildCaption(date, rows) {
     head,
     '',
     cover,
+    warnLine(rows, warn),
     '',
     `— 해변별 베스트 타임${ed.weekend ? ' (토·일)' : ''} —`,
     ...lines,
