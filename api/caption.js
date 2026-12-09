@@ -9,14 +9,11 @@ export async function GET(req) {
   const q = url.searchParams.get('date') || '';
   const date = /^\d{4}-\d{2}-\d{2}$/.test(q) ? q : kstDate(1);
   try {
-    const [rows, warn] = await Promise.all([
-      getForecast(date),
-      fetch(`${url.origin}/api/warnings`).then((r) => r.json()).catch(() => null),
-    ]);
+    // 캡션은 내일판이라 현재 특보는 넣지 않는다(내일 특보는 알 수 없음).
+    const rows = await getForecast(date);
     const body = {
       date,
-      caption: buildCaption(date, rows, warn && warn.ok ? warn : null),
-      warnings: warn && warn.ok ? warn.bySpot : null,
+      caption: buildCaption(date, rows),
       image_url: `${url.origin}/api/card?date=${date}&v=${Date.now()}`,
       rows: rows.map(({ name, region, hour, wave, period, windText, sst, score, verdict, offshore, hasProfile }) => ({ name, region, hour, wave, period, wind: windText, sst, score, verdict, offshore, hasProfile })),
     };

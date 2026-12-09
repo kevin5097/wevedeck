@@ -159,8 +159,6 @@ export function buildCaption(date, rows, warn) {
     head,
     '',
     cover,
-    warnLine(rows, warn),
-    preLine(rows, warn),
     '',
     `— 해변별 베스트 타임${ed.weekend ? ' (토·일)' : ''} —`,
     ...lines,

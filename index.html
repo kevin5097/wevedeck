@@ -1350,9 +1350,11 @@ function opRenderRows(){
 let natData=null, homeDay="today", mapFocus="", natRanked=null;
 /* 풍랑특보 — /api/warnings (기상청 특보현황). 10분 캐시. */
 let warnData=null;
-function warnFor(name){ return warnData&&warnData.bySpot?warnData.bySpot[name]||null:null; }
+// 특보는 '지금' 상황이라 오늘 화면(홈 오늘, 상세 오늘)에만 쓴다. 내일·주말판에는 표시하지 않는다.
+function warnOn(){ return $detail&&!$detail.hidden ? dayIdx===0 : homeDay==="today"; }
+function warnFor(name){ return warnOn()&&warnData&&warnData.bySpot?warnData.bySpot[name]||null:null; }
 function warnTime(){ const t=warnData&&warnData.tmFc; return t&&t.length>=12?`${+t.slice(4,6)}.${+t.slice(6,8)} ${t.slice(8,10)}:${t.slice(10,12)}`:""; }
-function preFor(name){ return warnData&&warnData.preBySpot?warnData.preBySpot[name]||null:null; }
+function preFor(name){ return warnOn()&&warnData&&warnData.preBySpot?warnData.preBySpot[name]||null:null; }
 const shortWhen=w=>String(w||"").replace(/^\d+월\s*/,"").replace(/(\d+)일\s*/,"$1일 ").replace(/\((\d+)시~(\d+)시\)/,"($1~$2시)");
 const wtag=name=>{ const w=warnFor(name); if(w) return `<span class="wtag">풍랑${w.level}</span>`;
   const p=preFor(name); return p?`<span class="wtag pre">풍랑 예비</span>`:""; };
@@ -1369,6 +1371,7 @@ async function loadWarnings(){
 }
 function renderWarnStrip(){
   const el=document.getElementById("warnStrip"); if(!el) return;
+  if(!warnOn()){ el.innerHTML=""; return; }
   const names=warnData?Object.keys(warnData.bySpot||{}):[];
   const preNames=warnData?Object.keys(warnData.preBySpot||{}).filter(n=>!warnFor(n)):[];
   if(!names.length&&!preNames.length){ el.innerHTML=""; return; }
@@ -1376,7 +1379,7 @@ function renderWarnStrip(){
   const preHtml=preNames.length?`<br><b>예비특보</b> · ${Object.entries(preZones).map(([z,w])=>`${z.replace("앞바다","")} ${w}`).join(", ")} 발효 예정 — 해변 ${preNames.length}곳`:"";
   if(!names.length){ el.innerHTML=`<p class="wstrip">${preHtml.replace(/^<br>/,"")}${warnTime()?` · 기상청 ${warnTime()} 발표`:""}</p>`; return; }
   const zones={}; names.forEach(n=>{const w=warnData.bySpot[n]; (zones[w.zone]??={level:w.level,n:0}).n++; if(w.level==="경보") zones[w.zone].level="경보";});
-  el.innerHTML=`<p class="wstrip"><b>풍랑특보 발효 중</b> · ${Object.entries(zones).map(([z,o])=>`${z.replace("앞바다","")} ${o.level}`).join(", ")} — WAVEDECK 해변 ${names.length}곳 해당${homeDay==="today"?", 오늘 순위에서 제외":""}${warnTime()?` · 기상청 ${warnTime()} 발표`:""}${preHtml}</p>`;
+  el.innerHTML=`<p class="wstrip"><b>풍랑특보 발효 중</b> · ${Object.entries(zones).map(([z,o])=>`${z.replace("앞바다","")} ${o.level}`).join(", ")} — WAVEDECK 해변 ${names.length}곳 해당, 오늘 순위에서 제외${warnTime()?` · 기상청 ${warnTime()} 발표`:""}${preHtml}</p>`;
 }
 const $home=document.getElementById("home"), $detail=document.getElementById("detail");
 const DOW="일월화수목금토";
