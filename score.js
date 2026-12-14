@@ -35,7 +35,7 @@
   function evaluate(h, p, wind, windQ, swQ, clQ) {
     if (h == null) return null;
     let sh;
-    if (h < 0.3) sh = 0; else if (h < 0.8) sh = (h - 0.3) / 0.5 * 0.7;
+    if (h < 0.3) sh = 0; else if (h < 1.2) sh = (h - 0.3) / 0.9;
     else if (h <= 1.8) sh = 1; else if (h <= 3.0) sh = Math.max(.3, 1 - (h - 1.8) / 1.2 * .6); else sh = .25;
     const per = p || 0, sp = per < 4 ? 0 : Math.min(1, (per - 4) / 6);
     const ws = wind == null ? 5 : wind, sw = Math.max(0, 1 - ws / 12) * (0.45 + 0.55 * windQ);
