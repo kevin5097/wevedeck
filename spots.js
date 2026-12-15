@@ -1,4 +1,4 @@
-/* WAVEDECK 해변 목록 — 앱·지도·카드 공용. 좌표는 해안선 바로 앞, facing = 해변이 바라보는 방위(°) */
+/* SWELLPRESS 해변 목록 — 앱·지도·카드 공용. 좌표는 해안선 바로 앞, facing = 해변이 바라보는 방위(°) */
 (function(root){
 root.WAVESPOTS=[
  {coast:"동해",region:"고성",name:"아야진",lat:38.2680,lon:128.5560,facing:85},

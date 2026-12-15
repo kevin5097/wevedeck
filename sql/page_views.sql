@@ -1,4 +1,4 @@
--- WAVEDECK 방문 기록 테이블 (익명: IP·위치·이름 저장 안 함)
+-- SWELLPRESS 방문 기록 테이블 (익명: IP·위치·이름 저장 안 함)
 create table if not exists public.page_views (
   id bigint generated always as identity primary key,
   created_at timestamptz not null default now(),

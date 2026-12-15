@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>WAVEDECK 편집국 · 관리자</title>
+<title>SWELLPRESS 편집국 · 관리자</title>
 <link rel="preconnect" href="https://lgrgsvoxdzzbbrxbnalx.supabase.co">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@700;900&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -63,7 +63,7 @@ tr.isnew td:first-child{box-shadow:inset 3px 0 var(--accent);padding-left:8px}
 <body>
 
 <div id="gate">
-  <h1>WAVEDECK</h1>
+  <h1>SWELLPRESS</h1>
   <p class="muted">편집국 · 관리자 전용</p>
   <form id="gateForm"><input id="pw" type="password" placeholder="운영자 비밀번호" autocomplete="current-password"><button class="solid" style="width:100%">들어가기</button></form>
   <p id="gateErr" class="muted" style="color:var(--accent)"></p>
@@ -71,7 +71,7 @@ tr.isnew td:first-child{box-shadow:inset 3px 0 var(--accent);padding-left:8px}
 
 <div class="wrap" id="app" hidden>
   <header>
-    <h1>WAVEDECK 편집국<small>신규 데이터 · 현장 통신 · 시스템 상태</small></h1>
+    <h1>SWELLPRESS 편집국<small>신규 데이터 · 현장 통신 · 시스템 상태</small></h1>
     <div class="ctl"><span id="updated">불러오는 중…</span><button id="refresh">새로고침</button><button id="markRead">모두 읽음</button><a href="/" style="color:var(--dim)">사이트로</a></div>
   </header>
 
@@ -186,7 +186,7 @@ if(LS.get("surf.admin",false)===true) unlock();
       `<ol style="margin:6px 0 0;padding-left:22px;color:var(--ink)">${win.map(x=>`<li>@${esc(x)}</li>`).join("")}</ol>`+
       (bak.length?`<div style="margin-top:10px"><b>예비 ${bak.length}명</b> (순서대로)</div><ol style="margin:6px 0 0;padding-left:22px">${bak.map(x=>`<li>@${esc(x)}</li>`).join("")}</ol>`:"")+
       (pool.length<n?`<div style="margin-top:8px;color:var(--warn,#9b2c2c)">참여자가 당첨 인원보다 적어 전원 당첨입니다.</div>`:"");
-    last=`WAVEDECK 추첨 ${ts} (참여 ${pool.length}명)\n당첨: ${win.map(x=>"@"+x).join(" ")}${bak.length?`\n예비: ${bak.map(x=>"@"+x).join(" ")}`:""}`;
+    last=`SWELLPRESS 추첨 ${ts} (참여 ${pool.length}명)\n당첨: ${win.map(x=>"@"+x).join(" ")}${bak.length?`\n예비: ${bak.map(x=>"@"+x).join(" ")}`:""}`;
     $("drawCopy").hidden=false;
   };
   $("drawCopy").onclick=async()=>{ try{ await navigator.clipboard.writeText(last); $("drawCopy").textContent="복사됨"; setTimeout(()=>$("drawCopy").textContent="결과 복사",1500);}catch(e){} };

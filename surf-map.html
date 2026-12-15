@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f3efe6">
-<title>WAVEDECK — 해안선 지도</title>
+<title>SWELLPRESS — 해안선 지도</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;700;900&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
@@ -52,7 +52,7 @@ h2{font-family:var(--serif);font-weight:900;font-size:22px;border-bottom:2px sol
 </head>
 <body>
 <div class="wrap">
-  <header class="mast"><div class="mt"><h1><a href="/">WAVEDECK</a></h1><span id="ed">해안선 지도</span></div><a class="back" href="/">← 전국 추천</a></header>
+  <header class="mast"><div class="mt"><h1><a href="/">SWELLPRESS</a></h1><span id="ed">해안선 지도</span></div><a class="back" href="/">← 전국 추천</a></header>
   <div class="layout">
     <section class="mapcol">
       <div class="tog" role="group" aria-label="날짜"><button data-day="today" aria-pressed="true">오늘</button><button data-day="tomorrow" aria-pressed="false">내일</button><button data-day="weekend" aria-pressed="false" hidden>주말판</button></div>
@@ -92,7 +92,7 @@ function render(){
   document.getElementById("listTitle").textContent=`${wk?"주말판":day==="tomorrow"?"내일":"오늘"} 지역별 점수`;
   document.querySelectorAll("[data-day]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.day===day)));
   document.querySelectorAll("[data-f]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.f===focus)));
-  document.getElementById("note").textContent=(wk?"토·일 중 베스트 타임":day==="tomorrow"?"해변별 베스트 타임 05–19시":"지금 이후 05–19시 베스트")+" · 매일 오후 5시 발행 · Open-Meteo 예측치를 WAVEDECK 점수로 환산했습니다. 예보가 빗나가면 다음 호에 정정합니다.";
+  document.getElementById("note").textContent=(wk?"토·일 중 베스트 타임":day==="tomorrow"?"해변별 베스트 타임 05–19시":"지금 이후 05–19시 베스트")+" · 매일 오후 5시 발행 · Open-Meteo 예측치를 SWELLPRESS 점수로 환산했습니다. 예보가 빗나가면 다음 호에 정정합니다.";
 }
 document.addEventListener("click",e=>{
   const d=e.target.closest("[data-day]"); if(d){day=d.dataset.day;render();return;}

@@ -1,4 +1,4 @@
-/* WAVEDECK 방문 기록 — 개인정보 없이 익명 기기 ID·경로·유입만 남긴다.
+/* SWELLPRESS 방문 기록 — 개인정보 없이 익명 기기 ID·경로·유입만 남긴다.
    IP·위치·이름은 저장하지 않는다. 관리자 페이지(/admin.html)가 이 기록을 집계한다. */
 (function(){
   var URL_="https://lgrgsvoxdzzbbrxbnalx.supabase.co/rest/v1/page_views";

@@ -34,7 +34,7 @@ export function cardTree(date, rows) {
     h('div', { width: 936, height: 1230, flexDirection: 'column' },
       h('div', { justifyContent: 'space-between', fontSize: 22, letterSpacing: 2, color: C.dim }, h('div', {}, `국내 파도 일간지 · ${ed.label}`), h('div', {}, '매일 오후 5시 발행')),
       h('div', { borderTop: `5px solid ${C.ink}`, borderBottom: `2px solid ${C.ink}`, padding: '14px 0 10px', marginTop: 12, alignItems: 'baseline', justifyContent: 'space-between' },
-        h('div', { fontFamily: SERIF, fontWeight: 900, fontSize: 88, lineHeight: 1 }, 'WAVEDECK'),
+        h('div', { fontFamily: SERIF, fontWeight: 900, fontSize: 88, lineHeight: 1 }, 'SWELLPRESS'),
         h('div', { fontFamily: SERIF, fontSize: 30, color: C.dim }, `${short}${ed.weekend ? ' 주말판' : ''}`)),
       best && best.score != null
         ? h('div', { flexDirection: 'column', marginTop: 34 },
@@ -50,7 +50,7 @@ export function cardTree(date, rows) {
         : null,
       h('div', { borderBottom: `3px solid ${C.ink}`, marginTop: 34, paddingBottom: 8, justifyContent: 'space-between', alignItems: 'baseline' },
         h('div', { fontFamily: SERIF, fontWeight: 900, fontSize: 36 }, ed.weekend ? '해변별 베스트 타임 · 토·일' : '해변별 베스트 타임'),
-        h('div', { fontSize: 20, color: C.dim }, '05–19시 · WAVEDECK 점수')),
+        h('div', { fontSize: 20, color: C.dim }, '05–19시 · SWELLPRESS 점수')),
       h('div', { flexDirection: 'column' }, sorted.slice(1).map((r, i) => row(r, i + 2))),
       h('div', { marginTop: 'auto', justifyContent: 'space-between', alignItems: 'center', fontSize: 22, color: C.dim },
         h('div', {}, sst.length ? `수온 ${sst.map((r) => `${r.name} ${f0(r.sst, '°C')}`).join(' · ')}` : ''),

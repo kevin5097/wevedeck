@@ -1,4 +1,4 @@
-// WAVEDECK 일일 파도 카드 — 예보 수집 + 점수
+// SWELLPRESS 일일 파도 카드 — 예보 수집 + 점수
 // 점수는 앱과 같은 엔진(/score.js)을 그대로 사용한다. 지형 프로필(Supabase)도 앱과 동일하게 반영.
 import '../score.js';
 import '../national.js';
@@ -147,14 +147,14 @@ export function buildCaption(date, rows, warn) {
   const sorted = [...rows].filter((r) => r.score != null).sort((a, b) => b.score - a.score);
   const top = sorted[0];
   const extra = isExtra(top);
-  const head = `WAVEDECK ${ed.label} · ${long}${ed.weekend ? ' 주말판' : ''}${extra ? ' · 호외' : ''}`;
+  const head = `SWELLPRESS ${ed.label} · ${long}${ed.weekend ? ' 주말판' : ''}${extra ? ' · 호외' : ''}`;
   const cover = top ? `[커버] ${top.name}(${top.region}) ${top.score.toFixed(1)} ${top.verdict}\n${top.dayTag ? top.dayTag + '요일 ' : ''}${top.comment}` : '';
   const lines = rows.map((r) =>
     r.score == null
       ? `${r.name} — 자료 없음`
       : `${r.name} ${hh(r.hour, r.dayTag)} · ${f1(r.wave, 'm')} ${f0(r.period, '초')} · ${r.windText}${r.offshore ? ' 오프쇼어' : ''} → ${r.score.toFixed(1)}`
   );
-  const tags = '#서핑 #서핑예보 #파도 #양양서핑 #죽도해변 #설악해변 #만리포 #송정해수욕장 #중문색달해변 #wavedeck #파도일간지';
+  const tags = '#서핑 #서핑예보 #파도 #양양서핑 #죽도해변 #설악해변 #만리포 #송정해수욕장 #중문색달해변 #swellpress #파도일간지';
   return [
     head,
     '',

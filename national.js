@@ -1,4 +1,4 @@
-/* WAVEDECK 전국 랭킹 — 전체 해변 예보를 2번의 일괄 요청으로 받아 score.js로 계산.
+/* SWELLPRESS 전국 랭킹 — 전체 해변 예보를 2번의 일괄 요청으로 받아 score.js로 계산.
    홈(커버 스토리·TOP 10)과 지도(surf-map.html)가 함께 쓴다. 30분 캐시. */
 (function (root) {
   const MARINE = "https://marine-api.open-meteo.com/v1/marine";

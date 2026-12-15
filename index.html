@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f3efe6">
-<title>WAVEDECK — 국내 파도 일간지</title>
+<title>SWELLPRESS — 국내 파도 일간지</title>
 <link rel="preconnect" href="https://marine-api.open-meteo.com" crossorigin>
 <link rel="preconnect" href="https://api.open-meteo.com" crossorigin>
 <link rel="preconnect" href="https://lgrgsvoxdzzbbrxbnalx.supabase.co" crossorigin>
@@ -394,7 +394,7 @@ table.board-tbl tr.me{background:rgba(194,59,34,.06)}
 <header class="mast">
   <div class="mast-top"><span id="issueNo">VOL. 1</span><span id="issueDate"></span></div>
   <div class="mast-bar">
-    <div class="mast-title"><h1><a href="/" id="homeLink">WAVEDECK</a></h1>
+    <div class="mast-title"><h1><a href="/" id="homeLink">SWELLPRESS</a></h1>
     <span class="tagline">국내 파도 일간지</span></div>
     <a class="igbtn" id="igBtn" href="https://instagram.com/wavedeck_" target="_blank" rel="noopener" aria-label="인스타그램 @wavedeck_">
       <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -448,7 +448,7 @@ table.board-tbl tr.me{background:rgba(194,59,34,.06)}
 
 <dialog id="introDlg">
   <div class="sheet intro">
-    <h2>WAVEDECK — 시작하기 전에</h2>
+    <h2>SWELLPRESS — 시작하기 전에</h2>
     <div class="introrow">
       <span class="ico" style="color:var(--swell)">◔</span>
       <div><b>어떤 데이터를 보나요</b>
@@ -1403,7 +1403,7 @@ function renderWarnStrip(){
   const excl=warnReported?(nAlarm?`경보 해변 ${nAlarm}곳만 순위에서 제외`:`주의보 해변도 순위에 포함`):`오늘 순위에서 제외`;
   const opt=nAdv?`<button class="wopt" id="warnOpt" aria-pressed="${warnReported}"><i aria-hidden="true">${warnReported?"✓":""}</i><span>중급 이상 · 해경에 기상특보활동신고 후 입수합니다 — 주의보 해변 ${nAdv}곳 점수도 보기</span></button>
     <span class="wnote">수상레저안전법상 주의보 구역은 신고 시 서핑 등 파도·바람 이용 기구만 예외가 인정됩니다. 경보 구역은 신고해도 들어갈 수 없어 항상 제외합니다. 신고: 수상레저종합정보(boat.kcg.go.kr) › 기상특보활동신고</span>`:"";
-  el.innerHTML=`<div class="wstrip"><b>풍랑특보 발효 중</b> · ${Object.entries(zones).map(([z,o])=>`${z.replace("앞바다","")} ${o.level}`).join(", ")} — WAVEDECK 해변 ${names.length}곳 해당, ${excl}${warnTime()?` · 기상청 ${warnTime()} 발표`:""}${preHtml}${opt}</div>`;
+  el.innerHTML=`<div class="wstrip"><b>풍랑특보 발효 중</b> · ${Object.entries(zones).map(([z,o])=>`${z.replace("앞바다","")} ${o.level}`).join(", ")} — SWELLPRESS 해변 ${names.length}곳 해당, ${excl}${warnTime()?` · 기상청 ${warnTime()} 발표`:""}${preHtml}${opt}</div>`;
 }
 const $home=document.getElementById("home"), $detail=document.getElementById("detail");
 const DOW="일월화수목금토";
@@ -1462,7 +1462,7 @@ function renderHome(){
       <span class="sc ${r.grade==="great"?"great":""}">${r.score.toFixed(1)}</span></button></li>`;}).join("");
   renderHomeMap();
   const t=new Date(natData.at);
-  document.getElementById("homeMeta").textContent=`WAVEDECK은 매일 오후 5시에 다음 날 판을 발행합니다. Open-Meteo 파랑모델 예측치를 WAVEDECK 점수(파고·주기·바람·스웰각·정돈도, 지형 프로필 반영)로 환산했고, ${String(t.getHours()).padStart(2,"0")}:${String(t.getMinutes()).padStart(2,"0")} 기준입니다. 예보가 빗나가면 다음 호에 정정합니다.`;
+  document.getElementById("homeMeta").textContent=`SWELLPRESS는 매일 오후 5시에 다음 날 판을 발행합니다. Open-Meteo 파랑모델 예측치를 SWELLPRESS 점수(파고·주기·바람·스웰각·정돈도, 지형 프로필 반영)로 환산했고, ${String(t.getHours()).padStart(2,"0")}:${String(t.getMinutes()).padStart(2,"0")} 기준입니다. 예보가 빗나가면 다음 호에 정정합니다.`;
   if(selCoast) renderPicker();
 }
 /* 권역별 체크인 1위 — 오늘(KST) 들어온 현장 체크인을 권역별로 모아 건수가 가장 많은 해변.

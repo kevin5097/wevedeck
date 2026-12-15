@@ -1,4 +1,4 @@
-/* WAVEDECK 일러스트 해안선 지도 — 홈·해변 찾기·surf-map 공용.
+/* SWELLPRESS 일러스트 해안선 지도 — 홈·해변 찾기·surf-map 공용.
    WAVEMAP.svg({items, focus, active, labelTop}) → SVG 문자열.
    items: [{name, lat, lon, score, grade}]  grade: great|good|fair|poor|flat|none
    핀은 <g class="pin" data-spot="이름"> 이라 페이지에서 클릭을 위임 처리한다. */

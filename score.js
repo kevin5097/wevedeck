@@ -1,4 +1,4 @@
-/* WAVEDECK 점수 엔진 — 앱(index.html)과 카드 API(api/*)가 함께 쓰는 단일 소스.
+/* SWELLPRESS 점수 엔진 — 앱(index.html)과 카드 API(api/*)가 함께 쓰는 단일 소스.
    브라우저: <script src="/score.js"> (classic) → window.WAVESCORE
    서버:     import '../score.js' → globalThis.WAVESCORE
    점수 로직을 바꿀 때는 이 파일만 고치면 앱과 카드가 같이 바뀝니다. */
