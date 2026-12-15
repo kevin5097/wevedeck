@@ -100,6 +100,26 @@ tr.isnew td:first-child{box-shadow:inset 3px 0 var(--accent);padding-left:8px}
     </div>
   </section>
 
+  <section style="margin-top:26px">
+    <h2>이벤트 추첨 <span>리포스트 이벤트 · 이 기기에만 저장</span></h2>
+    <div class="cols" style="margin-top:12px;grid-template-columns:1fr 1fr">
+      <div>
+        <label for="drawIn" style="font-size:13px;color:var(--ink-dim)">참여자 인스타 아이디 (줄바꿈·쉼표·공백으로 구분, @ 있어도 됨)</label>
+        <textarea id="drawIn" rows="9" style="width:100%;box-sizing:border-box;margin-top:6px;font:inherit;font-size:14px;padding:10px;border:1px solid var(--ink);background:transparent;color:var(--ink)" placeholder="@surfer_one&#10;@weekend.wave"></textarea>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px">
+          <label style="font-size:13px">당첨 <input id="drawN" type="number" min="1" max="50" value="10" style="width:52px;font:inherit"></label>
+          <label style="font-size:13px">예비 <input id="drawB" type="number" min="0" max="20" value="5" style="width:52px;font:inherit"></label>
+          <button class="solid" id="drawBtn">추첨</button>
+          <span id="drawCount" style="font-size:13px;color:var(--ink-dim)"></span>
+        </div>
+      </div>
+      <div>
+        <div id="drawOut" style="font-size:14px;line-height:1.7;color:var(--ink-dim)">아이디를 붙여 넣고 추첨을 누르세요. 중복 아이디는 한 번만 셉니다.</div>
+        <button id="drawCopy" hidden style="margin-top:10px">결과 복사</button>
+      </div>
+    </div>
+  </section>
+
   <div class="cols">
     <div>
       <section>
@@ -148,6 +168,30 @@ const $=id=>document.getElementById(id);
 async function sha256hex(s){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
 function unlock(){$("gate").hidden=true;$("app").hidden=false;load();setInterval(load,60000)}
 if(LS.get("surf.admin",false)===true) unlock();
+/* ── 이벤트 추첨: 붙여 넣은 아이디를 정리해 crypto 난수로 당첨·예비를 뽑는다. 서버에 저장하지 않는다. ── */
+(function(){
+  const ids=()=>[...new Set(($("drawIn").value||"").split(/[\s,]+/).map(x=>x.trim().replace(/^@/,"").toLowerCase()).filter(x=>/^[a-z0-9._]{1,30}$/.test(x)))];
+  const upd=()=>{ const n=ids().length; $("drawCount").textContent=`유효 아이디 ${n}명`; LS.set("surf.admin.draw",$("drawIn").value); };
+  $("drawIn").value=LS.get("surf.admin.draw","")||""; upd();
+  $("drawIn").addEventListener("input",upd);
+  const rnd=n=>{ const a=new Uint32Array(1); const lim=Math.floor(0x100000000/n)*n; let v; do{crypto.getRandomValues(a);v=a[0]}while(v>=lim); return v%n; };
+  let last="";
+  $("drawBtn").onclick=()=>{
+    const pool=ids(); const n=Math.max(1,+$("drawN").value||10), b=Math.max(0,+$("drawB").value||0);
+    if(!pool.length){ $("drawOut").textContent="아이디가 없습니다."; return; }
+    for(let i=pool.length-1;i>0;i--){ const j=rnd(i+1); [pool[i],pool[j]]=[pool[j],pool[i]]; }
+    const win=pool.slice(0,n), bak=pool.slice(n,n+b), at=new Date();
+    const ts=`${at.getFullYear()}.${at.getMonth()+1}.${at.getDate()} ${String(at.getHours()).padStart(2,"0")}:${String(at.getMinutes()).padStart(2,"0")}`;
+    $("drawOut").innerHTML=`<div style="color:var(--ink)"><b>당첨 ${win.length}명</b> · 참여 ${pool.length}명 · ${ts} 추첨</div>`+
+      `<ol style="margin:6px 0 0;padding-left:22px;color:var(--ink)">${win.map(x=>`<li>@${esc(x)}</li>`).join("")}</ol>`+
+      (bak.length?`<div style="margin-top:10px"><b>예비 ${bak.length}명</b> (순서대로)</div><ol style="margin:6px 0 0;padding-left:22px">${bak.map(x=>`<li>@${esc(x)}</li>`).join("")}</ol>`:"")+
+      (pool.length<n?`<div style="margin-top:8px;color:var(--warn,#9b2c2c)">참여자가 당첨 인원보다 적어 전원 당첨입니다.</div>`:"");
+    last=`WAVEDECK 추첨 ${ts} (참여 ${pool.length}명)\n당첨: ${win.map(x=>"@"+x).join(" ")}${bak.length?`\n예비: ${bak.map(x=>"@"+x).join(" ")}`:""}`;
+    $("drawCopy").hidden=false;
+  };
+  $("drawCopy").onclick=async()=>{ try{ await navigator.clipboard.writeText(last); $("drawCopy").textContent="복사됨"; setTimeout(()=>$("drawCopy").textContent="결과 복사",1500);}catch(e){} };
+})();
+
 $("gateForm").onsubmit=async e=>{e.preventDefault();
   if(await sha256hex($("pw").value)===ADMIN_HASH){LS.set("surf.admin",true);unlock()} else $("gateErr").textContent="비밀번호가 맞지 않습니다."};
 
