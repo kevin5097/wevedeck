@@ -1495,7 +1495,7 @@ function renderCiTop(){
     return `<button data-go="${escH(top.spot)}"><span class="co">${co}${sp?` · ${escH(sp.region)}`:""}</span>
       <b>${escH(top.spot)}${sample?'<span class="smp">샘플</span>':""}</b><span class="ln">${sample?"예시 · ":""}${ln}</span></button>`;
   }).join("");
-  document.getElementById("ciSub").textContent=anyReal?(anySample?"오늘 현장 체크인 기준 · '샘플'은 아직 체크인이 없는 권역의 예시":"오늘 현장 체크인 기준"):"아직 오늘 체크인이 없어 예시로 보여 드립니다";
+  document.getElementById("ciSub").textContent=anyReal?(anySample?"오늘 체크인 기준 · 샘플은 예시":"오늘 체크인 기준"):"오늘 체크인 전 · 예시";
 }
 function renderHomeMap(){
   const spots=mapFocus?SPOTS.filter(s=>s.coast===mapFocus):SPOTS;
