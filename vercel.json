@@ -1,0 +1,10 @@
+{
+  "redirects": [
+    {
+      "source": "/:path((?!api/|news/).*)",
+      "has": [{ "type": "host", "value": "wevedeck-one.vercel.app" }],
+      "destination": "https://swellpress.kr/:path",
+      "permanent": true
+    }
+  ]
+}
