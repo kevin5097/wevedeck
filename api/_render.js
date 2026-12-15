@@ -54,5 +54,5 @@ export function cardTree(date, rows) {
       h('div', { flexDirection: 'column' }, sorted.slice(1).map((r, i) => row(r, i + 2))),
       h('div', { marginTop: 'auto', justifyContent: 'space-between', alignItems: 'center', fontSize: 22, color: C.dim },
         h('div', {}, sst.length ? `수온 ${sst.map((r) => `${r.name} ${f0(r.sst, '°C')}`).join(' · ')}` : ''),
-        h('div', { color: C.ink, fontWeight: 700, fontSize: 26 }, '@wavedeck_'))));
+        h('div', { color: C.ink, fontWeight: 700, fontSize: 26 }, '@swellpress.kr'))));
 }
