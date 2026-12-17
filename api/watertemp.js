@@ -10,7 +10,11 @@ const EP = 'https://apis.data.go.kr/1192136/dtRecent/GetDTRecentApiService';
 const CODES = Array.from({ length: 70 }, (_, i) => 'DT_' + String(i + 1).padStart(4, '0'));
 const MAX_KM = 70;
 // 해변 근처 관측소만 부른다(?scan=1 로 전체 후보를 훑어 목록을 갱신).
-let STATIONS = CODES;
+// 2026-12-17 전체 스캔 결과 중 수온이 나오는 관측소(동해·부산·남해·서해·제주 해변 인근).
+const STATIONS = ['DT_0012','DT_0006','DT_0011','DT_0091','DT_0020', // 속초·묵호·후포·포항·울산
+  'DT_0005','DT_0063','DT_0029',                                      // 부산·가덕도·거제도
+  'DT_0067','DT_0025','DT_0017','DT_0018',                            // 안흥·보령·대산·군산
+  'DT_0004','DT_0010','DT_0022','DT_0023'];                           // 제주·서귀포·성산포·모슬포
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 const json = (body, status = 200, cache = 'public, s-maxage=1800, stale-while-revalidate=3600') =>
@@ -47,7 +51,7 @@ async function one(code, k) {
     let items = body?.items?.item ?? body?.items ?? body?.item ?? [];
     if (!Array.isArray(items)) items = [items];
     items = items.filter(Boolean);
-    if (!items.length) return { code, err: 'empty', raw: text.slice(0, 400) };
+    if (!items.length) return { code, err: 'empty' };
     const rows = items.map((o) => ({ o, time: String(pick(o, F.time) ?? ''), water: wtemp(pick(o, F.water)) }))
       .sort((a, b) => b.time.localeCompare(a.time));
     const latest = rows.find((x) => x.water != null) || rows[0];
@@ -83,7 +87,7 @@ export async function GET(req) {
   if (!st.length) out.reason = (res.find((r) => r.err && !/empty/.test(r.err)) || res[0] || {}).err || 'no_data';
   if (debug) {
     out.sampleKeys = (res.find((r) => r.keys) || {}).keys || null;
-    out.detail = res.map(({ keys, raw, ...r }, i) => (i < 2 ? { ...r, raw } : r));
+    out.detail = res.map(({ keys, ...r }) => r);
   }
   return json(out, 200, out.ok && !debug ? undefined : 'no-store');
 }
