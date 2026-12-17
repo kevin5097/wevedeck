@@ -362,6 +362,12 @@ svg.wmap .pin:focus-visible circle:last-child{stroke:var(--accent);stroke-width:
 .now{border-top:2px solid var(--ink)}
 .score b{font-family:var(--serif);font-weight:900;font-size:72px;color:var(--accent)}
 .score i{color:var(--ink);font-weight:600;font-size:14px}
+.gear{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;margin:12px 0 0;padding:10px 0;border-top:1px solid var(--ink);border-bottom:1px solid var(--rule,#cfc8ba);font-size:14px}
+.gear .gk{font-size:11.5px;letter-spacing:.14em;color:var(--accent);font-weight:700}
+.gear b{font-family:var(--serif);font-weight:900;font-size:18px}
+.gear .gi{display:flex;gap:10px}
+.gear .gi .n0{color:var(--ink-dim)} .gear .gi .n3{font-weight:700}
+.gear small{flex-basis:100%;font-size:11.5px;color:var(--ink-dim)}
 .bd span{background:#ddd6c8;border-radius:0}
 .bd span i{background:var(--ink);border-radius:0;margin:0}
 .facts dd{font-family:var(--serif);font-weight:700;font-size:19px}
@@ -512,6 +518,7 @@ table.board-tbl tr.me{background:rgba(194,59,34,.06)}
 
 <script src="/score.js"></script>
 <script src="/spots.js"></script>
+<script src="/gear.js"></script>
 <script src="/national.js"></script>
 <script src="/map.js"></script>
 <script src="/track.js" defer></script>
@@ -538,15 +545,10 @@ const n2=v=>typeof v==="number"?v.toFixed(2):"–";
 
 /* windRel·swellWindow·cleanliness·evaluate·verdict → /score.js (카드 API와 공용) */
 
-function wetsuit(t){
-  if(t==null) return "수온 자료 없음";
-  if(t>=24) return "래시가드 또는 보드숏";
-  if(t>=21) return "2mm 탑 또는 스프링";
-  if(t>=18) return "3/2 풀슈트";
-  if(t>=15) return "4/3 풀슈트";
-  if(t>=12) return "4/3 풀슈트 + 부츠";
-  if(t>=9)  return "5/4 풀슈트 + 부츠·글러브·후드";
-  return "5/4/3 세미드라이 + 부츠·글러브·후드";
+function wetsuit(t,air,wind){
+  const g=WAVEGEAR.gear(t,air,wind); if(!g) return "수온 자료 없음";
+  const need=g.items.filter(x=>x.need>=2).map(x=>x.name);
+  return g.suit+(need.length?" + "+need.join("·"):"")+(g.bump?" (추위·바람 감안 한 단계 위)":"");
 }
 const WMO={0:"맑음",1:"대체로 맑음",2:"구름 조금",3:"흐림",45:"안개",48:"착빙 안개",
 51:"약한 이슬비",53:"이슬비",55:"짙은 이슬비",56:"어는 이슬비",57:"어는 이슬비",
@@ -946,13 +948,14 @@ function renderResult(){
       <div><dt>하늘</dt><dd style="font-size:14px">${WMO[cur.code]||"–"}<small>${cur.rain?` ${n1(cur.rain)}mm`:""}</small></dd></div>
     </dl>
   </div>
+  ${gearLine(sp.name, dayIdx===0?cur:(best||cur), dayIdx===0)}
   <div class="box checkin" id="checkinBox"></div>
   <div class="box board" id="boardBox" style="margin-top:12px"></div>
   <div class="cols" style="margin-top:12px">
     <div class="box"><h3>물때 (해면고 근사)</h3>
       <div class="tide">${tides.length?tides.map(t=>`<div><em>${t.label}</em>${fmtH(t.hour)} <small style="color:var(--ink-dim)">${n2(t.level)}m</small></div>`).join(""):`<p class="hint">조위 극값 없음</p>`}</div>
       ${pf&&pf.tide?`<p class="hint" style="margin-top:8px">${TIDEPREF[pf.tide]} — 지금 ${cur.tideFit!=null?Math.round(cur.tideFit*100)+"% 부합":"–"}</p>`:""}</div>
-    <div class="box"><h3>입수 준비</h3><p>${wetsuit(cur.sst)}</p>
+    <div class="box"><h3>입수 준비</h3><p>${wetsuit(gearSrc(sp.name,dayIdx===0?cur:(best||cur),dayIdx===0).water,(dayIdx===0?cur:(best||cur)).air,(dayIdx===0?cur:(best||cur)).wind)}</p>
       ${sun?`<p class="hint" style="margin-top:6px">일출 ${sun.rise} · 일몰 ${sun.set}${sun.uv!=null?` · 자외선 ${n0(sun.uv)}`:""}</p>`:""}
       ${cur.sw2H!=null?`<p class="hint" style="margin-top:6px">2차 스웰 ${n1(cur.sw2H)}m/${n0(cur.sw2P)}s ${compass(cur.sw2D)}</p>`:""}</div>
   </div>
@@ -1364,6 +1367,33 @@ function opRenderRows(){
 
 /* ================= 홈: 전국 추천 · 해안선 지도 ================= */
 let natData=null, homeDay="today", mapFocus="", natRanked=null;
+/* 입수 장비 — /api/watertemp (국립해양조사원 조위관측소 최신 수온). 30분 캐시.
+   오늘 화면은 관측 수온, 관측이 없거나 다른 날이면 Open-Meteo 예보 수온을 쓰고 출처를 구분해 표시한다. */
+let wtData=null;
+function gearSrc(name,h,today){
+  const o=today&&wtData&&wtData.bySpot?wtData.bySpot[name]:null;
+  if(o&&o.water!=null) return {water:o.water,obs:o};
+  return {water:h&&h.sst!=null?h.sst:null,obs:null};
+}
+function gearLine(name,h,today){
+  const src=gearSrc(name,h,today); if(src.water==null) return "";
+  const air=src.obs&&src.obs.air!=null?src.obs.air:h&&h.air, wind=h&&h.wind;
+  const g=WAVEGEAR.gear(src.water,air,wind); if(!g) return "";
+  const o=src.obs, tm=o&&o.time?String(o.time).replace(/[^0-9]/g,""):"";
+  const when=tm.length>=12?` ${tm.slice(8,10)}:${tm.slice(10,12)}`:"";
+  const from=o?`${o.station||"조위관측소"} 관측${when} · 해변에서 ${o.km}km`:"예보 수온";
+  return `<div class="gear"><span class="gk">입수 장비</span><b>${g.suit}</b>
+    <span class="gi">${g.items.map(x=>`<span class="n${x.need}">${x.name} ${x.mark}${x.need?x.label:""}</span>`).join("")}</span>
+    <small>수온 ${n1(src.water)}°C · ${from}${g.bump?" · 추위·바람 감안 한 단계 위":""} · 사람마다 다를 수 있음</small></div>`;
+}
+async function loadWaterTemp(){
+  try{
+    const c=JSON.parse(localStorage.getItem("surf.wt.v1")||"null");
+    if(c&&Date.now()-c.at<30*60*1000){ wtData=c.d; }
+    else{ const r=await fetch("/api/watertemp"); const d=await r.json(); if(d&&d.ok){ wtData=d; try{localStorage.setItem("surf.wt.v1",JSON.stringify({at:Date.now(),d}))}catch(e){} } }
+  }catch(e){}
+  if(natData) renderHome(); if(activeSpot&&data&&!$detail.hidden) renderResult();
+}
 /* 풍랑특보 — /api/warnings (기상청 특보현황). 10분 캐시. */
 let warnData=null;
 // 특보는 '지금' 상황이라 오늘 화면(홈 오늘, 상세 오늘)에만 쓴다. 내일·주말판에는 표시하지 않는다.
@@ -1451,7 +1481,8 @@ function renderHome(){
       <p class="lede">${wk&&r.best?DOW[WAVENATIONAL.dow(r.best.date)]+"요일 ":""}${WAVENATIONAL.comment(r)}</p>
       ${warnLine(r.spot.name)}
       <dl class="statrow"><div><dt>베스트</dt><dd>${dayOf(r)}${b.hour}시</dd></div><div><dt>파고</dt><dd>${n1(b.wave)}m</dd></div>
-        <div><dt>주기</dt><dd>${n0(b.period)}초</dd></div><div><dt>수온</dt><dd>${n0(b.sst)}°C</dd></div></dl>`;
+        <div><dt>주기</dt><dd>${n0(b.period)}초</dd></div><div><dt>수온</dt><dd>${n0(b.sst)}°C</dd></div></dl>
+      ${gearLine(r.spot.name, b, homeDay==="today")}`;
   }
   document.getElementById("topTitle").textContent=`${dayWord}의 TOP 10`;
   document.getElementById("topSub").textContent=wk?"토·일 중 베스트 타임 05–19시":homeDay==="tomorrow"?"해변별 베스트 타임 05–19시":"지금 이후 05–19시 베스트";
@@ -1534,6 +1565,7 @@ renderPicker();
 applyAdmin();
 loadHome();
 loadWarnings();
+loadWaterTemp();
 renderCiTop(); loadCiTop();
 { const n=new URL(location.href).searchParams.get("spot"); const sp=n&&SPOTS.find(s=>s.name===n); if(sp) pickSpot(sp); }
 checkOpHash();
