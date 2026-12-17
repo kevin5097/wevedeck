@@ -39,7 +39,7 @@ async function one(code, k) {
     let items = body?.items?.item ?? body?.items ?? body?.item ?? [];
     if (!Array.isArray(items)) items = [items];
     items = items.filter(Boolean);
-    if (!items.length) return { code, err: 'empty' };
+    if (!items.length) return { code, err: 'empty', raw: text.slice(0, 400) };
     const rows = items.map((o) => ({ o, time: String(pick(o, F.time) ?? ''), water: num(pick(o, F.water)) }))
       .sort((a, b) => b.time.localeCompare(a.time));
     const latest = rows.find((x) => x.water != null) || rows[0];
@@ -67,7 +67,7 @@ export async function GET(req) {
   if (!st.length) out.reason = (res.find((r) => r.err && !/empty/.test(r.err)) || res[0] || {}).err || 'no_data';
   if (debug) {
     out.sampleKeys = (res.find((r) => r.keys) || {}).keys || null;
-    out.detail = res.map(({ keys, ...r }) => r);
+    out.detail = res.map(({ keys, raw, ...r }, i) => (i < 2 ? { ...r, raw } : r));
   }
   return json(out, 200, out.ok && !debug ? undefined : 'no-store');
 }
