@@ -9,6 +9,9 @@ const EP = 'https://apis.data.go.kr/1192136/dtRecent/GetDTRecentApiService';
 // 조위관측소 코드 후보. 응답에 좌표가 오므로 실제 위치는 응답으로 판단한다.
 const CODES = Array.from({ length: 70 }, (_, i) => 'DT_' + String(i + 1).padStart(4, '0'));
 const MAX_KM = 70;
+// 해변 근처 관측소만 부른다(?scan=1 로 전체 후보를 훑어 목록을 갱신).
+let STATIONS = CODES;
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 const json = (body, status = 200, cache = 'public, s-maxage=1800, stale-while-revalidate=3600') =>
   new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': cache } });
@@ -33,6 +36,8 @@ async function one(code, k) {
     const r = await fetch(`${EP}?serviceKey=${k}&type=json&obsCode=${code}&numOfRows=20&pageNo=1`, { signal: ctl.signal });
     const text = await r.text(); let j;
     try { j = JSON.parse(text); } catch { return { code, err: 'nonjson:' + text.slice(0, 80) }; }
+    const cm = j?.OpenAPI_ServiceResponse?.cmmMsgHeader;
+    if (cm) return { code, err: `${cm.returnReasonCode} ${cm.errMsg}`, rate: cm.returnReasonCode === '23' };
     const head = j?.header || j?.response?.header;
     if (head && head.resultCode && head.resultCode !== '00') return { code, err: `${head.resultCode} ${head.resultMsg || ''}`.trim() };
     const body = j?.body || j?.response?.body || {};
@@ -55,7 +60,14 @@ export async function GET(req) {
   const key = process.env.KHOA_SERVICE_KEY || process.env.KMA_SERVICE_KEY;
   if (!key) return json({ ok: false, reason: 'no_key', bySpot: {} }, 200, 'no-store');
   const k = key.includes('%') ? key : encodeURIComponent(key);
-  const res = await Promise.all(CODES.map((c) => one(c, k)));
+  // 초당 호출 제한이 있어 2개씩 순차로, 제한에 걸리면 잠깐 쉬고 한 번 더 시도한다.
+  const codes = new URL(req.url).searchParams.get('scan') === '1' ? CODES : STATIONS;
+  const res = [];
+  for (let i = 0; i < codes.length; i += 2) {
+    const part = await Promise.all(codes.slice(i, i + 2).map((c) => one(c, k)));
+    for (let r of part) { if (r.rate) { await sleep(400); r = await one(r.code, k); } res.push(r); }
+    await sleep(120);
+  }
   const st = res.filter((r) => !r.err && r.water != null && r.lat != null && r.lon != null);
   const bySpot = {};
   SPOTS.forEach((s) => {
