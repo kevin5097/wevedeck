@@ -73,7 +73,7 @@ export async function GET(req) {
   const res = [];
   for (let i = 0; i < codes.length; i += 2) {
     const part = await Promise.all(codes.slice(i, i + 2).map((c) => one(c, k)));
-    for (let r of part) { if (r.rate) { await sleep(400); r = await one(r.code, k); } res.push(r); }
+    for (let r of part) { if (r.rate || /^05 /.test(r.err || '')) { await sleep(400); r = await one(r.code, k); } res.push(r); }
     await sleep(120);
   }
   const st = res.filter((r) => !r.err && r.water != null && r.lat != null && r.lon != null);
