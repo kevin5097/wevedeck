@@ -360,6 +360,7 @@ svg.wmap .pin:focus-visible circle:last-child{stroke:var(--accent);stroke-width:
 .spotname h2{font-family:var(--serif);font-weight:900;font-size:clamp(44px,13vw,64px);line-height:1;letter-spacing:-.03em}
 .now,.box,.graph{background:transparent;border:0;border-top:1px solid var(--ink);border-radius:0;padding:16px 0}
 .now{border-top:2px solid var(--ink)}
+.basis{margin:0 0 8px;font-size:12px;color:var(--ink-dim)}
 .score b{font-family:var(--serif);font-weight:900;font-size:72px;color:var(--accent)}
 .score i{color:var(--ink);font-weight:500;font-size:14px}
 .gear{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;margin:12px 0 0;padding:12px 0;border-top:1px solid var(--ink);border-bottom:1px solid var(--rule,#cfc8ba);font-size:14px}
@@ -913,10 +914,14 @@ function merge(m,w,sp){
 /* ================= 결과 렌더 ================= */
 function renderResult(){
   const sp=activeSpot,now=new Date();
-  const cur=data.reduce((a,b)=>Math.abs(new Date(b.t)-now)<Math.abs(new Date(a.t)-now)?b:a);
+  const nowH=data.reduce((a,b)=>Math.abs(new Date(b.t)-now)<Math.abs(new Date(a.t)-now)?b:a);
   const dates=[...new Set(data.map(h=>h.date))],day=dates[dayIdx];
   const all=data.filter(h=>h.date===day);
   const best=bestOfDay(all);
+  // 오늘은 지금 시각, 내일·주말은 그날 베스트 시각(없으면 정오)을 기준으로 점수·수치를 보여 준다
+  const cur=dayIdx===0?nowH:(best||all.find(h=>h.hour===12)||all[0]||nowH);
+  const dayLbl=dayIdx===0?"오늘":dayIdx===1?"내일":fmtDate(day);
+  const basis=dayIdx===0?`지금 ${fmtH(nowH.hour)} 기준`:`${dayLbl} ${fmtH(cur.hour)}${best?" 베스트 타임":""} 기준`;
   const tides=tideEvents(all);
   const di=daily?daily.time.indexOf(day):-1;
   const sun=di>=0?{rise:daily.sunrise[di].slice(11,16),set:daily.sunset[di].slice(11,16),uv:daily.uv_index_max?.[di]}:null;
@@ -935,9 +940,10 @@ function renderResult(){
   $result.innerHTML=`
   <div class="spotname"><h2>${sp.name}</h2>
     <span class="kicker">${sp.coast} · ${sp.region} · 해변이 ${compass(sp.facing)}쪽${applied?" · 지형 반영":""}</span></div>
-  ${best?`<p class="lede" style="margin:0 0 16px">${dayIdx===0?"오늘":dayIdx===1?"내일":fmtDate(day)} 베스트 — ${WAVENATIONAL.comment({score:best.s,best})}</p>`:""}
+  ${best?`<p class="lede" style="margin:0 0 16px">${dayLbl} 베스트 — ${WAVENATIONAL.comment({score:best.s,best})}</p>`:""}
   ${warnLine(sp.name)}
   ${alerts.map(a=>`<p class="alert"><b>확인</b> ${a}</p>`).join("")}
+  <p class="basis">${basis}</p>
   <div class="now">
     <div class="score"><b>${n1(cur.s)}</b><i>${verdict(cur.s)}</i><div class="bd">${bd}</div></div>
     <dl class="facts">
@@ -948,7 +954,7 @@ function renderResult(){
       <div><dt>정돈도</dt><dd>${cur.cl.ratio!=null?Math.round(cur.cl.ratio*100):"–"}<small>% 스웰</small><br><span class="tag ${cur.cl.cls}">${cur.cl.label}</span></dd></div>
       <div><dt>바람</dt><dd>${n1(cur.wind)}<small>m/s ${compass(cur.windDir)}</small><br><span class="tag ${cur.rel.cls}">${cur.rel.label}</span></dd></div>
       <div><dt>돌풍</dt><dd>${n1(cur.gust)}<small>m/s</small></dd></div>
-      <div><dt>수온·기온</dt><dd>${(()=>{const o=gearSrc(sp.name,cur,true);return `${n1(o.water)}<small>°C${o.obs?" 관측":""} / ${n0(cur.air)}°C</small>`;})()}</dd></div>
+      <div><dt>수온·기온</dt><dd>${(()=>{const o=gearSrc(sp.name,cur,dayIdx===0);return `${n1(o.water)}<small>°C${o.obs?" 관측":""} / ${n0(cur.air)}°C</small>`;})()}</dd></div>
       <div><dt>하늘</dt><dd style="font-size:14px">${WMO[cur.code]||"–"}<small>${cur.rain?` ${n1(cur.rain)}mm`:""}</small></dd></div>
     </dl>
   </div>
@@ -958,7 +964,7 @@ function renderResult(){
   <div class="cols" style="margin-top:12px">
     <div class="box"><h3>물때 (해면고 근사)</h3>
       <div class="tide">${tides.length?tides.map(t=>`<div><em>${t.label}</em>${fmtH(t.hour)} <small style="color:var(--ink-dim)">${n2(t.level)}m</small></div>`).join(""):`<p class="hint">조위 극값 없음</p>`}</div>
-      ${pf&&pf.tide?`<p class="hint" style="margin-top:8px">${TIDEPREF[pf.tide]} — 지금 ${cur.tideFit!=null?Math.round(cur.tideFit*100)+"% 부합":"–"}</p>`:""}</div>
+      ${pf&&pf.tide?`<p class="hint" style="margin-top:8px">${TIDEPREF[pf.tide]} — ${dayIdx===0?"지금":dayLbl+" "+fmtH(cur.hour)} ${cur.tideFit!=null?Math.round(cur.tideFit*100)+"% 부합":"–"}</p>`:""}</div>
     <div class="box"><h3>입수 준비</h3><p>${wetsuit(gearSrc(sp.name,dayIdx===0?cur:(best||cur),dayIdx===0).water,(dayIdx===0?cur:(best||cur)).air,(dayIdx===0?cur:(best||cur)).wind)}</p>
       ${sun?`<p class="hint" style="margin-top:8px">일출 ${sun.rise} · 일몰 ${sun.set}${sun.uv!=null?` · 자외선 ${n0(sun.uv)}`:""}</p>`:""}
       ${cur.sw2H!=null?`<p class="hint" style="margin-top:8px">2차 스웰 ${n1(cur.sw2H)}m/${n0(cur.sw2P)}s ${compass(cur.sw2D)}</p>`:""}</div>
@@ -978,7 +984,7 @@ function renderResult(){
   $result.querySelector(".days").onclick=e=>{const b=e.target.closest("button");if(!b)return;dayIdx=+b.dataset.day;renderResult();};
   renderProfile(sp);
   if(typeof applyAdmin==="function") applyAdmin();
-  renderCheckin(sp,cur); renderBoard(sp);
+  renderCheckin(sp,nowH); renderBoard(sp);
 }
 
 /* ---------- 프로필 UI ---------- */
