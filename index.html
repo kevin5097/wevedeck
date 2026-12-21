@@ -398,6 +398,9 @@ table.board-tbl tr.me{background:rgba(194,59,34,.06)}
 body{word-break:keep-all;overflow-wrap:anywhere}
 h1,h2,h3,.lede{text-wrap:balance}
 .ci-v{font-size:12px;color:var(--ink-dim);border:1px solid var(--grid);padding:0 4px;margin-left:4px}
+
+[hidden]{display:none!important}
+.tag.calm{background:rgba(20,18,16,.08);color:var(--ink-dim)}
 </style>
 </head>
 <body>
@@ -427,7 +430,7 @@ h1,h2,h3,.lede{text-wrap:balance}
   </div>
   <div id="warnStrip"></div>
   <section class="cover" id="cover"><div class="loading">전국 해변 예보를 불러오는 중…</div></section>
-  <div class="sechead"><h3 id="topTitle">TOP 10</h3><span id="topSub"></span></div>
+  <div class="sechead" id="topHead"><h3 id="topTitle">TOP 10</h3><span id="topSub"></span></div>
   <ol class="toplist" id="topList"></ol>
   <div class="sechead"><h3>권역별 체크인 1위</h3><span id="ciSub">오늘 현장 체크인 기준</span></div>
   <div class="cinum" id="ciTop"></div>
@@ -1495,11 +1498,12 @@ function renderHome(){
       ${gearLine(r.spot.name, b, homeDay==="today")}`;
   }
   document.getElementById("topTitle").textContent=`${dayWord}의 TOP 10`;
+  document.getElementById("topHead").hidden=L.length<2;
   document.getElementById("topSub").textContent=wk?"토·일 중 베스트 타임 05–19시":homeDay==="tomorrow"?"해변별 베스트 타임 05–19시":"지금 이후 05–19시 베스트";
   document.getElementById("topList").innerHTML=L.slice(1,10).map((r,i)=>{const b=r.best;
     return `<li><button data-go="${r.spot.name}"><span class="rk">${String(i+2).padStart(2,"0")}</span>
       <span><span class="nm">${r.spot.name}<small>${r.spot.region}</small>${wtag(r.spot.name)}</span>
-      <span class="ln">${dayOf(r)}${b.hour}시 · ${n1(b.wave)}m · ${n0(b.period)}초 · ${WAVENATIONAL.dir8(b.windDir)}풍 ${n0(b.wind)}m/s ${b.rel.label}</span></span>
+      <span class="ln">${dayOf(r)}${b.hour}시 · ${n1(b.wave)}m · ${n0(b.period)}초 · ${b.rel.cls==="calm"?"무풍":`${WAVENATIONAL.dir8(b.windDir)}풍 ${n0(b.wind)}m/s ${b.rel.label}`}</span></span>
       <span class="sc ${r.grade==="great"?"great":""}">${r.score.toFixed(1)}</span></button></li>`;}).join("");
   renderHomeMap();
   const t=new Date(natData.at);

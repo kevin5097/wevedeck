@@ -111,7 +111,7 @@ export async function getForecast(date = kstDate(1)) {
       grade: { key, color: GRADE_COLOR[key], ink: GRADE_INK[key] },
       relLabel: best?.rel?.label ?? '',
       offshore: best?.rel?.cls === 'off',
-      windText: best?.wind == null ? '-' : `${dirName(best.windDir)}풍 ${best.wind.toFixed(0)}m/s`,
+      windText: best?.wind == null ? '-' : best.wind < 1 ? '무풍' : `${dirName(best.windDir)}풍 ${best.wind.toFixed(0)}m/s`,
     };
   });
 }

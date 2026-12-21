@@ -72,7 +72,9 @@
      o: {h,p,ws,wd,swD,waveDir,swH,wwH,tide,tmin,tmax,facing,pf} */
   function scoreHour(o) {
     const pf = o.pf || null;
-    const rel = windRelP(o.wd, o.facing, pf);
+    let rel = windRelP(o.wd, o.facing, pf);
+    // 1m/s 미만은 방향이 의미 없으니 표시는 '무풍'으로(점수 q는 원래 값 유지)
+    if (o.ws != null && o.ws < 1) rel = { ...rel, label: "무풍", cls: "calm" };
     const win = swellWindowP(o.swD ?? o.waveDir, o.facing, pf);
     const cl = cleanliness(o.swH, o.wwH);
     const ev = evaluate(o.h, o.p, o.ws, rel.q, win.q, cl.q);

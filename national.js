@@ -4,7 +4,7 @@
   const MARINE = "https://marine-api.open-meteo.com/v1/marine";
   const FORECAST = "https://api.open-meteo.com/v1/forecast";
   const MV = "wave_height,wave_direction,wave_period,wind_wave_height,swell_wave_height,swell_wave_direction,swell_wave_period,sea_surface_temperature,sea_level_height_msl";
-  const TTL = 30 * 60 * 1000, KEY = "surf.national.v1";
+  const TTL = 30 * 60 * 1000, KEY = "surf.national.v2";
   const DIR8 = ["북", "북동", "동", "남동", "남", "남서", "서", "북서"];
   const dir8 = (d) => (d == null ? "" : DIR8[Math.round((((d % 360) + 360) % 360) / 45) % 8]);
 
@@ -35,7 +35,7 @@
     const q = `latitude=${lat}&longitude=${lon}&timezone=Asia%2FSeoul&forecast_days=4`;
     const [m, w, profiles] = await Promise.all([
       fetch(`${MARINE}?${q}&hourly=${MV}`).then((r) => r.json()),
-      fetch(`${FORECAST}?${q}&hourly=wind_speed_10m,wind_direction_10m&wind_speed_unit=ms`).then((r) => r.json()),
+      fetch(`${FORECAST}?${q}&hourly=wind_speed_10m,wind_direction_10m,temperature_2m&wind_speed_unit=ms`).then((r) => r.json()),
       loadProfiles(sb),
     ]);
     if (m.error || w.error) throw new Error((m.reason || w.reason) || "예보 요청 오류");
@@ -58,7 +58,7 @@
           wwH: mh.wind_wave_height?.[k], tide: mh.sea_level_height_msl?.[k], tmin, tmax, facing: sp.facing, pf });
         return { t, date: t.slice(0, 10), hour: +t.slice(11, 13), wave: mh.wave_height?.[k], period: mh.wave_period?.[k],
           swellH: mh.swell_wave_height?.[k], swellP: mh.swell_wave_period?.[k], sst: mh.sea_surface_temperature?.[k],
-          wind: ws, windDir: wd, ...sc };
+          wind: ws, windDir: wd, air: j == null ? null : wh.temperature_2m?.[j], ...sc };
       });
       return { spot: sp, rows, hasProfile: !!pf };
     });
