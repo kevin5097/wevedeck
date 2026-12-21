@@ -21,7 +21,7 @@ async function sb(path, init = {}) {
   const key = process.env.SUPABASE_SERVICE_KEY;
   if (!key) throw Object.assign(new Error('SUPABASE_SERVICE_KEY 환경변수가 없습니다'), { code: 'no_key' });
   const r = await fetch(`${SB_URL}/rest/v1/${path}`, { ...init,
-    headers: { apikey: key, Authorization: `Bearer ${key}`, 'Content-Type': 'application/json', ...(init.headers || {}) } });
+    headers: { apikey: key, ...(key.startsWith('eyJ') ? { Authorization: `Bearer ${key}` } : {}), 'Content-Type': 'application/json', ...(init.headers || {}) } });
   const t = await r.text();
   if (!r.ok) throw new Error(`${r.status} ${t.slice(0, 200)}`);
   return t ? JSON.parse(t) : null;
