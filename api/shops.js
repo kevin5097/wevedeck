@@ -28,7 +28,14 @@ async function sb(path, init = {}) {
 }
 const fail = (e) => json({ ok: false, reason: e.code || 'error', error: e.message }, e.code === 'no_key' ? 503 : 500);
 
+const keyKind = (k) => !k ? 'none' : k.startsWith('sb_secret_') ? 'secret' : k.startsWith('sb_publishable_') ? 'publishable' : k.startsWith('eyJ') ? (JSON.parse(Buffer.from(k.split('.')[1] || '', 'base64url').toString() || '{}').role || 'jwt') : 'unknown';
+
 export async function GET(req) {
+  // 진단용: 키 '종류'만 알려준다(키 값은 노출하지 않음)
+  if (new URL(req.url).searchParams.has('diag')) {
+    let kind; try { kind = keyKind(process.env.SUPABASE_SERVICE_KEY); } catch { kind = 'unparsable'; }
+    return json({ ok: true, key: kind, env: process.env.VERCEL_ENV || null });
+  }
   if (!authed(req)) return json({ ok: false, reason: 'auth' }, 401);
   try { return json({ ok: true, rows: await sb('spot_shops?select=*&order=spot') }); } catch (e) { return fail(e); }
 }
