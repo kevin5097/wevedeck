@@ -34,7 +34,8 @@ export async function GET(req) {
   // 진단용: 키 '종류'만 알려준다(키 값은 노출하지 않음)
   if (new URL(req.url).searchParams.has('diag')) {
     let kind; try { kind = keyKind(process.env.SUPABASE_SERVICE_KEY); } catch { kind = 'unparsable'; }
-    return json({ ok: true, key: kind, env: process.env.VERCEL_ENV || null });
+    let rows = null, err = null; try { rows = (await sb('spot_shops?select=spot')).length; } catch (e) { err = e.message.slice(0, 160); }
+    return json({ ok: true, key: kind, env: process.env.VERCEL_ENV || null, rows, err });
   }
   if (!authed(req)) return json({ ok: false, reason: 'auth' }, 401);
   try { return json({ ok: true, rows: await sb('spot_shops?select=*&order=spot') }); } catch (e) { return fail(e); }
