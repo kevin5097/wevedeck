@@ -4,7 +4,7 @@
   const MARINE = "https://marine-api.open-meteo.com/v1/marine";
   const FORECAST = "https://api.open-meteo.com/v1/forecast";
   const MV = "wave_height,wave_direction,wave_period,wind_wave_height,swell_wave_height,swell_wave_direction,swell_wave_period,sea_surface_temperature,sea_level_height_msl";
-  const TTL = 30 * 60 * 1000, KEY = "surf.national.v2";
+  const TTL = 30 * 60 * 1000, KEY = "surf.national.v3";
   const DIR8 = ["북", "북동", "동", "남동", "남", "남서", "서", "북서"];
   const dir8 = (d) => (d == null ? "" : DIR8[Math.round((((d % 360) + 360) % 360) / 45) % 8]);
 
