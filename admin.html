@@ -63,6 +63,7 @@ tr.isnew td:first-child{box-shadow:inset 3px 0 var(--accent);padding-left:8px}
 .shopform input,.shopform select{font:inherit;font-size:14px;padding:8px;border:1px solid var(--ink);background:transparent;color:var(--ink);border-radius:2px}
 .shopform .wide{grid-column:1/-1}
 @media(max-width:720px){.shopform{grid-template-columns:1fr 1fr}}
+.shnote{margin:0 0 12px;padding:8px 12px;border:1px solid currentColor;font-size:14px}.shnote.err{color:#b3261e}.shnote button{margin-left:8px}
 </style>
 </head>
 <body>
@@ -376,7 +377,11 @@ function shRender(){
   $("shList").innerHTML=WAVESPOTS.map(sp=>{const r=by[sp.name]; const a=r?day(r.checked_at):null;
     return `<div class="row"><span><b>${sp.name}</b> <span class="muted">${sp.region}</span></span><span>${r?`${esc(r.name)} <span class="tag ${r.status==="confirmed"?"v":"nv"}">${r.status==="confirmed"?"확인":"후보"}</span> <span class="${a>30?"":"muted"}" style="${a>30?"color:var(--accent)":""}">${a==null?"날짜 없음":a+"일 전"}</span> <button data-sh="${sp.name}" style="padding:1px 8px;font-size:12px">편집</button> <button data-shdel="${sp.name}" style="padding:1px 8px;font-size:12px">삭제</button>`:`<span class="muted">비어 있음</span> <button data-sh="${sp.name}" style="padding:1px 8px;font-size:12px">입력</button>`}</span></div>`}).join("");
 }
-async function shLoad(force){ if(!force&&!sessionStorage.getItem("surf.adminpw")){ $("shMsg").innerHTML='<button id="shUnlock" style="padding:2px 10px;font-size:12.5px">샵 목록 불러오기</button>'; $("shUnlock").onclick=()=>shLoad(true); shRender(); return; } try{ shRows=(await shApi("GET")).rows||[]; $("shMsg").textContent=""; }catch(e){ $("shMsg").textContent=e.message; } shRender(); }
+async function shLoad(force){ const box=$("shList");
+  if(!force&&!sessionStorage.getItem("surf.adminpw")){ shRows=[]; shRender(); box.insertAdjacentHTML("afterbegin",'<p class="shnote">후보 목록은 비밀번호를 한 번 더 넣어야 불러옵니다 <button id="shUnlock">샵 목록 불러오기</button></p>'); $("shUnlock").onclick=()=>shLoad(true); return; }
+  let err=""; try{ shRows=(await shApi("GET")).rows||[]; $("shMsg").textContent=""; }catch(e){ err=e.message; }
+  shRender(); if(err) box.insertAdjacentHTML("afterbegin",`<p class="shnote err">불러오지 못했습니다: ${esc(err)}</p>`);
+  else if(!shRows.length) box.insertAdjacentHTML("afterbegin",'<p class="shnote">DB에 샵이 하나도 없습니다. sql/spot_shops.sql의 insert 부분까지 실행됐는지 확인하세요</p>'); }
 $("shSpot").innerHTML=WAVESPOTS.map(s=>`<option>${s.name}</option>`).join("");
 $("shSpot").onchange=()=>shFill(shRows.find(r=>r.spot===$("shSpot").value));
 $("shList").onclick=async e=>{const t=e.target;
