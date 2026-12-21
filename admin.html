@@ -71,7 +71,7 @@ tr.isnew td:first-child{box-shadow:inset 3px 0 var(--accent);padding-left:8px}
 <div id="gate">
   <h1>SWELLPRESS</h1>
   <p class="muted">편집국 · 관리자 전용</p>
-  <form id="gateForm"><input id="pw" type="password" placeholder="운영자 비밀번호" autocomplete="current-password"><button class="solid" style="width:100%">들어가기</button></form>
+  <form id="gateForm"><input type="text" name="username" value="swellpress-admin" autocomplete="username" hidden><input id="pw" type="password" placeholder="운영자 비밀번호" autocomplete="current-password"><button class="solid" style="width:100%">들어가기</button></form>
   <p id="gateErr" class="muted" style="color:var(--accent)"></p>
 </div>
 
