@@ -21,7 +21,7 @@ drop policy if exists "public read confirmed shops" on public.spot_shops;
 create policy "public read confirmed shops" on public.spot_shops
   for select to anon, authenticated using (status = 'confirmed');
 
--- 후보 10곳 (2026-12-21 조사, 모두 '후보' = 사이트 비공개)
+-- 후보 7곳 (2026-12-21 조사, 모두 '후보' = 사이트 비공개)
 -- 근거는 한국관광공사 등록 정보의 '연중무휴'·'사계절' 표기라 올겨울 실제 영업은 인스타·전화로 확인 후 관리자 페이지에서 '확인'으로 바꾸세요.
 insert into public.spot_shops (spot, name, instagram, phone, status, source_url, note) values
  ('인구',   '엉클서프양양',        null,            '0507-1468-5504', 'candidate', 'https://www.ktriptips.com/kor/leisure/3072234', '관광공사 정보: 09~21시 연중무휴(2026-04 갱신)'),
