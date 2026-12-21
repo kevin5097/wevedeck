@@ -58,6 +58,11 @@ tr.isnew td:first-child{box-shadow:inset 3px 0 var(--accent);padding-left:8px}
 .spark div.today{background:var(--accent)}
 .sparkx{display:flex;justify-content:space-between;font-size:11px;color:var(--dim)}
 @media(max-width:860px){.cols{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,1fr)}.kpi{padding-left:0!important;border-right:0}}
+.shopform{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 12px}
+.shopform label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--dim)}
+.shopform input,.shopform select{font:inherit;font-size:14px;padding:8px;border:1px solid var(--ink);background:transparent;color:var(--ink);border-radius:2px}
+.shopform .wide{grid-column:1/-1}
+@media(max-width:720px){.shopform{grid-template-columns:1fr 1fr}}
 </style>
 </head>
 <body>
@@ -98,6 +103,23 @@ tr.isnew td:first-child{box-shadow:inset 3px 0 var(--accent);padding-left:8px}
       <div><h2 style="font-size:16px">유입 경로 <span>7일 · 방문자 기준</span></h2><div id="vSrc"></div></div>
       <div><h2 style="font-size:16px">많이 본 해변 <span>7일 · 상세 조회</span></h2><div id="vSpot"></div></div>
     </div>
+  </section>
+
+  <section style="margin-top:26px">
+    <h2>겨울 영업 확인 샵 <span>해변당 1곳 · '확인'만 사이트에 공개 · 30일 지나면 재확인 표시</span></h2>
+    <div class="shopform" style="margin-top:12px">
+      <label>해변<select id="shSpot"></select></label>
+      <label>샵 이름<input id="shName" type="text" maxlength="40"></label>
+      <label>인스타 아이디<input id="shIg" type="text" maxlength="60" placeholder="@없이"></label>
+      <label>전화<input id="shPhone" type="tel" maxlength="20"></label>
+      <label>상태<select id="shStatus"><option value="candidate">후보 (비공개)</option><option value="confirmed">확인 (공개)</option></select></label>
+      <label>근거<select id="shSrc"><option value="instagram">인스타 공지</option><option value="phone">전화</option><option value="dm">DM</option><option value="shop">샵 제보</option><option value="visit">현장</option></select></label>
+      <label>확인 날짜<input id="shDate" type="date"></label>
+      <label>근거 링크<input id="shUrl" type="url" maxlength="300"></label>
+      <label class="wide">메모<input id="shNote" type="text" maxlength="80" placeholder="예: 평일 10시~16시, 1월 둘째 주 휴무"></label>
+      <div class="wide" style="display:flex;gap:8px;align-items:center"><button class="solid" id="shSave">저장</button><span id="shMsg" class="muted" style="font-size:13px"></span></div>
+    </div>
+    <div id="shList" style="margin-top:14px;font-size:13.5px"></div>
   </section>
 
   <section style="margin-top:26px">
@@ -155,6 +177,7 @@ tr.isnew td:first-child{box-shadow:inset 3px 0 var(--accent);padding-left:8px}
   </div>
 </div>
 
+<script src="/spots.js"></script>
 <script>
 const SB_URL="https://lgrgsvoxdzzbbrxbnalx.supabase.co";
 const SB_KEY="sb_publishable_2-T72SgnioMi0y3UJ2gaEQ_urpoAq-Q";
@@ -166,7 +189,7 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const $=id=>document.getElementById(id);
 
 async function sha256hex(s){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
-function unlock(){$("gate").hidden=true;$("app").hidden=false;load();setInterval(load,60000)}
+function unlock(){$("gate").hidden=true;$("app").hidden=false;load();setInterval(load,60000);setTimeout(shLoad,0)}
 if(LS.get("surf.admin",false)===true) unlock();
 /* ── 이벤트 추첨: 붙여 넣은 아이디를 정리해 crypto 난수로 당첨·예비를 뽑는다. 서버에 저장하지 않는다. ── */
 (function(){
@@ -193,7 +216,7 @@ if(LS.get("surf.admin",false)===true) unlock();
 })();
 
 $("gateForm").onsubmit=async e=>{e.preventDefault();
-  if(await sha256hex($("pw").value)===ADMIN_HASH){LS.set("surf.admin",true);unlock()} else $("gateErr").textContent="비밀번호가 맞지 않습니다."};
+  if(await sha256hex($("pw").value)===ADMIN_HASH){LS.set("surf.admin",true);sessionStorage.setItem("surf.adminpw",$("pw").value);unlock()} else $("gateErr").textContent="비밀번호가 맞지 않습니다."};
 
 async function sb(path){
   const r=await fetch(SB_URL+"/rest/v1/"+path,{headers:{apikey:SB_KEY}});
@@ -333,6 +356,37 @@ async function health(){
     try{const msg=await fn();$("hd"+i).className="ok-dot";$("hm"+i).textContent=`${msg} · ${Math.round(performance.now()-t)}ms`}
     catch(e){$("hd"+i).className="bad-dot";$("hm"+i).textContent="실패 "+e.message}});
 }
+
+/* 겨울 영업 확인 샵 — 쓰기는 /api/shops(서버, 비밀번호 확인 후 service 키로 저장) */
+let shRows=[];
+function adminPw(){ let p=sessionStorage.getItem("surf.adminpw"); if(!p){ p=prompt("관리자 비밀번호 (저장용)")||""; if(p) sessionStorage.setItem("surf.adminpw",p);} return p; }
+async function shApi(method,body,q=""){
+  const r=await fetch("/api/shops"+q,{method,headers:{"x-admin-pw":adminPw(),"Content-Type":"application/json"},body:body?JSON.stringify(body):undefined});
+  const j=await r.json().catch(()=>({ok:false,error:r.status}));
+  if(r.status===401) sessionStorage.removeItem("surf.adminpw");
+  if(!j.ok) throw new Error(j.reason==="auth"?"비밀번호가 맞지 않습니다":j.reason==="no_key"?"Vercel에 SUPABASE_SERVICE_KEY가 없습니다":(j.error||j.reason));
+  return j;
+}
+function shFill(r){ r=r||{}; $("shName").value=r.name||""; $("shIg").value=r.instagram||""; $("shPhone").value=r.phone||"";
+  $("shStatus").value=r.status||"candidate"; $("shSrc").value=r.source||"instagram"; $("shUrl").value=r.source_url||"";
+  $("shDate").value=r.checked_at||new Date(Date.now()+9*3600e3).toISOString().slice(0,10); $("shNote").value=r.note||""; }
+function shRender(){
+  const by={}; shRows.forEach(r=>by[r.spot]=r);
+  const day=d=>d?Math.floor((Date.now()-new Date(d+"T00:00:00+09:00"))/86400e3):null;
+  $("shList").innerHTML=WAVESPOTS.map(sp=>{const r=by[sp.name]; const a=r?day(r.checked_at):null;
+    return `<div class="row"><span><b>${sp.name}</b> <span class="muted">${sp.region}</span></span><span>${r?`${esc(r.name)} <span class="tag ${r.status==="confirmed"?"v":"nv"}">${r.status==="confirmed"?"확인":"후보"}</span> <span class="${a>30?"":"muted"}" style="${a>30?"color:var(--accent)":""}">${a==null?"날짜 없음":a+"일 전"}</span> <button data-sh="${sp.name}" style="padding:1px 8px;font-size:12px">편집</button> <button data-shdel="${sp.name}" style="padding:1px 8px;font-size:12px">삭제</button>`:`<span class="muted">비어 있음</span> <button data-sh="${sp.name}" style="padding:1px 8px;font-size:12px">입력</button>`}</span></div>`}).join("");
+}
+async function shLoad(force){ if(!force&&!sessionStorage.getItem("surf.adminpw")){ $("shMsg").innerHTML='<button id="shUnlock" style="padding:2px 10px;font-size:12.5px">샵 목록 불러오기</button>'; $("shUnlock").onclick=()=>shLoad(true); shRender(); return; } try{ shRows=(await shApi("GET")).rows||[]; $("shMsg").textContent=""; }catch(e){ $("shMsg").textContent=e.message; } shRender(); }
+$("shSpot").innerHTML=WAVESPOTS.map(s=>`<option>${s.name}</option>`).join("");
+$("shSpot").onchange=()=>shFill(shRows.find(r=>r.spot===$("shSpot").value));
+$("shList").onclick=async e=>{const t=e.target;
+  if(t.dataset.sh){ $("shSpot").value=t.dataset.sh; shFill(shRows.find(r=>r.spot===t.dataset.sh)); $("shName").focus(); }
+  if(t.dataset.shdel&&confirm(`${t.dataset.shdel} 샵 정보를 삭제할까요?`)){ try{ await shApi("DELETE",null,"?spot="+encodeURIComponent(t.dataset.shdel)); await shLoad(); }catch(err){ $("shMsg").textContent=err.message; } } };
+$("shSave").onclick=async()=>{ $("shMsg").textContent="저장 중…";
+  try{ await shApi("POST",{spot:$("shSpot").value,name:$("shName").value,instagram:$("shIg").value,phone:$("shPhone").value,status:$("shStatus").value,
+    source:$("shSrc").value,source_url:$("shUrl").value,checked_at:$("shDate").value||null,note:$("shNote").value,winter_open:true});
+    $("shMsg").textContent="저장했습니다. 사이트에는 최대 30분 뒤 반영돼요."; await shLoad(); }catch(e){ $("shMsg").textContent=e.message; } };
+shFill();
 </script>
 </body>
 </html>
