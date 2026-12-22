@@ -1421,6 +1421,9 @@ function shopLine(name){
   const src={instagram:"인스타 공지",phone:"전화",dm:"DM",shop:"샵 제보",visit:"현장"}[r.source]||"";
   const links=[r.instagram?`<a href="https://instagram.com/${encodeURIComponent(r.instagram)}" target="_blank" rel="noopener">인스타</a>`:"",
     r.phone?`<a href="tel:${escH(r.phone).replace(/[^0-9+]/g,"")}">전화</a>`:""].filter(Boolean).join(" · ");
+  if(r.source==="listing") return `<div class="gear shop"><span class="gk">연중무휴 등록 샵</span><b>${escH(r.name)}</b>
+    <span class="gi">${links}</span>
+    <small>관광공사 등록 정보 기준 · 올겨울 영업은 방문 전 연락해 확인하세요</small></div>`;
   return `<div class="gear shop"><span class="gk">${stale?"영업 재확인 필요":"겨울 영업 확인"}</span><b>${escH(r.name)}</b>
     <span class="gi">${links}</span>
     <small>${stale?`마지막 확인 ${when} · 한 달이 지났어요, 방문 전 꼭 연락해 보세요`:`${when}${src?` ${src}`:""} 확인 · 방문 전 연락 권장`}</small></div>`;
