@@ -33,7 +33,7 @@ a.btn.main{color:var(--paper)}
 .msg{margin-top:12px;font-size:14px}
 .msg:empty{display:none}
 .msg.err{color:#a02d18;font-weight:500}
-.sum{display:grid;grid-template-columns:minmax(200px,1.3fr) repeat(4,1fr);border-bottom:1px solid var(--ink);margin-top:16px}
+.sum{display:grid;grid-template-columns:minmax(200px,1.3fr) repeat(3,1fr);border-bottom:1px solid var(--ink);margin-top:16px}
 .sum>div{padding:12px 16px;border-left:1px solid var(--grid)}
 .sum>div:first-child{padding-left:0;border:0}
 .sum dt{font-size:13px;color:var(--dim)}
@@ -44,17 +44,51 @@ a.btn.main{color:var(--paper)}
 .cols{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:32px 28px;margin-top:32px}
 #map{height:440px;margin-top:12px;background:var(--land);z-index:0}
 .leaflet-container{font:inherit}
-.num{background:var(--accent);color:#fff;border:1px solid #fff;font-size:12px;font-weight:600;line-height:20px;text-align:center;border-radius:50%}
-.waves{list-style:none;max-height:452px;overflow:auto}
-.waves li{display:grid;grid-template-columns:28px 1fr 76px;gap:8px;align-items:center;border-bottom:1px solid var(--grid)}
-.waves .go{display:grid;grid-template-columns:1fr auto;gap:0 8px;text-align:left;background:none;border:0;padding:8px 0;min-height:56px;align-items:center}
-.waves .go:hover b{color:var(--accent)}
-.waves b{font-weight:600}
-.waves .n{font-family:var(--serif);font-weight:900;color:var(--accent);font-size:18px;text-align:center}
-.waves small{display:block;font-size:12px;color:var(--dim);grid-column:1/-1}
+.num{background:var(--ink);color:#fff;border:1px solid #fff;font-size:12px;font-weight:600;line-height:20px;text-align:center;border-radius:50%}
+.recs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-bottom:1px solid var(--ink)}
+.recs button{display:grid;grid-template-columns:88px minmax(0,1fr);gap:0 16px;align-items:center;text-align:left;border:0;background:none;padding:16px 16px 16px 0}
+.recs button+button{border-left:1px solid var(--grid);padding-left:16px}
+.recs button:hover .who{color:var(--accent)}
+.recs svg{grid-row:1/4;width:88px;height:88px;background:#17494b}
+.recs .k{font-size:13px;color:var(--dim);align-self:end}
+.recs .who{font-family:var(--serif);font-weight:900;font-size:22px;line-height:1.3}
+.recs .val{font-size:14px;align-self:start}
+.recs .val b{font-weight:600;color:var(--accent)}
+.spd{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--dim);margin-top:8px}
+.spd i{flex:0 1 140px;height:6px;background:linear-gradient(90deg,#f6e3bf,#ffb25e,#ff4b2e)}
+.view{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:8px;align-items:center;margin-top:12px;border-top:1px solid var(--ink);border-bottom:1px solid var(--ink);padding:12px 0;touch-action:pan-y}
+.nav{width:44px;height:44px;border:1px solid var(--ink);background:none;display:grid;place-items:center}
+.nav:hover{background:var(--land)}
+.nav svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+#one{text-align:center;min-height:92px}
+#one .t{font-family:var(--serif);font-weight:900;font-size:22px;line-height:1.4}
+#one .t small{font-family:'IBM Plex Sans KR',sans-serif;font-weight:400;font-size:13px;color:var(--dim)}
+#one dl{display:flex;justify-content:center;gap:4px 20px;flex-wrap:wrap;margin-top:4px}
+#one dt{font-size:12px;color:var(--dim)}#one dd{font-weight:600;font-size:15px}
+.bdg{display:inline-block;font-size:12px;font-weight:600;color:var(--accent);border:1px solid var(--accent);padding:0 4px;line-height:18px;margin-left:4px;white-space:nowrap}
+.bdg.b_dist,.num.b_dist,.sw.b_dist{background:#ff5a3c;border-color:#ff5a3c;color:var(--ink)}
+.bdg.b_max,.num.b_max,.sw.b_max{background:#ffd23f;border-color:#ffd23f;color:var(--ink)}
+.bdg.b_dur{border-color:var(--ink);color:var(--ink)}
+.sw{display:inline-block;width:12px;height:12px;margin-right:4px;vertical-align:-1px;border:1px solid var(--ink)}
+.all{border:0;background:none;font-size:13px;text-decoration:underline;text-underline-offset:3px;color:var(--dim);min-height:32px}
+.ctl{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center;margin-top:12px}
+.ctl .tog{flex:1 1 220px;max-width:none}
+.ctl .ck{display:flex;gap:8px;align-items:center;min-height:44px;font-size:14px}
+.ctl .ck input{width:20px;height:20px;accent-color:var(--ink)}
+.waves{list-style:none;max-height:560px;overflow:auto;margin-top:8px}
+.waves li{display:grid;grid-template-columns:28px minmax(0,1fr) 48px;gap:8px;align-items:center;border-bottom:1px solid var(--grid)}
+.waves .n{font-family:var(--serif);font-weight:900;font-size:18px;text-align:center}
+.waves .go{display:block;width:100%;text-align:left;background:none;border:0;padding:8px 0;min-height:52px}
+.waves .ln{display:flex;justify-content:space-between;gap:8px;font-size:14px}
+.waves .ln small{font-size:12px;color:var(--dim)}
+.waves .ln b{font-weight:600;white-space:nowrap}
+.waves .bar{display:block;height:6px;background:var(--land);margin-top:4px}
+.waves .bar i{display:block;height:100%;background:#8c8477}
+.waves .top .bar i{background:var(--accent)}.waves .top .ln b{color:var(--accent)}
+.waves .go:hover .ln small{color:var(--ink)}
 .waves .tg{min-height:44px;border:0;background:none;font-size:13px;text-decoration:underline;text-underline-offset:3px;color:var(--dim)}
-.waves .off b,.waves .off .spd{color:var(--dim);font-weight:400;text-decoration:line-through}
-.waves .sel{background:var(--land)}
+.waves .off .ln b{color:var(--dim);font-weight:400;text-decoration:line-through}
+.waves .sel{background:var(--land)}.waves .sel .bar{background:var(--grid)}
 .hero{position:relative;margin:0 calc(50% - 50vw);background:#0f4a4d;color:#fff;overflow:hidden}
 .hero .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 40%}
 .hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(8,34,38,.78),rgba(8,34,38,.45) 45%,rgba(8,34,38,0) 75%)}
@@ -130,8 +164,9 @@ section.sec{margin-top:32px}
  .steps h4{margin-top:0}
  .tip{grid-template-columns:minmax(0,1fr);border-top:0;margin-top:0}
  .mast h1{font-size:26px}.shot{grid-template-columns:minmax(0,1fr)}.cols{grid-template-columns:minmax(0,1fr)}
- .sum{grid-template-columns:1fr 1fr}.sum>div:first-child{grid-column:1/-1}
+ .sum{grid-template-columns:1fr 1fr}.sum{grid-template-columns:repeat(3,minmax(0,1fr))}.sum>div:first-child{grid-column:1/-1}
  .sum>div{padding:8px 0;border:0}#map{height:340px}.waves{max-height:none}
+ .recs{grid-template-columns:minmax(0,1fr)}.recs button,.recs button+button{border-left:0;padding:12px 0}.recs button+button{border-top:1px solid var(--grid)}
 }
 </style>
 </head>
@@ -200,9 +235,19 @@ section.sec{margin-top:32px}
   <div class="truth"><label for="truth">실제로 탄 파도 수</label><input id="truth" type="number" min="0" max="200" inputmode="numeric"><span id="truthmsg" class="dim">적어 두면 검출 결과와 비교합니다.</span></div>
   <p class="msg" id="warn"></p>
  </section>
+<section class="sec" id="recs"><h3>오늘의 기록</h3><div class="recs" id="rec"></div></section>
  <div class="cols">
-  <section><h3>라이딩 지도</h3><div id="map"></div></section>
-  <section><h3>파도 목록</h3><ol class="waves" id="list"></ol></section>
+  <section><h3>라이딩 지도</h3><div id="map"></div>
+   <div class="spd"><span id="lg0"></span><i></i><span id="lg1"></span></div>
+   <div class="view" id="view">
+    <button class="nav" id="prev" aria-label="이전 파도"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <div id="one" aria-live="polite"></div>
+    <button class="nav" id="next" aria-label="다음 파도"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+   </div>
+  </section>
+  <section><h3>파도 비교</h3>
+   <div class="ctl"><div class="tog" role="group" aria-label="비교 기준"><button data-m="dist" aria-pressed="true">거리</button><button data-m="max" aria-pressed="false">최고 속도</button><button data-m="dur" aria-pressed="false">시간</button></div><label class="ck"><input type="checkbox" id="sort">큰 순서로</label></div>
+   <ol class="waves" id="list"></ol></section>
  </div>
  <section class="sec"><h3>속도 기록</h3><div id="chart"></div>
   <div class="leg"><span><i style="background:var(--accent)"></i>파도로 센 구간</span><span><i style="background:var(--grid)"></i>제외한 구간</span><span><i style="background:repeating-linear-gradient(45deg,#cfc8ba 0 2px,transparent 2px 4px)"></i>GPS 끊김</span></div></section>
@@ -375,7 +420,7 @@ function demo(now){
   const L=[[12,58,22],[8,38,-10],[17,92,-41],[10,50,24],[7,31,6],[23,121,55],[13,66,-27],[9,44,15],[19,101,46],[11,54,-20],[15,79,33]];
   /* 라인업이 옆으로 흩어지고, 라이딩은 직진으로 시작해 옆으로 휘어진다 */
   L.forEach(([sec,dist,side],i)=>{
-    const spotW=[-70,35,60,-20,85,-45,20,-90,-30,70,-55][i],spotU=[158,150,176,152,140,190,162,146,180,155,170][i];
+    const spotW=[-70,35,40,-20,95,-45,20,-90,72,55,-60][i],spotU=[158,150,176,152,140,190,162,146,180,155,170][i];
     go(spotU-u,spotW-w,130+(i*53)%170);
     const sd=side*1.5,fwd=Math.sqrt(dist*dist-sd*sd)*.97;let pf=0,ps=0;
     for(let k=1;k<=sec;k++){const q=k/sec,f=fwd*(q*1.12-.12*q*q),g=sd*q*q+Math.sin(q*9)*dist*.025;go(-(f-pf),g-ps,1);pf=f;ps=g}
@@ -392,7 +437,7 @@ root.RIDE={parseFile,parseFIT,parseXML,prepare,detect,demo,DEF,angDiff};
 <script>
 (function(){
 const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
-const INK="#141210",ACC="#c23b22",GRID="#cfc8ba",COMP=["북","북동","동","남동","남","남서","서","북서"];
+const LONG="#ff5a3c",FAST="#ffd23f",INK="#141210",ACC="#c23b22",GRID="#cfc8ba",COMP=["북","북동","동","남동","남","남서","서","북서"];
 const comp=d=>COMP[Math.round(d/45)%8];
 let PH=null,C=null,fmt="feed",drawId=0,F=null,S=null,D=null,opt={...RIDE.DEF},manual=new Map(),tz=-new Date().getTimezoneOffset()*60,sel=-1,map=null,layer=null,runId=0;
 const hhmm=(t,sec)=>new Date((t+tz)*1000).toISOString().slice(11,sec?19:16);
@@ -421,10 +466,10 @@ function view(){
 function update(fit){
   D=RIDE.detect(S,opt);const W=D.waves,on_=W.filter(on);let k=0;W.forEach(w=>w.no=on(w)?++k:null);
   const sp=spot(),T=S.n,ride=on_.reduce((s,w)=>s+w.dur,0);
-  $("title").textContent=(sp?sp.name+", ":"")+ymd(S.t0)+" "+hhmm(S.t0)+" 세션";
+  $("title").textContent=(sp?sp.name+", ":"")+ymd(S.t0).replace(/-/g,".")+" "+hhmm(S.t0)+" 세션";
   $("meta").textContent=[F.name,F.demo?"":F.kind+" 파일","기록 간격 "+(Math.round(S.med*10)/10)+"초",S.hasDev?"속도: 시계 기록값":"속도: 위치로 계산"].filter(Boolean).join(" · ");
-  const best=on_.reduce((a,w)=>!a||w.dist>a.dist?w:a,null),fast=on_.reduce((a,w)=>Math.max(a,w.max),0);
-  $("sum").innerHTML=[["탄 파도",on_.length+"개",1],["파도 위 시간",dur(ride)],["가장 긴 라이딩",best?Math.round(best.dist)+"m":"없음"],["최고 속도",fast?fast.toFixed(1)+"km/h":"없음"],["전체 시간",dur(T)]]
+  REC=records(on_);
+  $("sum").innerHTML=[["탄 파도",on_.length+"개",1],["파도 위 시간",dur(ride)],["탄 거리 합계",km(on_.reduce((a,w)=>a+w.dist,0))],["전체 시간",dur(T)]]
     .map(a=>`<div><dt>${a[0]}</dt><dd${a[2]?' class="big"':""}>${a[1]}</dd></div>`).join("");
   const w=[];
   if(S.med>2)w.push("위치가 "+S.med+"초 간격으로 기록되어 짧은 파도를 놓칠 수 있습니다. 시계의 데이터 기록을 '매초'로 바꿔 주세요.");
@@ -432,21 +477,51 @@ function update(fit){
   if(opt.dir&&D.shore==null&&W.length>=3)w.push("이동 방향이 제각각이라 해변 쪽을 정하지 못했습니다. 방향으로는 거르지 않았으니 목록을 직접 확인해 주세요.");
   $("warn").textContent=$("cwarn").textContent=w.join(" ");
   $("ctitle").textContent=on_.length?"파도 "+on_.length+"개를 찾았습니다":"파도를 찾지 못했습니다";
-  truth();list();if(!$("res").hidden){chart();draw(fit)}else if(!$("card").hidden)shot();
+  truth();rec();one();list();if(!$("res").hidden){chart();draw(fit)}else if(!$("card").hidden)shot();
 }
+const km=m=>m>=1000?(m/1000).toFixed(1)+"km":Math.round(m)+"m";
+/* 오늘의 기록: 거리, 속도, 시간에서 1등인 파도. 카드와 상세 화면이 같이 쓴다 */
+let REC={},metric="dist",sorted=false;
+const MET={dist:{k:"가장 긴 라이딩",b:"최장 거리",f:w=>Math.round(w.dist)+"m"},max:{k:"가장 빠른 라이딩",b:"최고 속도",f:w=>w.max.toFixed(1)+"km/h"},dur:{k:"가장 오래 탄 파도",b:"최장 시간",f:w=>w.dur+"초"}};
+const records=ws=>Object.fromEntries(Object.keys(MET).map(k=>[k,ws.reduce((a,w)=>!a||w[k]>a[k]?w:a,null)]));
+const badges=w=>Object.keys(MET).filter(k=>REC[k]===w).map(k=>`<span class="bdg b_${k}">${MET[k].b}</span>`).join("");
+const wname=w=>on(w)?w.no+"번 파도":"제외한 구간";
+/* 속도 색: 느리면 모래색, 빠르면 붉은색. 범위는 검출 기준 속도부터 오늘 최고 속도까지 */
+const topv=()=>Math.max(opt.on+3,...D.waves.filter(on).map(w=>w.max));
+function hue(v){const lo=opt.on*.72,q=Math.min(1,Math.max(0,(v-lo)/(topv()-lo))),c=[[246,227,191],[255,178,94],[255,75,46]],i=q<.5?0:1,f=(q-i*.5)*2;return"rgb("+c[i].map((a,k)=>Math.round(a+(c[i+1][k]-a)*f)).join()+")"}
+function mini(w){let a=1e9,b=-1e9,c=1e9,d=-1e9;for(let k=w.a;k<=w.b;k++){a=Math.min(a,S.x[k]);b=Math.max(b,S.x[k]);c=Math.min(c,S.y[k]);d=Math.max(d,S.y[k])}
+  const z=60/Math.max(b-a,d-c,1),X=k=>(44+(S.x[k]-(a+b)/2)*z).toFixed(1),Y=k=>(44-(S.y[k]-(c+d)/2)*z).toFixed(1);let o="";
+  for(let k=w.a;k<w.b;k++)o+=`<line x1="${X(k)}" y1="${Y(k)}" x2="${X(k+1)}" y2="${Y(k+1)}" stroke="${hue(S.v[k]*3.6)}"/>`;
+  return`<svg viewBox="0 0 88 88" aria-hidden="true"><g stroke-width="5" stroke-linecap="round">${o}</g><circle cx="${X(w.a)}" cy="${Y(w.a)}" r="4" fill="#fff"/></svg>`}
+function rec(){
+  $("recs").hidden=!REC.dist;if(!REC.dist)return;
+  $("rec").innerHTML=Object.keys(MET).map(k=>{const w=REC[k],e={dist:w.dur+"초 동안 "+comp(w.hdg)+"쪽으로",max:Math.round(w.dist)+"m 라이딩에서",dur:Math.round(w.dist)+"m 이동"}[k];
+    return`<button data-r="${D.waves.indexOf(w)}">${mini(w)}<span class="k"><i class="sw b_${k}"></i>${MET[k].k}</span><span class="who">${w.no}번 파도</span><span class="val"><b>${MET[k].f(w)}</b> ${e}, ${hhmm(S.t0+w.a)}</span></button>`}).join("");
+}
+function one(){
+  const w=D.waves[sel],n=D.waves.filter(on).length;$("prev").disabled=$("next").disabled=!n;
+  $("lg0").textContent="느림";$("lg1").textContent="빠름 "+topv().toFixed(0)+"km/h";
+  if(!w){$("one").innerHTML=n?`<p class="t">전체 ${n}개</p><p class="dim">화살표를 누르거나 지도에서 선을 고르면 한 개씩 볼 수 있습니다.</p>`:'<p class="dim">보여 줄 파도가 없습니다.</p>';return}
+  $("one").innerHTML=`<p class="t">${wname(w)} ${on(w)?`<small>/ ${n}</small>`:""}${badges(w)}</p><dl>${[["시작",hhmm(S.t0+w.a,1)],["시간",w.dur+"초"],["거리",Math.round(w.dist)+"m"],["최고",w.max.toFixed(1)+"km/h"],["평균",(w.dist/w.dur*3.6).toFixed(1)+"km/h"]].map(a=>`<div><dt>${a[0]}</dt><dd>${a[1]}</dd></div>`).join("")}</dl><button class="all" id="all">전체 보기</button>`;
+}
+function step(d){const L_=D.waves.map((w,i)=>i).filter(i=>on(D.waves[i]));if(!L_.length)return;let p=L_.indexOf(sel);p=p<0?(d>0?0:L_.length-1):(p+d+L_.length)%L_.length;pick(L_[p],1)}
 function truth(){
   const v=$("truth").value,n=D.waves.filter(on).length,m=$("truthmsg");
   if(v==="")return m.textContent="적어 두면 검출 결과와 비교합니다.";
   const d=n-+v;m.textContent=d===0?"검출 결과와 같습니다.":d>0?`검출이 ${d}개 많습니다. 최소 속도나 시간을 올려 보세요.`:`검출이 ${-d}개 적습니다. 최소 속도나 시간을 내려 보세요.`;
 }
 function list(){
-  $("list").innerHTML=D.waves.map((w,i)=>{const o=on(w);
-    return`<li class="${o?"":"off"}${i===sel?" sel":""}"><span class="n">${o?w.no:""}</span><button class="go" data-i="${i}"><b>${hhmm(S.t0+w.a,1)}</b><span class="spd">${w.max.toFixed(1)}km/h</span><small>${w.dur}초 · ${Math.round(w.dist)}m · ${comp(w.hdg)}쪽${!o?" · "+(w.why||"직접 뺌"):""}</small></button><button class="tg" data-t="${i}" aria-label="${hhmm(S.t0+w.a,1)} 구간 ${o?"빼기":"다시 넣기"}">${o?"빼기":"넣기"}</button></li>`}).join("")||'<li style="display:block;padding:16px 0" class="dim">기준에 맞는 구간이 없습니다. 아래 검출 기준을 낮춰 보세요.</li>';
+  const top=Math.max(1,...D.waves.filter(on).map(w=>w[metric])),ord=D.waves.map((w,i)=>i);
+  if(sorted)ord.sort((a,b)=>on(D.waves[b])-on(D.waves[a])||D.waves[b][metric]-D.waves[a][metric]);
+  const f=document.activeElement&&document.activeElement.closest?document.activeElement.closest("#list button"):null,fk=f&&(f.dataset.i!=null?`[data-i="${f.dataset.i}"]`:`[data-t="${f.dataset.t}"]`);
+  $("list").innerHTML=ord.map(i=>{const w=D.waves[i],o=on(w);
+    return`<li class="${o?"":"off"}${i===sel?" sel":""}${REC[metric]===w?" top":""}" data-li="${i}"><span class="n">${o?w.no:""}</span><button class="go" data-i="${i}"><span class="ln"><small>${hhmm(S.t0+w.a,1)}${o?badges(w):" "+(w.why||"직접 뺌")}</small><b>${MET[metric].f(w)}</b></span>${o?`<span class="bar"><i style="width:${(w[metric]/top*100).toFixed(1)}%"></i></span>`:""}</button><button class="tg" data-t="${i}" aria-label="${hhmm(S.t0+w.a,1)} 구간 ${o?"빼기":"다시 넣기"}">${o?"빼기":"넣기"}</button></li>`}).join("")||'<li style="display:block;padding:16px 0" class="dim">기준에 맞는 구간이 없습니다. 아래 검출 기준을 낮춰 보세요.</li>';
+  if(fk){const e=$("list").querySelector(fk);e&&e.focus({preventScroll:true})}
 }
 function pick(i,scroll){
-  sel=i;list();chart();draw(false);const w=D.waves[i];
-  if(map)map.fitBounds(L.latLngBounds([...Array(w.dur)].map((_,k)=>S.ll(w.a+k))).pad(1),{maxZoom:18});
-  if(scroll){const e=$("list").children[i];e&&e.scrollIntoView({block:"nearest"})}
+  sel=i;one();list();chart();draw(i<0);const w=D.waves[i];if(!w)return;
+  if(map)map.fitBounds(L.latLngBounds([...Array(w.dur)].map((_,k)=>S.ll(w.a+k))).pad(.6),{maxZoom:18.5});
+  if(scroll){const u=$("list"),e=u.querySelector(`[data-li="${i}"]`);if(e&&u.scrollHeight>u.clientHeight+4)u.scrollTop=e.offsetTop-u.offsetTop-80}
 }
 function draw(fit){
   if(!window.L){$("map").innerHTML='<p class="msg" style="padding:16px">지도를 불러오지 못했습니다. 인터넷 연결을 확인해 주세요.</p>';return}
@@ -454,9 +529,16 @@ function draw(fit){
   layer.clearLayers();const segs=[];let c=[];
   for(let i=0;i<S.n;i++){if(S.ok[i])c.push(S.ll(i));else if(c.length){segs.push(c);c=[]}}if(c.length)segs.push(c);
   L.polyline(segs,{color:"#f3efe6",weight:1.5,opacity:.65,interactive:false}).addTo(layer);
-  D.waves.forEach((w,i)=>{const p=[];for(let k=w.a;k<=w.b;k++)p.push(S.ll(k));const o=on(w);
-    L.polyline(p,{color:o?"#ff5a3c":GRID,weight:i===sel?7:4,dashArray:o?null:"4 6"}).on("click",()=>pick(i,1)).addTo(layer);
-    if(o)L.marker(p[0],{icon:L.divIcon({className:"num",html:w.no,iconSize:[22,22]}),title:w.no+"번 파도"}).on("click",()=>pick(i,1)).addTo(layer)});
+  /* 하나를 고르면 그 파도만 속도 색으로 진하게, 나머지는 흐리게 */
+  const many=D.waves.filter(on).length>20,ids=D.waves.map((w,i)=>i).sort((a,b)=>(a===sel)-(b===sel));
+  for(const i of ids){const w=D.waves[i],o=on(w),me=i===sel,dimd=sel>=0&&!me,p=[];for(let k=w.a;k<=w.b;k++)p.push(S.ll(k));
+    if(dimd||(!o&&!me))L.polyline(p,{color:"#f3efe6",weight:3,opacity:o?.4:.55,dashArray:o?null:"4 6",interactive:false}).addTo(layer);
+    else{L.polyline(p,{color:INK,weight:me?11:8,opacity:.55,interactive:false}).addTo(layer);
+      for(let k=0;k<p.length-1;k++)L.polyline([p[k],p[k+1]],{color:hue(S.v[w.a+k]*3.6),weight:me?7:5,interactive:false}).addTo(layer)}
+    L.polyline(p,{color:"#000",opacity:0,weight:22}).on("click",()=>pick(i,1)).addTo(layer);
+    const star=Object.values(REC).includes(w);
+    if(o&&(me||(sel<0&&(!many||star))))L.marker(p[0],{icon:L.divIcon({className:"num"+(w===REC.dist?" b_dist":w===REC.max?" b_max":""),html:w.no,iconSize:[22,22]}),title:w.no+"번 파도",zIndexOffset:star?500:0}).on("click",()=>pick(i,1)).addTo(layer);
+    else if(!dimd&&o)L.circleMarker(p[0],{radius:3,color:"#fff",fillColor:"#fff",fillOpacity:1,weight:1,interactive:false}).addTo(layer)}
   if(fit){map.invalidateSize();const b=segs.flat();if(b.length)map.fitBounds(L.latLngBounds(b).pad(.08))}
 }
 function chart(){
@@ -527,10 +609,21 @@ async function shot(){
   const path=(a,b)=>{c.beginPath();let pen=false;for(let i=a;i<=b;i++){if(!S.ok[i]){pen=false;continue}const q=XY(i);pen?c.lineTo(...q):c.moveTo(...q);pen=true}c.stroke()};
   c.lineJoin=c.lineCap="round";c.strokeStyle="rgba(243,239,230,.45)";c.lineWidth=2.5;if(!PH)path(0,S.n-1);
   const best=waves.reduce((a,w)=>!a||w.dist>a.dist?w:a,null);
-  for(const w of waves){c.strokeStyle="rgba(20,18,16,.5)";c.lineWidth=PH?9:w===best?19:15;path(w.a,w.b);c.strokeStyle="#ff5a3c";c.lineWidth=PH?5:w===best?13:9;path(w.a,w.b)}
-  for(const w of waves){const q=XY(w.a);c.beginPath();c.arc(q[0],q[1],PH?5:8,0,7);c.fillStyle="#f3efe6";c.fill()}
+  /* 색에는 뜻이 있다: 주홍 = 가장 긴 라이딩, 노랑 = 최고 속도, 나머지는 옅은 색 */
+  const fastW=REC.max,rk=w=>w===best?2:w===fastW?1:0;
+  for(const w of[...waves].sort((a,b)=>rk(a)-rk(b))){const hi=rk(w)>0,m=PH?.55:1;
+    c.strokeStyle=`rgba(20,18,16,${hi?.7:.35})`;c.lineWidth=(hi?21:12)*m;path(w.a,w.b);
+    c.strokeStyle=w===best?LONG:w===fastW?FAST:"rgba(243,239,230,.8)";c.lineWidth=(hi?14:6)*m;path(w.a,w.b);
+    if(w===best&&w===fastW){c.strokeStyle=FAST;c.lineWidth=5*m;path(w.a,w.b)}
+    const q=XY(w.a);c.beginPath();c.arc(q[0],q[1],(hi?10:6)*(PH?.7:1),0,7);c.fillStyle="#f3efe6";c.fill()}
   const T=(s,x,y,f,col,al)=>{c.font=f;c.fillStyle=col||"#f3efe6";c.textAlign=al||"left";c.fillText(s,x,y)};
-  if(best&&!PH){const q=XY(best.b),s="최장 "+Math.round(best.dist)+"m";c.font=`600 28px ${SS}`;const tw=c.measureText(s).width+28,lx=Math.min(W-P-tw,Math.max(P,q[0]-tw/2)),dn=XY(best.b)[1]>XY(best.a)[1],ly=dn?q[1]+20:q[1]-66;c.fillStyle="#f3efe6";c.fillRect(lx,ly,tw,46);T(s,lx+14,ly+33,`600 28px ${SS}`,INK)}
+  if(!PH&&best){const put=[],B0=H-bot+100,hit=(a,b)=>a.x<b.x+b.w&&b.x<a.x+a.w&&a.y<b.y+b.h&&b.y<a.y+a.h,F_=`600 28px ${SS}`;
+    const tag=(w,s,bg)=>{c.font=F_;const tw=c.measureText(s).width+28,cand=[];for(const i of[w.b,w.a]){const q=XY(i);for(const[dx,dy]of[[-tw/2,-66],[-tw/2,20],[24,-23],[-tw-24,-23],[-tw/2,-122],[-tw/2,76]])cand.push({x:Math.min(W-P-tw,Math.max(P,q[0]+dx)),y:q[1]+dy,w:tw,h:46})}
+      const pts=[];for(const v of waves)for(let k=v.a;k<=v.b;k+=2)pts.push(XY(k));
+      const ok=cand.filter(r=>r.y>230+(fmt==="story"?150:0)&&r.y+46<B0&&!put.some(o=>hit(r,o)));if(!ok.length)return;
+      const cost=r=>pts.filter(q=>q[0]>r.x-6&&q[0]<r.x+r.w+6&&q[1]>r.y-6&&q[1]<r.y+52).length;const m=ok.reduce((a,r)=>cost(r)<cost(a)?r:a);put.push(m);
+      c.fillStyle=bg;c.fillRect(m.x,m.y,tw,46);T(s,m.x+14,m.y+33,F_,INK)};
+    if(REC.max===best)tag(best,`${best.no}번 최장, 최고 속도`,LONG);else{tag(best,`${best.no}번 최장 ${Math.round(best.dist)}m`,LONG);tag(REC.max,`${REC.max.no}번 최고 ${REC.max.max.toFixed(1)}km/h`,FAST)}}
   const y=fmt==="story"?150:0,sub="#d9d3c6";
   T("SWELLPRESS",P,y+92,`900 38px ${SF}`);T(ymd(S.t0).replace(/-/g,"."),W-P,y+92,`500 28px ${SS}`,null,"right");
   c.fillStyle="#f3efe6";c.fillRect(P,y+114,W-P*2,2);
@@ -539,16 +632,16 @@ async function shot(){
   T(F.demo?"가상 세션":sp&&sp.name===name?sp.coast+" "+sp.region:"",W-P,y+212,`400 28px ${SS}`,sub,"right");
   /* 아래: 개수, 기록 네 칸, 바다 한 줄 */
   const B=H-(fmt==="story"?200:0);
-  c.font=`900 168px ${SF}`;const nw=c.measureText(String(n)).width;T(String(n),P,B-284,`900 168px ${SF}`,"#ff6a4d");T("개의 파도",P+nw+18,B-284,`900 52px ${SF}`);
+  c.font=`900 168px ${SF}`;const nw=c.measureText(String(n)).width;T(String(n),P,B-284,`900 168px ${SF}`);T("개의 파도",P+nw+18,B-284,`900 52px ${SF}`);
   c.fillStyle="rgba(243,239,230,.5)";c.fillRect(P,B-246,W-P*2,2);
   const ride=waves.reduce((s,w)=>s+w.dur,0),fast=waves.reduce((a,w)=>Math.max(a,w.max),0),cw=(W-P*2)/4;
   const clock=q=>Math.floor(q/60)+"분 "+String(Math.round(q%60)).padStart(2,"0")+"초";
-  [["파도 위 시간",clock(ride)],["가장 긴 라이딩",best?Math.round(best.dist)+"m":"-"],["최고 속도",fast?fast.toFixed(1)+"km/h":"-"],["전체 시간",Math.floor(S.n/3600)?Math.floor(S.n/3600)+"시간 "+Math.floor(S.n%3600/60)+"분":Math.floor(S.n/60)+"분"]]
-   .forEach((a,i)=>{T(a[0],P+cw*i,B-196,`400 26px ${SS}`,sub);T(a[1],P+cw*i,B-148,`600 38px ${SS}`)});
+  [["파도 위 시간",clock(ride)],[best?"최장 거리, "+best.no+"번":"최장 거리",best?Math.round(best.dist)+"m":"-"],[fast?"최고 속도, "+REC.max.no+"번":"최고 속도",fast?fast.toFixed(1)+"km/h":"-"],["전체 시간",Math.floor(S.n/3600)?Math.floor(S.n/3600)+"시간 "+Math.floor(S.n%3600/60)+"분":Math.floor(S.n/60)+"분"]]
+   .forEach((a,i)=>{const col=!best?null:i===1?"#ff7a5c":i===2?FAST:null,x=P+cw*i;T(a[0],x,B-196,`400 26px ${SS}`,sub);T(a[1],x,B-148,`600 38px ${SS}`,col)});
   if(C){const t=[C.h!=null&&"파고 "+C.h.toFixed(1)+"m",C.p!=null&&"주기 "+C.p.toFixed(0)+"초",C.ws!=null&&"바람 "+C.ws.toFixed(0)+"m/s "+C.wind].filter(Boolean).join("   ");
     T(t,P,B-82,`500 30px ${SS}`);if(C.s!=null)T("예보 점수 "+C.s.toFixed(1)+" "+C.v,W-P,B-82,`600 30px ${SS}`,null,"right")}
   T(PH?(C?"바다 Open-Meteo 모델값":""):got?"위성사진 Esri, Maxar"+(C?" / 바다 Open-Meteo 모델값":""):"지도를 불러오지 못했습니다",P,B-36,`400 20px ${SS}`,"#b9b2a4");
-  cv.setAttribute("aria-label",`${name} ${ymd(S.t0)} 파도 ${n}개, 가장 긴 라이딩 ${best?Math.round(best.dist):0}m, 최고 속도 ${fast.toFixed(1)}km/h`);cv.dataset.ready=got;
+  cv.setAttribute("aria-label",`${name} ${ymd(S.t0)} 파도 ${n}개${best?`, 최장 ${best.no}번 ${Math.round(best.dist)}m, 최고 속도 ${REC.max.no}번 ${fast.toFixed(1)}km/h`:""}`);cv.dataset.ready=got;
 }
 /* ---- 내 사진 배경 ---- */
 function setPhoto(p){PH=p;const v=!!p;$("unphoto").hidden=$("pctl").hidden=!v;$("photo").textContent=v?"다른 사진 고르기":"내 사진으로 바꾸기";$("cv").classList.toggle("mv",v);if(!v)$("cv").style.touchAction="";$("pzoom").value=1}
@@ -588,7 +681,13 @@ tabs.forEach((k,i)=>{$("t_"+k).onclick=()=>tab(k);$("t_"+k).onkeydown=e=>{if(e.k
 $("file").onchange=e=>{load(e.target.files[0]);e.target.value=""};
 $("demo").onclick=()=>{show(RIDE.demo());say("제주 중문색달을 배경으로 만든 가상 세션이고, 정답은 11개입니다. 해변 반대로 빠르게 나가는 구간 2개와 GPS 끊김 1곳을 섞었습니다.")};
 const dz=$("drop");["dragover","dragleave","drop"].forEach(t=>document.addEventListener(t,e=>{e.preventDefault();dz.classList.toggle("over",t==="dragover");if(t==="drop")load(e.dataTransfer.files[0])}));
-$("list").onclick=e=>{const g=e.target.closest("[data-i]"),t=e.target.closest("[data-t]");if(g)pick(+g.dataset.i);if(t){const w=D.waves[+t.dataset.t],v=!on(w);[-1,1].forEach(k=>manual.delete(key(w)+k));manual.set(key(w),v);update()}};
+$("list").onclick=e=>{const g=e.target.closest("[data-i]"),t=e.target.closest("[data-t]");if(g)pick(+g.dataset.i===sel?-1:+g.dataset.i);if(t){const w=D.waves[+t.dataset.t],v=!on(w);[-1,1].forEach(k=>manual.delete(key(w)+k));manual.set(key(w),v);sel=-1;update()}};
+$("rec").onclick=e=>{const g=e.target.closest("[data-r]");if(g){pick(+g.dataset.r,1);$("map").scrollIntoView({block:"center"})}};
+$("prev").onclick=()=>step(-1);$("next").onclick=()=>step(1);
+$("one").onclick=e=>{if(e.target.id==="all")pick(-1)};
+let sx=null;$("view").onpointerdown=e=>{sx=e.clientX};$("view").onpointerup=e=>{if(sx!=null&&Math.abs(e.clientX-sx)>40)step(e.clientX<sx?1:-1);sx=null};
+document.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{metric=b.dataset.m;document.querySelectorAll("[data-m]").forEach(q=>q.setAttribute("aria-pressed",q===b));list()});
+$("sort").onchange=e=>{sorted=e.target.checked;list()};
 $("chart").onclick=e=>{const g=e.target.closest("[data-i]");if(g)pick(+g.dataset.i,1)};
 [["t_on","on"],["t_dur","dur"],["t_dist","dist"]].forEach(([id,k])=>$(id).oninput=e=>{opt[k]=+e.target.value;sel=-1;syncOpt();update()});
 $("t_dir").onchange=e=>{opt.dir=e.target.checked;sel=-1;update()};
