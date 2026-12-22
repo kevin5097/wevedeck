@@ -36,6 +36,7 @@ a.btn.main{color:var(--paper)}
 .btn.main{background:var(--ink);color:var(--paper)}
 .btn.main:hover{background:#35302a}
 .msg{margin-top:12px;font-size:14px}
+.msg:empty{display:none}
 .msg.err{color:#a02d18;font-weight:500}
 .sum{display:grid;grid-template-columns:minmax(200px,1.3fr) repeat(4,1fr);border-bottom:1px solid var(--ink);margin-top:16px}
 .sum>div{padding:12px 16px;border-left:1px solid var(--grid)}
@@ -89,7 +90,14 @@ section.sec{margin-top:32px}
 .tune .ck input{width:20px;height:20px;accent-color:var(--ink)}
 .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
 .note{margin-top:32px;border-top:1px solid var(--ink);padding-top:12px;font-size:12px;color:var(--dim);max-width:80ch}
-@media(max-width:760px){
+.how{margin-top:32px}
+.howc{display:grid;grid-template-columns:1fr 1fr;gap:24px 40px;margin:16px 0}
+.how h4{font-size:16px;font-weight:600;margin-bottom:4px}
+.how ol{list-style:none;counter-reset:n}
+.how li{counter-increment:n;position:relative;padding:12px 0 12px 32px;border-bottom:1px solid var(--grid);font-size:14px;color:var(--dim)}
+.how li::before{content:counter(n);position:absolute;left:0;top:8px;font-family:var(--serif);font-weight:900;font-size:18px;color:var(--accent)}
+.how li b{font-weight:600;color:var(--ink)}
+@media(max-width:760px){.howc{grid-template-columns:minmax(0,1fr)}
  .mast h1{font-size:26px}.shot{grid-template-columns:minmax(0,1fr)}.cols{grid-template-columns:minmax(0,1fr)}
  .sum{grid-template-columns:1fr 1fr}.sum>div:first-child{grid-column:1/-1}
  .sum>div{padding:8px 0;border:0}#map{height:340px}.waves{max-height:none}
@@ -100,6 +108,7 @@ section.sec{margin-top:32px}
 <div class="wrap">
 <header class="mast"><h1><a href="/">SWELLPRESS</a></h1><a class="back" href="/">첫 화면으로</a></header>
 <main>
+<p class="msg" id="msg" role="status"></p>
 <div id="start">
 <div class="intro"><h2>오늘 몇 개 탔는지, 시계 기록으로 세어 봅니다</h2>
 <p class="dim">기능 시험판입니다. 파일은 브라우저 안에서만 분석하고 서버에 올리지 않습니다.</p></div>
@@ -109,8 +118,29 @@ section.sec{margin-top:32px}
  <button class="btn main" id="pick">파일 고르기</button>
  <button class="btn" id="demo">제주 가상 세션으로 시험</button>
 </div>
+<section class="how" aria-labelledby="howt">
+ <h3 id="howt">사용 방법</h3>
+ <div class="howc">
+  <div><h4>가민을 쓴다면</h4>
+   <ol>
+    <li><b>'서핑' 활동을 고릅니다.</b> 포러너 165처럼 서핑이 없는 모델은 '기타'를 고르세요.</li>
+    <li><b>데이터 기록을 '매초'로 바꾸고</b> 자동 일시정지를 끕니다.</li>
+    <li><b>해변에서 GPS가 잡힌 뒤 시작합니다.</b> 물에서 나오면 종료하고 저장하세요.</li>
+    <li><b>웹 브라우저로 가민 커넥트에 로그인해</b> 그 활동을 엽니다. 주소는 connect.garmin.com입니다.</li>
+    <li><b>톱니바퀴 메뉴에서 파일 내보내기를 누릅니다.</b> 받은 ZIP을 풀지 말고 그대로 여기에 올리세요.</li>
+   </ol></div>
+  <div><h4>애플워치를 쓴다면</h4>
+   <ol>
+    <li><b>운동 앱에서 '야외 걷기'로 시작합니다.</b> '서핑' 운동은 이동 경로가 남지 않을 수 있습니다.</li>
+    <li><b>물에 들어가기 전에 화면을 잠급니다.</b> 제어 센터에서 물방울 버튼을 누르세요.</li>
+    <li><b>나오면 디지털 크라운을 길게 눌러</b> 잠금을 풀고 운동을 종료합니다.</li>
+    <li><b>아이폰 피트니스 앱에서 지도가 보이는지 확인합니다.</b> 지도가 없으면 분석할 수 없습니다.</li>
+    <li><b>GPX로 내보내 여기에 올립니다.</b> App Store의 WorkoutGPX처럼 운동 경로를 GPX로 저장해 주는 앱을 쓰세요.</li>
+   </ol></div>
+ </div>
+ <p class="dim">탄 파도 수를 직접 세어 두면 분석 결과와 비교할 수 있습니다. 시계마다 방수 등급이 다르니 파도에 들어가기 전에 설명서를 확인하세요.</p>
+</section>
 </div>
-<p class="msg" id="msg" role="status"></p>
 
 <div id="card" class="shot" hidden>
  <canvas id="cv" role="img"></canvas>
@@ -336,7 +366,7 @@ const ymd=t=>new Date((t+tz)*1000).toISOString().slice(0,10);
 const dur=s=>s>=3600?Math.floor(s/3600)+"시간 "+Math.round(s%3600/60)+"분":s>=60?Math.round(s/60)+"분":Math.round(s)+"초";
 const key=w=>Math.round((w.a+w.b)/2/6);
 const on=w=>{for(const k of[key(w),key(w)-1,key(w)+1])if(manual.has(k))return manual.get(k);return!w.why};
-const say=(m,err)=>{$("msg").textContent=m||"";$("msg").className="msg"+(err?" err":"")};
+const say=(m,err)=>{$("msg").textContent=m||"";$("msg").className="msg"+(err?" err":"");if(err)$("msg").scrollIntoView({block:"center"})};
 
 function spot(){
   if(!window.WAVESPOTS)return null;const mid=S.ll(S.n>>1);let b=null;
