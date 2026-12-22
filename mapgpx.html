@@ -295,7 +295,7 @@ function detect(S,o){
    해변 반대로 빠르게 나가는 구간 2개와 GPS 끊김 1곳을 섞었다. u는 먼바다 쪽, w는 해변과 나란한 쪽(m) */
 function demo(now){
   let s=7;const rnd=()=>(s=(s*16807)%2147483647)/2147483647-.5;
-  const spot={lat:33.2440,lon:126.4108,facing:190},ky=R*rad,kx=ky*Math.cos(spot.lat*rad),fs=Math.sin(spot.facing*rad),fc=Math.cos(spot.facing*rad);
+  const spot={lat:33.2447,lon:126.4108,facing:190},ky=R*rad,kx=ky*Math.cos(spot.lat*rad),fs=Math.sin(spot.facing*rad),fc=Math.cos(spot.facing*rad);
   const pts=[];let u=0,w=0,nx=0,ny=0;
   const d=new Date((now||Date.now())+9*36e5-864e5);d.setUTCHours(7,0,0,0);let t=d.getTime()/1000-9*3600;
   const go=(du,dw,sec,skip)=>{for(let i=0;i<sec;i++){u+=du/sec;w+=dw/sec;nx=nx*.9+rnd()*.35;ny=ny*.9+rnd()*.35;
@@ -432,9 +432,12 @@ async function shot(){
   /* 지도 배율: 물에 있던 범위가 가운데 빈 곳에 들어오되, 해변이 보이도록 최소 폭 560m */
   const mx=lo=>(lo+180)/360,my=la=>{const q=Math.sin(la*Math.PI/180);return .5-Math.log((1+q)/(1-q))/(4*Math.PI)};
   let x0=1,x1=0,y0=1,y1=0;
-  const use=[];if(n){const a=Math.max(0,waves[0].a-60),b=Math.min(S.n-1,waves[n-1].b+60);for(let i=a;i<=b;i+=2)if(S.ok[i])use.push(i)}else for(let i=0;i<S.n;i+=3)if(S.ok[i])use.push(i);
+  /* 입수 지점(해변)까지 넣되, 이동 기록이 1.2km를 넘으면 파도 탄 구간만 쓴다 */
+  let xa=1e9,xb=-1e9,ya=1e9,yb=-1e9;for(let i=0;i<S.n;i++)if(S.ok[i]){xa=Math.min(xa,S.x[i]);xb=Math.max(xb,S.x[i]);ya=Math.min(ya,S.y[i]);yb=Math.max(yb,S.y[i])}
+  const use=[];if(n&&Math.max(xb-xa,yb-ya)>1200){const a=Math.max(0,waves[0].a-60),b=Math.min(S.n-1,waves[n-1].b+60);for(let i=a;i<=b;i+=2)if(S.ok[i])use.push(i)}else for(let i=0;i<S.n;i+=3)if(S.ok[i])use.push(i);
   for(const i of use){const[a,b]=S.ll(i),x=mx(b),y=my(a);x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}
   const perM=1/(40075016.7*Math.cos(S.la0*Math.PI/180));
+  const pad=25*perM;x0-=pad;x1+=pad;y0-=pad;y1+=pad;
   const sc=Math.min((W-P*2)/Math.max(x1-x0,1e-9),(H-top-bot)/Math.max(y1-y0,1e-9),W/(560*perM));
   const cx=(x0+x1)/2,cy=(y0+y1)/2,ox=W/2-cx*sc,oy=top+(H-top-bot)/2-cy*sc,z=Math.max(3,Math.min(18,Math.round(Math.log2(sc/256)))),N=2**z,ts=sc/N;
   const jobs=[];for(let x=Math.floor(-ox/ts);x*ts+ox<W;x++)for(let y=Math.floor(-oy/ts);y*ts+oy<H;y++)jobs.push(tile(z,((x%N)+N)%N,y).then(m=>({m,x,y})));
@@ -444,7 +447,7 @@ async function shot(){
   c.fillStyle="#23333a";c.fillRect(0,0,W,H);let got=0;
   for(const t of im)if(t.m){got++;const l=Math.round(t.x*ts+ox),u=Math.round(t.y*ts+oy);c.drawImage(t.m,l,u,Math.round((t.x+1)*ts+ox)-l,Math.round((t.y+1)*ts+oy)-u)}
   const g=(y,h,a,b)=>{const q=c.createLinearGradient(0,y,0,y+h);q.addColorStop(0,`rgba(20,18,16,${a})`);q.addColorStop(1,`rgba(20,18,16,${b})`);c.fillStyle=q;c.fillRect(0,y,W,h)};
-  c.fillStyle="rgba(20,18,16,.12)";c.fillRect(0,0,W,H);g(0,top+90,.82,0);g(H-bot-140,300,0,.8);c.fillStyle="rgba(20,18,16,.8)";c.fillRect(0,H-bot+160,W,bot-160);
+  c.fillStyle="rgba(20,18,16,.12)";c.fillRect(0,0,W,H);g(0,top+30,.8,.1);g(H-bot-140,300,0,.8);c.fillStyle="rgba(20,18,16,.8)";c.fillRect(0,H-bot+160,W,bot-160);
   const XY=i=>{const[a,b]=S.ll(i);return[mx(b)*sc+ox,my(a)*sc+oy]};
   const path=(a,b)=>{c.beginPath();let pen=false;for(let i=a;i<=b;i++){if(!S.ok[i]){pen=false;continue}const q=XY(i);pen?c.lineTo(...q):c.moveTo(...q);pen=true}c.stroke()};
   c.lineJoin=c.lineCap="round";c.strokeStyle="rgba(243,239,230,.45)";c.lineWidth=2.5;path(0,S.n-1);
