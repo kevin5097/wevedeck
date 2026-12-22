@@ -140,6 +140,11 @@ section.sec{margin-top:32px}
 .leaflet-container .leaflet-control-attribution{font-size:11px}
 #chart,#hchart{margin-top:12px;overflow:hidden}
 #chart svg,#hchart svg{display:block;width:100%}
+.lead{font-size:16px;font-weight:600;margin-top:12px}.lead:empty{display:none}
+.bud{display:grid;grid-template-columns:104px minmax(0,1fr);gap:4px 16px;padding:12px 0;border-bottom:1px solid var(--grid);align-items:center}
+.bud b{font-weight:600;font-size:14px}.bud small{display:block;font-size:12px;font-weight:400;color:var(--dim)}
+.bud .bb{display:flex;height:24px;gap:2px}.bud .bb i{display:block;min-width:2px}
+.bud .bv{grid-column:2;display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px}.bud .bv span:not(.nb)::before{content:"";display:inline-block;width:12px;height:12px;margin-right:4px;vertical-align:-1px;background:var(--c)}
 #one .hr{border-top:1px solid var(--grid);margin:8px auto 0;padding-top:4px;max-width:420px}
 .leg{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12px;color:var(--dim);margin-top:4px}
 .leg i{display:inline-block;width:12px;height:12px;margin-right:4px;vertical-align:-1px}
@@ -253,6 +258,7 @@ section.sec{margin-top:32px}
    <div class="ctl"><div class="tog" role="group" aria-label="비교 기준"><button data-m="dist" aria-pressed="true">거리</button><button data-m="max" aria-pressed="false">최고 속도</button><button data-m="dur" aria-pressed="false">시간</button></div><label class="ck"><input type="checkbox" id="sort">큰 순서로</label></div>
    <ol class="waves" id="list"></ol></section>
  </div>
+ <section class="sec" id="budsec"><h3>시간 배분</h3><p class="lead" id="budt"></p><div id="bud"></div><p class="dim" id="budn" style="margin-top:8px"></p></section>
  <section class="sec"><h3>속도 기록</h3><div id="chart"></div>
   <div class="leg"><span><i style="background:var(--accent)"></i>파도로 센 구간</span><span><i style="background:var(--grid)"></i>제외한 구간</span><span id="lgg"><i style="height:6px;border:2px solid var(--ink);border-top:0;vertical-align:2px"></i>가장 많이 탄 20분</span><span><i style="background:repeating-linear-gradient(45deg,#cfc8ba 0 2px,transparent 2px 4px)"></i>GPS 끊김</span></div></section>
  <section class="sec"><h3>심박</h3><dl class="cond facts" id="hfacts"></dl><div id="hchart"></div>
@@ -447,6 +453,17 @@ function extras(S,ws,shore){
   for(let i=from;i+10<=to;i+=10){let ok=true;for(let k=i;k<=i+10;k++)if(!S.ok[k]||ride[k]){ok=false;break}if(!ok||P(i)>lim)continue;
     const d=Math.hypot(S.x[i+10]-S.x[i],S.y[i+10]-S.y[i]);if(d>=4&&d<=25)pad+=d}
   return{wait,first:ws[0].a,pad}}
+/* 시간 배분: 첫 파도 2분 전부터 마지막 파도 2분 뒤까지. 앞뒤 5초 동안 실제로 옮겨 간 속도가 시속 2km 이상이면 패들링, 아니면 대기.
+   라이딩과 GPS가 끊긴 초는 창에 넣지 않는다. 위치를 아는 시간이 70%가 안 되면 계산하지 않는다 */
+function budget(S,ws,th=2){
+  if(ws.length<2)return{err:"few"};
+  const a=Math.max(0,ws[0].a-120),b=Math.min(S.n-1,ws[ws.length-1].b+120),ride=new Uint8Array(S.n);ws.forEach(w=>ride.fill(1,w.a,w.b+1));
+  const k=new Uint8Array(S.n); /* 1 패들링 2 대기 3 라이딩 0 모름 */
+  for(let i=a;i<=b;i++){if(ride[i]){k[i]=3;continue}if(!S.ok[i])continue;let p=i,q=i;while(p>a&&i-p<5&&S.ok[p-1]&&!ride[p-1])p--;while(q<b&&q-i<5&&S.ok[q+1]&&!ride[q+1])q++;
+    if(q-p>=4)k[i]=Math.hypot(S.x[q]-S.x[p],S.y[q]-S.y[p])/(q-p)*3.6>=th?1:2}
+  const sum=(s,e)=>{const c=[0,0,0,0];for(let i=s;i<=e;i++)c[k[i]]++;const T=c[1]+c[2]+c[3];return{a:s,b:e,cover:T/(e-s+1),pad:c[1]/T,rest:c[2]/T,ride:c[3]/T,sec:e-s+1,n:ws.filter(w=>w.a>=s&&w.a<=e).length}};
+  const all=sum(a,b);if(all.cover<.7)return{err:"gap",all};
+  const m=(a+b)>>1,h=[sum(a,m),sum(m+1,b)];return{all,half:h[0].sec>=600&&h.every(x=>x.cover>=.6)?h:null}}
 /* 심박을 S와 같은 1초 격자로. 10초 넘게 비면 자료 없음. 5초에 20 이상 바뀌면 시계가 잘못 읽은 것으로 본다 */
 function heart(hrs,S){
   const n=S.n,h=new Float64Array(n).fill(NaN),jump=new Uint8Array(n),q=(hrs||[]).filter(a=>a[1]>=30&&a[1]<=230).sort((a,b)=>a[0]-b[0]);
@@ -487,7 +504,7 @@ function demo(now){
   go(rnd()*8,6,160);go(-u+4,-w*.6,190);go(0,-15,30);
   return{pts,hrs,kind:"가상",name:"가상 세션",demo:true,truth:L.length};
 }
-root.RIDE={shoreGPS,gridPts,shoreGrid,extras,heart,heartWave,parseFile,parseFIT,parseXML,prepare,detect,demo,DEF,angDiff};
+root.RIDE={shoreGPS,gridPts,shoreGrid,extras,budget,heart,heartWave,parseFile,parseFIT,parseXML,prepare,detect,demo,DEF,angDiff};
 })(typeof globalThis!=="undefined"?globalThis:window);
 </script>
 <script>
@@ -547,7 +564,7 @@ function update(fit){
   if(opt.dir&&D.shore==null&&W.length>=3)w.push("이동 방향이 제각각이라 해변 쪽을 정하지 못했습니다. 방향으로는 거르지 않았으니 목록을 직접 확인해 주세요.");
   $("warn").textContent=$("cwarn").textContent=w.join(" ");
   $("ctitle").textContent=on_.length?"파도 "+on_.length+"개를 찾았습니다":"파도를 찾지 못했습니다";
-  heartUp();truth();rec();facts();one();list();if(!$("res").hidden){chart();draw(fit)}else if(!$("card").hidden)shot();
+  heartUp();bud();truth();rec();facts();one();list();if(!$("res").hidden){chart();draw(fit)}else if(!$("card").hidden)shot();
 }
 const km=m=>m>=1000?(m/1000).toFixed(1)+"km":Math.round(m)+"m";
 /* 오늘의 기록: 거리, 속도, 시간에서 1등인 파도. 카드와 상세 화면이 같이 쓴다 */
@@ -574,6 +591,16 @@ const ms=s=>s>=60?Math.floor(s/60)+"분 "+String(Math.round(s%60)).padStart(2,"0
 function facts(){
   const ws=D.waves.filter(on),x=RIDE.extras(S,ws,SH?SH.deg:null);$("facts").hidden=!x;if(!x)return;
   $("facts").innerHTML=[["첫 파도까지 걸린 시간",ms(x.first),"기록을 시작한 "+hhmm(S.t0)+"부터"],...(x.wait?[["가장 오래 기다린 시간",ms(x.wait.d),x.wait.i+"번과 "+(x.wait.i+1)+"번 파도 사이"]]:[]),["패들링 거리","약 "+km(Math.round(x.pad/10)*10),"라이딩과 걷는 구간은 뺀 어림값"]].map(a=>`<div><dt>${a[0]}</dt><dd>${a[1]}</dd><p class="dim">${a[2]}</p></div>`).join("");
+}
+function bud(){
+  const B=RIDE.budget(S,D.waves.filter(on)),p=x=>Math.round(x*100);
+  if(B.err){$("budt").textContent="";$("bud").innerHTML="";$("budn").textContent=B.err==="few"?"파도가 2개 이상이어야 계산합니다.":"GPS가 많이 끊겨 계산할 수 없습니다. 물에 있던 시간의 "+(100-p(B.all.cover))+"%는 위치를 모릅니다.";return}
+  const row=(t,x)=>{const v=[["패들링",x.pad,"#17494b"],["대기",x.rest,"#bdb4a3",100-p(x.pad)-p(x.ride)],["라이딩",x.ride,ACC]];
+    return`<div class="bud"><b>${t}<small>${hhmm(S.t0+x.a)}~${hhmm(S.t0+x.b)}</small></b><div class="bb" aria-hidden="true">${v.map(a=>`<i style="width:${(a[1]*100).toFixed(1)}%;background:${a[2]}"></i>`).join("")}</div><div class="bv">${v.map(a=>`<span style="--c:${a[2]}">${a[0]} <b>${a[3]??p(a[1])}%</b></span>`).join("")}<span class="nb">파도 <b>${x.n}개</b></span></div></div>`};
+  $("bud").innerHTML=row("전체",B.all)+(B.half?row("전반",B.half[0])+row("후반",B.half[1]):"");
+  /* 기준 속도를 바꾸면 몇 %p는 쉽게 움직이므로 10%p 이상 차이만 말한다 */
+  if(B.half){const d=p(B.half[1].pad)-p(B.half[0].pad);$("budt").textContent=Math.abs(d)<10?"전반과 후반의 패들링 비율이 비슷합니다":`후반에 패들링 비율이 ${Math.abs(d)}%p ${d<0?"줄었습니다":"늘었습니다"}`}else $("budt").textContent="";
+  $("budn").textContent="첫 파도 2분 전부터 마지막 파도 2분 뒤까지를 시속 2km 기준으로 나눈 어림값입니다. 조류에 떠밀리면 대기가 패들링으로 잡힐 수 있습니다."+(B.all.cover<.97?" 위치를 모르는 "+(100-p(B.all.cover))+"%는 뺐습니다.":"")+(B.half?"":" 물에 있던 시간이 짧거나 GPS가 끊겨 전반과 후반은 나누지 않았습니다.");
 }
 /* 심박: HB는 세션 전체, w.hb는 파도별 */
 let HB=null;const minus=d=>d>0?"−"+d:d<0?"+"+-d:"0";
