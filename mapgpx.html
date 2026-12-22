@@ -30,6 +30,7 @@ h3{font-family:var(--serif);font-weight:900;font-size:20px;border-bottom:2px sol
 .drop{border:1px dashed var(--ink);padding:24px 20px;display:flex;flex-wrap:wrap;gap:12px 16px;align-items:center}
 .drop.over{background:var(--land)}
 .drop p{flex:1 1 240px}
+a.btn.main{color:var(--paper)}
 .btn{min-height:44px;padding:0 20px;border:1px solid var(--ink);background:transparent;font-weight:500;font-size:14px;transition:background-color .15s}
 .btn:hover{background:var(--land)}
 .btn.main{background:var(--ink);color:var(--paper)}
@@ -59,6 +60,18 @@ h3{font-family:var(--serif);font-weight:900;font-size:20px;border-bottom:2px sol
 .waves .off b,.waves .off .spd{color:var(--dim);font-weight:400;text-decoration:line-through}
 .waves .sel{background:var(--land)}
 section.sec{margin-top:32px}
+.shot{display:grid;grid-template-columns:minmax(0,480px) minmax(0,1fr);gap:24px 40px;margin-top:24px;align-items:start}
+.shot canvas{display:block;width:100%;height:auto;background:var(--land)}
+.side h2{margin-bottom:4px}
+.fld{margin-top:20px;font-size:14px}
+.fld>label,.fld>span{display:block;margin-bottom:4px}
+.fld input{width:100%;max-width:320px;height:44px;border:1px solid var(--ink);background:transparent;padding:0 12px}
+.tog{display:flex;border:1px solid var(--ink);max-width:320px}
+.tog button{flex:1;min-height:44px;border:0;background:transparent;font-size:14px;color:var(--dim)}
+.tog button+button{border-left:1px solid var(--ink)}
+.tog button[aria-pressed="true"]{background:var(--ink);color:var(--paper);font-weight:600}
+.back2{display:inline-flex;align-items:center;min-height:44px;font-size:14px;color:inherit;text-underline-offset:3px}
+.leaflet-container .leaflet-control-attribution{font-size:11px}
 #chart{margin-top:12px;overflow:hidden}
 #chart svg{display:block;width:100%}
 .leg{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12px;color:var(--dim);margin-top:4px}
@@ -75,7 +88,7 @@ section.sec{margin-top:32px}
 .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
 .note{margin-top:32px;border-top:1px solid var(--ink);padding-top:12px;font-size:12px;color:var(--dim);max-width:80ch}
 @media(max-width:760px){
- .mast h1{font-size:26px}.cols{grid-template-columns:minmax(0,1fr)}
+ .mast h1{font-size:26px}.shot{grid-template-columns:minmax(0,1fr)}.cols{grid-template-columns:minmax(0,1fr)}
  .sum{grid-template-columns:1fr 1fr}.sum>div:first-child{grid-column:1/-1}
  .sum>div{padding:8px 0;border:0}#map{height:340px}.waves{max-height:none}
 }
@@ -85,6 +98,7 @@ section.sec{margin-top:32px}
 <div class="wrap">
 <header class="mast"><h1><a href="/">SWELLPRESS</a></h1><a class="back" href="/">첫 화면으로</a></header>
 <main>
+<div id="start">
 <div class="intro"><h2>오늘 몇 개 탔는지, 시계 기록으로 세어 봅니다</h2>
 <p class="dim">기능 시험판입니다. 파일은 브라우저 안에서만 분석하고 서버에 올리지 않습니다.</p></div>
 <div class="drop" id="drop">
@@ -93,10 +107,23 @@ section.sec{margin-top:32px}
  <button class="btn main" id="pick">파일 고르기</button>
  <button class="btn" id="demo">제주 가상 세션으로 시험</button>
 </div>
+</div>
 <p class="msg" id="msg" role="status"></p>
 
+<div id="card" class="shot" hidden>
+ <canvas id="cv" role="img"></canvas>
+ <div class="side">
+  <h2 id="ctitle"></h2><p class="dim" id="cwarn"></p>
+  <div class="row"><a class="btn main" id="godetail" href="#detail" style="display:inline-flex;align-items:center;text-decoration:none">상세 분석 보기</a><button class="btn" id="save">이미지 저장</button><button class="btn" id="share" hidden>공유하기</button></div>
+  <div class="fld"><label for="place">카드에 넣을 해변 이름</label><input id="place" maxlength="16" placeholder="예: 오키나와 스나베"></div>
+  <div class="fld"><span id="fl">카드 비율</span><div class="tog" role="group" aria-labelledby="fl"><button data-f="feed" aria-pressed="true">피드 4:5</button><button data-f="story" aria-pressed="false">스토리 9:16</button></div></div>
+  <div class="row"><button class="btn" id="again">다른 기록 열기</button></div>
+ </div>
+</div>
+
 <div id="res" hidden>
- <section class="sec">
+ <a class="back2" href="#card">인증 카드로 돌아가기</a>
+ <section style="margin-top:8px">
   <h2 id="title"></h2><p class="dim" id="meta"></p>
   <dl class="sum" id="sum"></dl>
   <div class="truth"><label for="truth">실제로 탄 파도 수</label><input id="truth" type="number" min="0" max="200" inputmode="numeric"><span id="truthmsg" class="dim">적어 두면 검출 결과와 비교합니다.</span></div>
@@ -275,11 +302,17 @@ function demo(now){
     if(!skip)pts.push({t,lat:spot.lat+(u*fc-w*fs+ny)/ky,lon:spot.lon+(u*fs+w*fc+nx)/kx});t++}};
   go(0,20,40);go(150,10,210);
   const L=[[12,58,22],[8,38,-10],[17,92,-41],[10,50,24],[7,31,6],[23,121,55],[13,66,-27],[9,44,15],[19,101,46],[11,54,-20],[15,79,33]];
-  L.forEach(([sec,dist,side],i)=>{const fwd=Math.sqrt(dist*dist-side*side);
-    go(rnd()*8,rnd()*14,130+(i*53)%170);go(-fwd,side,sec);go(-2,0,10);
-    if(i===2||i===5){go(33,0,9);go(fwd-31,-side,75)}else go(fwd+2,-side,Math.round(dist*1.35));
+  /* 라인업이 옆으로 흩어지고, 라이딩은 직진으로 시작해 옆으로 휘어진다 */
+  L.forEach(([sec,dist,side],i)=>{
+    const spotW=[-70,35,60,-20,85,-45,20,-90,-30,70,-55][i],spotU=[158,150,176,152,140,190,162,146,180,155,170][i];
+    go(spotU-u,spotW-w,130+(i*53)%170);
+    const sd=side*1.5,fwd=Math.sqrt(dist*dist-sd*sd)*.97;let pf=0,ps=0;
+    for(let k=1;k<=sec;k++){const q=k/sec,f=fwd*(q*1.12-.12*q*q),g=sd*q*q+Math.sin(q*9)*dist*.025;go(-(f-pf),g-ps,1);pf=f;ps=g}
+    go(-2,0,10);
+    if(i===2||i===5)go(33,0,9);
+    go((spotU-u)*.8,(spotW-w)*.3,Math.round(dist*1.35)+20);
     if(i===7)go(5,4,45,true)});
-  go(rnd()*8,6,160);go(-145,-10,190);go(0,-15,30);
+  go(rnd()*8,6,160);go(-u+4,-w*.6,190);go(0,-15,30);
   return{pts,kind:"가상",name:"가상 세션",demo:true,truth:L.length};
 }
 root.RIDE={parseFile,parseFIT,parseXML,prepare,detect,demo,DEF,angDiff};
@@ -290,7 +323,7 @@ root.RIDE={parseFile,parseFIT,parseXML,prepare,detect,demo,DEF,angDiff};
 const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
 const INK="#141210",ACC="#c23b22",GRID="#cfc8ba",COMP=["북","북동","동","남동","남","남서","서","북서"];
 const comp=d=>COMP[Math.round(d/45)%8];
-let F=null,S=null,D=null,opt={...RIDE.DEF},manual=new Map(),tz=-new Date().getTimezoneOffset()*60,sel=-1,map=null,layer=null,runId=0;
+let C=null,fmt="feed",drawId=0,F=null,S=null,D=null,opt={...RIDE.DEF},manual=new Map(),tz=-new Date().getTimezoneOffset()*60,sel=-1,map=null,layer=null,runId=0;
 const hhmm=(t,sec)=>new Date((t+tz)*1000).toISOString().slice(11,sec?19:16);
 const ymd=t=>new Date((t+tz)*1000).toISOString().slice(0,10);
 const dur=s=>s>=3600?Math.floor(s/3600)+"시간 "+Math.round(s%3600/60)+"분":s>=60?Math.round(s/60)+"분":Math.round(s)+"초";
@@ -305,13 +338,20 @@ function spot(){
 }
 function show(f){
   S=RIDE.prepare(f.pts);F=f;manual.clear();sel=-1;tz=-new Date().getTimezoneOffset()*60;$("truth").value=f.truth??"";
-  $("res").hidden=false;syncOpt();update(true);cond(++runId);
+  C=null;const sp=spot();$("place").value=sp?sp.name:"";
+  if(location.hash!=="#card")location.hash="#card";syncOpt();update(true);view();cond(++runId);
+}
+/* #card = 인증 카드, #detail = 상세 분석, 그 밖 = 파일 고르기 */
+function view(){
+  const h=S?location.hash:"",d=h==="#detail",c=h==="#card";
+  $("start").hidden=d||c;$("card").hidden=!c;$("res").hidden=!d;
+  if(d){chart();draw(true)}if(c)shot();
 }
 function update(fit){
   D=RIDE.detect(S,opt);const W=D.waves,on_=W.filter(on);let k=0;W.forEach(w=>w.no=on(w)?++k:null);
   const sp=spot(),T=S.n,ride=on_.reduce((s,w)=>s+w.dur,0);
   $("title").textContent=(sp?sp.name+", ":"")+ymd(S.t0)+" "+hhmm(S.t0)+" 세션";
-  $("meta").textContent=[F.name,F.kind+(F.kind==="FIT"||F.demo?"":" 파일"),"기록 간격 "+(Math.round(S.med*10)/10)+"초",S.hasDev?"속도: 시계 기록값":"속도: 위치로 계산"].filter((v,i,a)=>a.indexOf(v)===i).join(" · ");
+  $("meta").textContent=[F.name,F.demo?"":F.kind+" 파일","기록 간격 "+(Math.round(S.med*10)/10)+"초",S.hasDev?"속도: 시계 기록값":"속도: 위치로 계산"].filter(Boolean).join(" · ");
   const best=on_.reduce((a,w)=>!a||w.dist>a.dist?w:a,null),fast=on_.reduce((a,w)=>Math.max(a,w.max),0);
   $("sum").innerHTML=[["탄 파도",on_.length+"개",1],["파도 위 시간",dur(ride)],["가장 긴 라이딩",best?Math.round(best.dist)+"m":"없음"],["최고 속도",fast?fast.toFixed(1)+"km/h":"없음"],["전체 시간",dur(T)]]
     .map(a=>`<div><dt>${a[0]}</dt><dd${a[2]?' class="big"':""}>${a[1]}</dd></div>`).join("");
@@ -319,7 +359,9 @@ function update(fit){
   if(S.med>2)w.push("위치가 "+S.med+"초 간격으로 기록되어 짧은 파도를 놓칠 수 있습니다. 시계의 데이터 기록을 '매초'로 바꿔 주세요.");
   if(S.gapSec>T*.03)w.push("GPS가 "+S.gaps+"번, 모두 "+dur(S.gapSec)+" 끊겼습니다. 그 사이에 탄 파도는 세지 못합니다.");
   if(opt.dir&&D.shore==null&&W.length>=3)w.push("이동 방향이 제각각이라 해변 쪽을 정하지 못했습니다. 방향으로는 거르지 않았으니 목록을 직접 확인해 주세요.");
-  $("warn").textContent=w.join(" ");truth();list();chart();draw(fit);
+  $("warn").textContent=$("cwarn").textContent=w.join(" ");
+  $("ctitle").textContent=on_.length?"파도 "+on_.length+"개를 찾았습니다":"파도를 찾지 못했습니다";
+  truth();list();if(!$("res").hidden){chart();draw(fit)}else if(!$("card").hidden)shot();
 }
 function truth(){
   const v=$("truth").value,n=D.waves.filter(on).length,m=$("truthmsg");
@@ -337,7 +379,7 @@ function pick(i,scroll){
 }
 function draw(fit){
   if(!window.L){$("map").innerHTML='<p class="msg" style="padding:16px">지도를 불러오지 못했습니다. 인터넷 연결을 확인해 주세요.</p>';return}
-  if(!map){map=L.map("map",{zoomSnap:.5});L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",{maxZoom:20,maxNativeZoom:17,attribution:"위성사진 Esri, Maxar, Earthstar Geographics"}).addTo(map);layer=L.layerGroup().addTo(map);map.setView(S.ll(0),16)}
+  if(!map){map=L.map("map",{zoomSnap:.5});map.attributionControl.setPrefix(false);L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",{maxZoom:20,maxNativeZoom:17,attribution:"위성사진 Esri, Maxar"}).addTo(map);layer=L.layerGroup().addTo(map);map.setView(S.ll(0),16)}
   layer.clearLayers();const segs=[];let c=[];
   for(let i=0;i<S.n;i++){if(S.ok[i])c.push(S.ll(i));else if(c.length){segs.push(c);c=[]}}if(c.length)segs.push(c);
   L.polyline(segs,{color:"#f3efe6",weight:1.5,opacity:.65,interactive:false}).addTo(layer);
@@ -374,17 +416,78 @@ async function cond(id){
     if(h==null&&ws==null)throw new Error("자료 없음");
     const sp=spot(),facing=sp?sp.facing:D.shore!=null?(D.shore+180)%360:null;let sc=null;
     if(window.WAVESCORE&&facing!=null&&h!=null)sc=WAVESCORE.scoreHour({h,p,ws,wd,swD:sd,waveDir:dir,swH:sw,wwH:ww,facing});
+    C={h,p,ws,wind:sc?sc.rel.label:wd==null?"":comp(wd),s:sc?sc.s:null,v:sc&&sc.s!=null?WAVESCORE.verdict(sc.s):""};if(!$("card").hidden)shot();
     const c=[["파고",h==null?"없음":h.toFixed(1)+"m"],["주기",p==null?"없음":p.toFixed(1)+"초"],["파도 방향",dir==null?"없음":comp(dir)+"에서"],["바람",ws==null?"없음":ws.toFixed(1)+"m/s "+comp(wd)+(sc?" ("+sc.rel.label+")":"")]];
     if(sc&&sc.s!=null)c.push(["SWELLPRESS 점수",sc.s.toFixed(1)+" "+WAVESCORE.verdict(sc.s)]);
     box.innerHTML='<dl class="cond">'+c.map(a=>`<div><dt>${a[0]}</dt><dd>${esc(a[1])}</dd></div>`).join("")+`</dl><p class="msg dim">${hhmm(tm)} 무렵 모델값${sc&&!sp?". 등록되지 않은 해변이라 바라보는 방향은 라이딩 방향으로 추정했습니다.":""}${F.demo?". 가상 세션이라 이 파도와 실제 관계는 없습니다.":""}</p>`;
   }catch(e){if(id===runId)box.innerHTML='<p class="msg dim">이 날짜의 바다 정보를 불러오지 못했습니다. 라이딩 분석에는 영향이 없습니다.</p>'}
 }
+/* ---- 인증 카드: 화면에 보이는 캔버스가 곧 저장되는 이미지다 ---- */
+const tiles=new Map();
+function tile(z,x,y){const k=z+"/"+y+"/"+x;if(!tiles.has(k))tiles.set(k,new Promise(ok=>{const m=new Image();m.crossOrigin="anonymous";const to=setTimeout(()=>ok(null),12000);m.onload=()=>{clearTimeout(to);ok(m)};m.onerror=()=>{clearTimeout(to);tiles.delete(k);ok(null)};m.src="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/"+k}));return tiles.get(k)}
+async function shot(){
+  const id=++drawId,W=1080,H=fmt==="story"?1920:1350,P=64,top=fmt==="story"?470:270,bot=fmt==="story"?720:480;
+  const waves=D.waves.filter(on),n=waves.length,sp=spot(),name=$("place").value.trim()||"오늘의 바다";
+  const SF="'Noto Serif KR',serif",SS="'IBM Plex Sans KR',sans-serif";
+  /* 지도 배율: 물에 있던 범위가 가운데 빈 곳에 들어오되, 해변이 보이도록 최소 폭 560m */
+  const mx=lo=>(lo+180)/360,my=la=>{const q=Math.sin(la*Math.PI/180);return .5-Math.log((1+q)/(1-q))/(4*Math.PI)};
+  let x0=1,x1=0,y0=1,y1=0;
+  const use=[];if(n){const a=Math.max(0,waves[0].a-60),b=Math.min(S.n-1,waves[n-1].b+60);for(let i=a;i<=b;i+=2)if(S.ok[i])use.push(i)}else for(let i=0;i<S.n;i+=3)if(S.ok[i])use.push(i);
+  for(const i of use){const[a,b]=S.ll(i),x=mx(b),y=my(a);x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}
+  const perM=1/(40075016.7*Math.cos(S.la0*Math.PI/180));
+  const sc=Math.min((W-P*2)/Math.max(x1-x0,1e-9),(H-top-bot)/Math.max(y1-y0,1e-9),W/(560*perM));
+  const cx=(x0+x1)/2,cy=(y0+y1)/2,ox=W/2-cx*sc,oy=top+(H-top-bot)/2-cy*sc,z=Math.max(3,Math.min(18,Math.round(Math.log2(sc/256)))),N=2**z,ts=sc/N;
+  const jobs=[];for(let x=Math.floor(-ox/ts);x*ts+ox<W;x++)for(let y=Math.floor(-oy/ts);y*ts+oy<H;y++)jobs.push(tile(z,((x%N)+N)%N,y).then(m=>({m,x,y})));
+  const [im]=await Promise.all([Promise.all(jobs),document.fonts?Promise.all([document.fonts.load("900 80px 'Noto Serif KR'",name+"SWELLPRESS파도개0123456789"),document.fonts.load("600 40px 'IBM Plex Sans KR'","가나다0123"),document.fonts.load("400 28px 'IBM Plex Sans KR'","가나다0123")]).catch(()=>0):0]);
+  if(id!==drawId)return;
+  const cv=$("cv"),c=cv.getContext("2d");cv.width=W;cv.height=H;
+  c.fillStyle="#23333a";c.fillRect(0,0,W,H);let got=0;
+  for(const t of im)if(t.m){got++;const l=Math.round(t.x*ts+ox),u=Math.round(t.y*ts+oy);c.drawImage(t.m,l,u,Math.round((t.x+1)*ts+ox)-l,Math.round((t.y+1)*ts+oy)-u)}
+  const g=(y,h,a,b)=>{const q=c.createLinearGradient(0,y,0,y+h);q.addColorStop(0,`rgba(20,18,16,${a})`);q.addColorStop(1,`rgba(20,18,16,${b})`);c.fillStyle=q;c.fillRect(0,y,W,h)};
+  c.fillStyle="rgba(20,18,16,.12)";c.fillRect(0,0,W,H);g(0,top+90,.82,0);g(H-bot-140,300,0,.8);c.fillStyle="rgba(20,18,16,.8)";c.fillRect(0,H-bot+160,W,bot-160);
+  const XY=i=>{const[a,b]=S.ll(i);return[mx(b)*sc+ox,my(a)*sc+oy]};
+  const path=(a,b)=>{c.beginPath();let pen=false;for(let i=a;i<=b;i++){if(!S.ok[i]){pen=false;continue}const q=XY(i);pen?c.lineTo(...q):c.moveTo(...q);pen=true}c.stroke()};
+  c.lineJoin=c.lineCap="round";c.strokeStyle="rgba(243,239,230,.45)";c.lineWidth=2.5;path(0,S.n-1);
+  const best=waves.reduce((a,w)=>!a||w.dist>a.dist?w:a,null);
+  for(const w of waves){c.strokeStyle="rgba(20,18,16,.5)";c.lineWidth=w===best?19:15;path(w.a,w.b);c.strokeStyle="#ff5a3c";c.lineWidth=w===best?13:9;path(w.a,w.b)}
+  for(const w of waves){const q=XY(w.a);c.beginPath();c.arc(q[0],q[1],8,0,7);c.fillStyle="#f3efe6";c.fill()}
+  const T=(s,x,y,f,col,al)=>{c.font=f;c.fillStyle=col||"#f3efe6";c.textAlign=al||"left";c.fillText(s,x,y)};
+  if(best){const q=XY(best.b),s="최장 "+Math.round(best.dist)+"m";c.font=`600 28px ${SS}`;const tw=c.measureText(s).width+28,lx=Math.min(W-P-tw,Math.max(P,q[0]-tw/2)),dn=XY(best.b)[1]>XY(best.a)[1],ly=dn?q[1]+20:q[1]-66;c.fillStyle="#f3efe6";c.fillRect(lx,ly,tw,46);T(s,lx+14,ly+33,`600 28px ${SS}`,INK)}
+  const y=fmt==="story"?150:0,sub="#d9d3c6";
+  T("SWELLPRESS",P,y+92,`900 38px ${SF}`);T(ymd(S.t0).replace(/-/g,"."),W-P,y+92,`500 28px ${SS}`,null,"right");
+  c.fillStyle="#f3efe6";c.fillRect(P,y+114,W-P*2,2);
+  let fs=76;do{c.font=`900 ${fs}px ${SF}`;fs-=4}while(c.measureText(name).width>W-P*2-230&&fs>36);T(name,P,y+210,c.font);
+  T(hhmm(S.t0)+"~"+hhmm(S.t0+S.n),W-P,y+176,`500 28px ${SS}`,null,"right");
+  T(F.demo?"가상 세션":sp&&sp.name===name?sp.coast+" "+sp.region:"",W-P,y+212,`400 28px ${SS}`,sub,"right");
+  /* 아래: 개수, 기록 네 칸, 바다 한 줄 */
+  const B=H-(fmt==="story"?200:0);
+  c.font=`900 168px ${SF}`;const nw=c.measureText(String(n)).width;T(String(n),P,B-284,`900 168px ${SF}`,"#ff6a4d");T("개의 파도",P+nw+18,B-284,`900 52px ${SF}`);
+  c.fillStyle="rgba(243,239,230,.5)";c.fillRect(P,B-246,W-P*2,2);
+  const ride=waves.reduce((s,w)=>s+w.dur,0),fast=waves.reduce((a,w)=>Math.max(a,w.max),0),cw=(W-P*2)/4;
+  const clock=q=>Math.floor(q/60)+"분 "+String(Math.round(q%60)).padStart(2,"0")+"초";
+  [["파도 위 시간",clock(ride)],["가장 긴 라이딩",best?Math.round(best.dist)+"m":"-"],["최고 속도",fast?fast.toFixed(1)+"km/h":"-"],["전체 시간",Math.floor(S.n/3600)?Math.floor(S.n/3600)+"시간 "+Math.floor(S.n%3600/60)+"분":Math.floor(S.n/60)+"분"]]
+   .forEach((a,i)=>{T(a[0],P+cw*i,B-196,`400 26px ${SS}`,sub);T(a[1],P+cw*i,B-148,`600 38px ${SS}`)});
+  if(C){const t=[C.h!=null&&"파고 "+C.h.toFixed(1)+"m",C.p!=null&&"주기 "+C.p.toFixed(0)+"초",C.ws!=null&&"바람 "+C.ws.toFixed(0)+"m/s "+C.wind].filter(Boolean).join("   ");
+    T(t,P,B-82,`500 30px ${SS}`);if(C.s!=null)T("예보 점수 "+C.s.toFixed(1)+" "+C.v,W-P,B-82,`600 30px ${SS}`,null,"right")}
+  T(got?"위성사진 Esri, Maxar"+(C?" / 바다 Open-Meteo 모델값":""):"지도를 불러오지 못했습니다",P,B-36,`400 20px ${SS}`,"#b9b2a4");
+  cv.setAttribute("aria-label",`${name} ${ymd(S.t0)} 파도 ${n}개, 가장 긴 라이딩 ${best?Math.round(best.dist):0}m, 최고 속도 ${fast.toFixed(1)}km/h`);cv.dataset.ready=got;
+}
+const blob=()=>new Promise((ok,no)=>{try{$("cv").toBlob(b=>b?ok(b):no(),"image/jpeg",.92)}catch(e){no(e)}});
+const fname=()=>"swellpress_"+ymd(S.t0)+(fmt==="story"?"_story":"")+".jpg";
 function syncOpt(){$("t_on").value=opt.on;$("t_dur").value=opt.dur;$("t_dist").value=opt.dist;$("t_dir").checked=opt.dir;$("o_on").textContent=opt.on+"km/h";$("o_dur").textContent=opt.dur+"초";$("o_dist").textContent=opt.dist+"m"}
 async function load(file){
   if(!file)return;say("분석하는 중");
   try{if(file.size>40e6)throw new Error("40MB가 넘는 파일은 열지 않습니다.");const f=await RIDE.parseFile(file.name,await file.arrayBuffer());show(f);say("")}
   catch(e){say("파일을 읽지 못했습니다. "+(/[가-힣]/.test(e.message)?e.message:"형식이 손상되었을 수 있습니다."),1)}
 }
+addEventListener("hashchange",()=>{view();scrollTo(0,0);if(!S||!location.hash)say("")});
+$("save").onclick=async()=>{try{const a=document.createElement("a");a.href=URL.createObjectURL(await blob());a.download=fname();a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1e4)}catch(e){say("이미지를 만들지 못했습니다. 잠시 뒤 다시 눌러 주세요.",1)}};
+try{if(navigator.canShare&&navigator.canShare({files:[new File(["x"],"x.jpg",{type:"image/jpeg"})]}))$("share").hidden=false}catch(e){}
+$("share").onclick=async()=>{try{await navigator.share({files:[new File([await blob()],fname(),{type:"image/jpeg"})]})}catch(e){if(e&&e.name!=="AbortError")say("공유하지 못했습니다. 이미지 저장을 써 주세요.",1)}};
+document.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{fmt=b.dataset.f;document.querySelectorAll("[data-f]").forEach(q=>q.setAttribute("aria-pressed",q===b));shot()});
+let pt;$("place").oninput=()=>{clearTimeout(pt);pt=setTimeout(shot,200)};
+$("again").onclick=()=>{location.hash=""};
+if(location.hash)history.replaceState(null,"",location.pathname+location.search);
 $("pick").onclick=()=>$("file").click();
 $("file").onchange=e=>{load(e.target.files[0]);e.target.value=""};
 $("demo").onclick=()=>{show(RIDE.demo());say("제주 중문색달을 배경으로 만든 가상 세션이고, 정답은 11개입니다. 해변 반대로 빠르게 나가는 구간 2개와 GPS 끊김 1곳을 섞었습니다.")};
@@ -398,7 +501,7 @@ $("truth").oninput=truth;
 $("csv").onclick=()=>{
   const r=[["번호","포함","시작","시간(초)","거리(m)","최고속도(km/h)","방향(도)","제외 이유"],...D.waves.map(w=>[w.no||"",on(w)?"Y":"N",ymd(S.t0+w.a)+" "+hhmm(S.t0+w.a,1),w.dur,w.dist.toFixed(1),w.max.toFixed(1),Math.round(w.hdg),on(w)?"":w.why||"직접 뺌"])];
   const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+r.map(q=>q.join(",")).join("\r\n")],{type:"text/csv"}));a.download="waves_"+ymd(S.t0)+".csv";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1e4)};
-let rz;addEventListener("resize",()=>{clearTimeout(rz);rz=setTimeout(()=>S&&chart(),150)});
+let rz;addEventListener("resize",()=>{clearTimeout(rz);rz=setTimeout(()=>S&&!$("res").hidden&&chart(),150)});
 })();
 </script>
 </body>
