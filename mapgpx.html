@@ -65,7 +65,7 @@ a.btn.main{color:var(--paper)}
 #one .t{font-family:var(--serif);font-weight:900;font-size:22px;line-height:1.4}
 #one .t small{font-family:'IBM Plex Sans KR',sans-serif;font-weight:400;font-size:13px;color:var(--dim)}
 #one dl{display:flex;justify-content:center;gap:4px 20px;flex-wrap:wrap;margin-top:4px}
-#one dt{font-size:12px;color:var(--dim)}#one dd{font-weight:600;font-size:15px}
+#one dt{font-size:12px;color:var(--dim)}#one dd{font-weight:600;font-size:15px}#one dd small{font-weight:400;font-size:12px;color:var(--dim)}
 .bdg{display:inline-block;font-size:12px;font-weight:600;color:var(--accent);border:1px solid var(--accent);padding:0 4px;line-height:18px;margin-left:4px;white-space:nowrap}
 .bdg.b_dist,.num.b_dist,.sw.b_dist{background:#ff5a3c;border-color:#ff5a3c;color:var(--ink)}
 .bdg.b_max,.num.b_max,.sw.b_max{background:#ffd23f;border-color:#ffd23f;color:var(--ink)}
@@ -138,8 +138,9 @@ section.sec{margin-top:32px}
 .tog button[aria-pressed="true"]{background:var(--ink);color:var(--paper);font-weight:600}
 .back2{display:inline-flex;align-items:center;min-height:44px;font-size:14px;color:inherit;text-underline-offset:3px}
 .leaflet-container .leaflet-control-attribution{font-size:11px}
-#chart{margin-top:12px;overflow:hidden}
-#chart svg{display:block;width:100%}
+#chart,#hchart{margin-top:12px;overflow:hidden}
+#chart svg,#hchart svg{display:block;width:100%}
+#one .hr{border-top:1px solid var(--grid);margin:8px auto 0;padding-top:4px;max-width:420px}
 .leg{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12px;color:var(--dim);margin-top:4px}
 .leg i{display:inline-block;width:12px;height:12px;margin-right:4px;vertical-align:-1px}
 .cond{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));border-bottom:1px solid var(--grid)}
@@ -254,6 +255,9 @@ section.sec{margin-top:32px}
  </div>
  <section class="sec"><h3>속도 기록</h3><div id="chart"></div>
   <div class="leg"><span><i style="background:var(--accent)"></i>파도로 센 구간</span><span><i style="background:var(--grid)"></i>제외한 구간</span><span id="lgg"><i style="height:6px;border:2px solid var(--ink);border-top:0;vertical-align:2px"></i>가장 많이 탄 20분</span><span><i style="background:repeating-linear-gradient(45deg,#cfc8ba 0 2px,transparent 2px 4px)"></i>GPS 끊김</span></div></section>
+ <section class="sec"><h3>심박</h3><dl class="cond facts" id="hfacts"></dl><div id="hchart"></div>
+  <div class="leg" id="hleg"><span><i style="background:var(--accent);opacity:.25"></i>파도로 센 구간</span><span><i style="background:var(--accent);border-radius:50%"></i>타고 난 뒤 가장 높았던 때</span></div>
+  <p class="dim" id="hnote" style="margin-top:8px"></p></section>
  <section class="sec"><h3>그 시각 바다</h3><div id="cond"><p class="msg dim">불러오는 중</p></div></section>
  <section class="sec"><h3>검출 기준</h3>
   <div class="tune">
@@ -280,7 +284,7 @@ const R=6371000,rad=Math.PI/180,FIT0=631065600;
 const angDiff=(a,b)=>Math.abs(((a-b+540)%360)-180);
 
 function parseFIT(buf){
-  const dv=new DataView(buf),u8=new Uint8Array(buf),pts=[];let sport=null,base=0,found=false;
+  const dv=new DataView(buf),u8=new Uint8Array(buf),pts=[],hrs=[];let sport=null,base=0,found=false;
   while(base+12<=u8.length){
     const hs=u8[base];
     if(hs<12||String.fromCharCode(...u8.subarray(base+8,base+12))!==".FIT")break;
@@ -311,7 +315,7 @@ function parseFIT(buf){
         if(d.g===18&&v.sport!=null)sport=v.sport;
         if(d.g===20){
           if(v.t==null&&cts!=null)v.t=last+((cts-(last&31))&31);
-          if(v.t!=null){last=v.t;if(v.lat!=null&&v.lon!=null)pts.push({t:v.t+FIT0,lat:v.lat,lon:v.lon,v:v.v,hr:v.hr})}
+          if(v.t!=null){last=v.t;if(v.hr)hrs.push([v.t+FIT0,v.hr]);if(v.lat!=null&&v.lon!=null)pts.push({t:v.t+FIT0,lat:v.lat,lon:v.lon,v:v.v})}
         }
       }else if(cts!=null)last+=(cts-(last&31))&31;
       else{const tf=d.f.find(f=>f[0]===253&&f[2]===4);if(tf){const t=dv.getUint32(p+tf[1],d.le);if(t!==0xffffffff)last=t}}
@@ -320,22 +324,24 @@ function parseFIT(buf){
     base=end+2;
   }
   if(!found)throw new Error("FIT 형식이 아닙니다.");
-  return{pts,kind:"FIT",sport};
+  return{pts,hrs,kind:"FIT",sport};
 }
 function parseXML(s){
-  const pts=[];let m;const tcx=/<TrackPoint|<Trackpoint/.test(s);
+  const pts=[],hrs=[];let m;const tcx=/<TrackPoint|<Trackpoint/.test(s);
   if(tcx){
     const re=/<Trackpoint>([\s\S]*?)<\/Trackpoint>/g;
     while(m=re.exec(s)){const g=k=>(m[1].match(new RegExp("<"+k+">\\s*([^<]+)"))||[])[1];
-      const t=Date.parse(g("Time")),lat=+g("LatitudeDegrees"),lon=+g("LongitudeDegrees");
+      const t=Date.parse(g("Time")),lat=+g("LatitudeDegrees"),lon=+g("LongitudeDegrees"),hr=+(m[1].match(/<HeartRateBpm[^>]*>\s*<Value>\s*(\d+)/)||[])[1];
+      if(t&&hr)hrs.push([t/1000,hr]);
       if(t&&isFinite(lat)&&isFinite(lon))pts.push({t:t/1000,lat,lon})}
   }else{
     const re=/<(?:\w+:)?trkpt\b([^>]*)>([\s\S]*?)<\/(?:\w+:)?trkpt>/g;
     while(m=re.exec(s)){const a=k=>+(m[1].match(new RegExp("\\b"+k+"\\s*=\\s*[\"']([^\"']+)"))||[])[1];
-      const t=Date.parse((m[2].match(/<(?:\w+:)?time>\s*([^<]+)/)||[])[1]),lat=a("lat"),lon=a("lon"),hr=(m[2].match(/<(?:\w+:)?hr>\s*(\d+)/)||[])[1];
-      if(t&&isFinite(lat)&&isFinite(lon))pts.push({t:t/1000,lat,lon,hr:hr?+hr:undefined})}
+      const t=Date.parse((m[2].match(/<(?:\w+:)?time>\s*([^<]+)/)||[])[1]),lat=a("lat"),lon=a("lon"),hr=+(m[2].match(/<(?:\w+:)?hr>\s*(\d+)/)||[])[1];
+      if(t&&hr)hrs.push([t/1000,hr]);
+      if(t&&isFinite(lat)&&isFinite(lon))pts.push({t:t/1000,lat,lon})}
   }
-  return{pts,kind:tcx?"TCX":"GPX"};
+  return{pts,hrs,kind:tcx?"TCX":"GPX"};
 }
 async function unzip(buf){
   const dv=new DataView(buf),u8=new Uint8Array(buf);let e=u8.length-22;
@@ -441,14 +447,30 @@ function extras(S,ws,shore){
   for(let i=from;i+10<=to;i+=10){let ok=true;for(let k=i;k<=i+10;k++)if(!S.ok[k]||ride[k]){ok=false;break}if(!ok||P(i)>lim)continue;
     const d=Math.hypot(S.x[i+10]-S.x[i],S.y[i+10]-S.y[i]);if(d>=4&&d<=25)pad+=d}
   return{wait,first:ws[0].a,pad}}
+/* 심박을 S와 같은 1초 격자로. 10초 넘게 비면 자료 없음. 5초에 20 이상 바뀌면 시계가 잘못 읽은 것으로 본다 */
+function heart(hrs,S){
+  const n=S.n,h=new Float64Array(n).fill(NaN),jump=new Uint8Array(n),q=(hrs||[]).filter(a=>a[1]>=30&&a[1]<=230).sort((a,b)=>a[0]-b[0]);
+  for(let k=0;k<q.length;k++){const[t,b]=q[k],nx=q[k+1],i=Math.round(t-S.t0);if(i>=0&&i<n)h[i]=b;
+    if(nx&&nx[0]-t<=10)for(let j=Math.max(0,i+1);j<Math.min(n,Math.round(nx[0]-S.t0));j++)h[j]=b+(nx[1]-b)*(j+S.t0-t)/(nx[0]-t)}
+  let c=0,s=0,max=0,at=0;for(let i=0;i<n;i++)if(h[i]===h[i]){c++;s+=h[i];if(h[i]>max){max=h[i];at=i}if(i>=5&&Math.abs(h[i]-h[i-5])>=20)jump.fill(1,i-5,i+1)}
+  return c<60||c<n*.1?null:{h,jump,avg:s/c,max:Math.round(max),at,cover:c/n}}
+/* 파도 하나의 심박: 탈 때 최고, 탄 뒤 90초 안(다음 파도 전까지)의 최고, 둘 중 높은 때부터 1분 뒤에 내려간 폭 */
+function heartWave(H,ws,i){
+  const{h,jump}=H,w=ws[i],end=i+1<ws.length?ws[i+1].a-1:h.length-1,top=(a,b)=>{let m=null,at=0,c=0;for(let k=a;k<=b;k++)if(h[k]===h[k]){c++;if(m==null||h[k]>m){m=h[k];at=k}}return m==null?null:{v:Math.round(m),at,c}};
+  const ride=top(w.a,w.b),aft=top(w.b+1,Math.min(w.b+90,end)),after=aft&&aft.c>=20?aft:null;if(!ride&&!after)return null;
+  const pk=!after||(ride&&ride.v>=after.v)?ride:after,e=pk.at+60;let drop=null;
+  if(after&&e+2<=end){const z=[];for(let k=e-2;k<=e+2;k++)if(h[k]===h[k])z.push(h[k]);if(z.length)drop=pk.v-Math.round(z.reduce((a,b)=>a+b)/z.length)}
+  let bad=false;for(let k=w.a;k<=Math.min(e,end);k++)if(jump[k])bad=true;
+  return{ride:ride&&ride.v,after:after&&after.v,lag:after?after.at-w.b:null,peak:pk.v,at:pk.at,drop,bad}}
 /* 가상 세션: 제주 중문색달, 어제 아침 7시. 정답은 11개.
    해변 반대로 빠르게 나가는 구간 2개와 GPS 끊김 1곳을 섞었다. u는 먼바다 쪽, w는 해변과 나란한 쪽(m) */
 function demo(now){
   let s=7;const rnd=()=>(s=(s*16807)%2147483647)/2147483647-.5;
   const spot={lat:33.2447,lon:126.4108,facing:190},ky=R*rad,kx=ky*Math.cos(spot.lat*rad),fs=Math.sin(spot.facing*rad),fc=Math.cos(spot.facing*rad);
-  const pts=[];let u=0,w=0,nx=0,ny=0;
+  const pts=[],hrs=[];let u=0,w=0,nx=0,ny=0,hr=92,s2=11,rode=0;const rn2=()=>(s2=(s2*16807)%2147483647)/2147483647-.5;
   const d=new Date((now||Date.now())+9*36e5-864e5);d.setUTCHours(7,0,0,0);let t=d.getTime()/1000-9*3600;
-  const go=(du,dw,sec,skip)=>{for(let i=0;i<sec;i++){u+=du/sec;w+=dw/sec;nx=nx*.9+rnd()*.35;ny=ny*.9+rnd()*.35;
+  /* 심박은 힘을 쓰고 나서 늦게 오르고 더 천천히 내려온다 */
+  const go=(du,dw,sec,skip)=>{const sp=Math.hypot(du,dw)/sec;for(let i=0;i<sec;i++){if(sp>2)rode=t;const tg=t-rode<40?158:rode?106:sp>.4?138:100;hr+=(tg-hr)/(tg>hr?32:60)+rn2()*1.6;hrs.push([t,Math.round(hr)]);u+=du/sec;w+=dw/sec;nx=nx*.9+rnd()*.35;ny=ny*.9+rnd()*.35;
     if(!skip)pts.push({t,lat:spot.lat+(u*fc-w*fs+ny)/ky,lon:spot.lon+(u*fs+w*fc+nx)/kx});t++}};
   go(0,20,40);go(150,10,210);
   const L=[[12,58,22],[8,38,-10],[17,92,-41],[10,50,24],[7,31,6],[23,121,55],[13,66,-27],[9,44,15],[19,101,46],[11,54,-20],[15,79,33]];
@@ -463,9 +485,9 @@ function demo(now){
     go((spotU-u)*.8,(spotW-w)*.3,Math.round(dist*1.35)+20);
     if(i===7)go(5,4,45,true)});
   go(rnd()*8,6,160);go(-u+4,-w*.6,190);go(0,-15,30);
-  return{pts,kind:"가상",name:"가상 세션",demo:true,truth:L.length};
+  return{pts,hrs,kind:"가상",name:"가상 세션",demo:true,truth:L.length};
 }
-root.RIDE={shoreGPS,gridPts,shoreGrid,extras,parseFile,parseFIT,parseXML,prepare,detect,demo,DEF,angDiff};
+root.RIDE={shoreGPS,gridPts,shoreGrid,extras,heart,heartWave,parseFile,parseFIT,parseXML,prepare,detect,demo,DEF,angDiff};
 })(typeof globalThis!=="undefined"?globalThis:window);
 </script>
 <script>
@@ -487,7 +509,7 @@ function spot(){
   return b&&b.d<=3?b:null;
 }
 function show(f){
-  S=RIDE.prepare(f.pts);F=f;manual.clear();sel=-1;tz=f.demo?32400:-new Date().getTimezoneOffset()*60;$("truth").value=f.truth??"";
+  S=RIDE.prepare(f.pts);HB=RIDE.heart(f.hrs,S);F=f;manual.clear();sel=-1;tz=f.demo?32400:-new Date().getTimezoneOffset()*60;$("truth").value=f.truth??"";
   C=null;SH=EL=SEA=null;setPhoto(null);const sp=spot();$("place").value=sp?sp.name:"";
   if(location.hash!=="#card")location.hash="#card";setShore();syncOpt();update(true);view();cond(++runId);land(runId);
 }
@@ -525,7 +547,7 @@ function update(fit){
   if(opt.dir&&D.shore==null&&W.length>=3)w.push("이동 방향이 제각각이라 해변 쪽을 정하지 못했습니다. 방향으로는 거르지 않았으니 목록을 직접 확인해 주세요.");
   $("warn").textContent=$("cwarn").textContent=w.join(" ");
   $("ctitle").textContent=on_.length?"파도 "+on_.length+"개를 찾았습니다":"파도를 찾지 못했습니다";
-  truth();rec();facts();one();list();if(!$("res").hidden){chart();draw(fit)}else if(!$("card").hidden)shot();
+  heartUp();truth();rec();facts();one();list();if(!$("res").hidden){chart();draw(fit)}else if(!$("card").hidden)shot();
 }
 const km=m=>m>=1000?(m/1000).toFixed(1)+"km":Math.round(m)+"m";
 /* 오늘의 기록: 거리, 속도, 시간에서 1등인 파도. 카드와 상세 화면이 같이 쓴다 */
@@ -553,6 +575,30 @@ function facts(){
   const ws=D.waves.filter(on),x=RIDE.extras(S,ws,SH?SH.deg:null);$("facts").hidden=!x;if(!x)return;
   $("facts").innerHTML=[["첫 파도까지 걸린 시간",ms(x.first),"기록을 시작한 "+hhmm(S.t0)+"부터"],...(x.wait?[["가장 오래 기다린 시간",ms(x.wait.d),x.wait.i+"번과 "+(x.wait.i+1)+"번 파도 사이"]]:[]),["패들링 거리","약 "+km(Math.round(x.pad/10)*10),"라이딩과 걷는 구간은 뺀 어림값"]].map(a=>`<div><dt>${a[0]}</dt><dd>${a[1]}</dd><p class="dim">${a[2]}</p></div>`).join("");
 }
+/* 심박: HB는 세션 전체, w.hb는 파도별 */
+let HB=null;const minus=d=>d>0?"−"+d:d<0?"+"+-d:"0";
+function heartUp(){
+  const ws=D.waves.filter(on),mean=a=>Math.round(a.reduce((s,x)=>s+x,0)/a.length);D.waves.forEach(w=>w.hb=null);if(HB)ws.forEach((w,i)=>w.hb=RIDE.heartWave(HB,ws,i));
+  $("hfacts").hidden=$("hchart").hidden=$("hleg").hidden=!HB;
+  if(!HB){$("hnote").textContent="이 파일에는 심박 기록이 없습니다. 시계에서 손목 심박을 켜고, 가민은 받은 ZIP을 그대로 올려 주세요.";return}
+  const g=ws.filter(w=>w.hb&&!w.hb.bad),af=g.filter(w=>w.hb.after!=null).map(w=>w.hb.after),dr=g.filter(w=>w.hb.drop!=null).map(w=>w.hb.drop),bad=ws.filter(w=>w.hb&&w.hb.bad).length;
+  const near=ws.filter(w=>HB.at>=w.a&&HB.at<=w.b+90).pop();
+  $("hfacts").innerHTML=[["평균 심박",Math.round(HB.avg),"기록 전체, 1분에 뛴 횟수"],["최고 심박",HB.max,near?near.no+"번 파도"+(HB.at>near.b?"를 타고 "+(HB.at-near.b)+"초 뒤":"를 타는 동안"):hhmm(S.t0+HB.at)+", 파도를 타지 않던 때"],
+    ["탄 뒤 최고 평균",af.length?mean(af):"없음",af.length?"파도 "+af.length+"개, 탄 뒤 90초 안에서":"계산할 파도가 없습니다"],["1분 뒤 회복 평균",dr.length?minus(mean(dr)):"없음",dr.length?"파도 "+dr.length+"개, 가장 높은 때부터 1분":"1분 안에 다음 파도를 탔습니다"]]
+    .map(a=>`<div><dt>${a[0]}</dt><dd>${a[1]}</dd><p class="dim">${a[2]}</p></div>`).join("");
+  $("hnote").textContent=(bad?"파도 "+bad+"개는 심박이 갑자기 튀어 평균에서 뺐습니다. ":"")+"회복은 가만히 쉴 때가 아니라 패들링하며 돌아가는 동안의 값이라, 파도마다 조건이 다릅니다. 손목 심박은 물속에서 부정확할 수 있고, 건강 판단에 쓰는 값이 아닙니다."+(F.demo?" 이 심박은 가상으로 만든 값입니다.":"");
+}
+function hchart(){
+  if(!HB)return;const w=$("hchart").clientWidth||800,h=160,l=36,b=24,t=16,iw=w-l,ih=h-b-t,n=S.n,H=HB.h;let lo=1e9;for(const v of H)if(v<lo)lo=v;lo=Math.floor(lo/20)*20;const top=Math.ceil((HB.max+1)/20)*20;
+  const X=i=>l+i/n*iw,Y=v=>t+ih-(v-lo)/(top-lo)*ih,ws=D.waves.filter(on);let s="";
+  for(let v=lo;v<=top;v+=top-lo>100?40:20)s+=`<line x1="${l}" x2="${w}" y1="${Y(v)}" y2="${Y(v)}" stroke="${v===lo?INK:GRID}"/><text x="${l-8}" y="${Y(v)+4}" text-anchor="end">${v}</text>`;
+  const st=[300,600,900,1200,1800,3600,7200].find(q=>n/q<=w/90)||14400;for(let q=Math.ceil((S.t0+tz)/st)*st-tz;q<S.t0+n;q+=st){const px=X(q-S.t0);if(px<w-20&&px>l+8)s+=`<text x="${px}" y="${h-6}" text-anchor="middle">${hhmm(q)}</text>`}
+  D.waves.forEach((q,i)=>{if(on(q))s+=`<rect data-i="${i}" x="${X(q.a)-1}" y="${t}" width="${Math.max(4,X(q.b)-X(q.a)+2)}" height="${ih}" fill="${ACC}" opacity="${i===sel?.55:.25}" style="cursor:pointer"/>`});
+  let d="",pen=0;const k=Math.max(1,Math.floor(n/iw));for(let i=0;i<n;i+=k){if(H[i]!==H[i]){pen=0;continue}d+=(pen?"L":"M")+X(i).toFixed(1)+" "+Y(H[i]).toFixed(1);pen=1}
+  s+=`<path d="${d}" fill="none" stroke="${INK}" stroke-width="1.4" pointer-events="none"/>`;
+  D.waves.forEach((q,i)=>{if(on(q)&&q.hb&&!q.hb.bad)s+=`<circle data-i="${i}" cx="${X(q.hb.at)}" cy="${Y(q.hb.peak)}" r="${i===sel?6:4}" fill="${ACC}" stroke="#f3efe6" stroke-width="1.5" style="cursor:pointer"/>`});
+  $("hchart").innerHTML=`<svg height="${h}" viewBox="0 0 ${w} ${h}" role="img" aria-label="시간별 심박, 단위 회/분" style="font-size:11px;fill:#5f594f">${s}</svg>`;
+}
 function gtile(g){
   const X=i=>(8+i/S.n*72).toFixed(1),t=D.waves.filter(on).map(w=>`<line x1="${X(w.a)}" x2="${X(w.a)}" y1="${g.ws.includes(w)?28:38}" y2="${g.ws.includes(w)?60:50}" stroke="${g.ws.includes(w)?"#fff":"#9fb9b7"}"/>`).join("");
   return`<button data-g="1"><svg viewBox="0 0 88 88" aria-hidden="true"><rect x="${X(g.a)}" y="20" width="${(GOLD/S.n*72).toFixed(1)}" height="48" fill="#fff" fill-opacity=".18"/><g stroke-width="2.5" stroke-linecap="round">${t}</g><path d="M8 68h72" stroke="#9fb9b7"/></svg><span class="k">가장 많이 탄 20분</span><span class="who">${hhmm(S.t0+g.a)}~${hhmm(S.t0+g.a+GOLD)}</span><span class="val"><b>${g.n}개</b> 전체 ${D.waves.filter(on).length}개 가운데</span></button>`}
@@ -566,8 +612,10 @@ function one(){
   const w=D.waves[sel],n=D.waves.filter(on).length;$("prev").disabled=$("next").disabled=!n;
   $("lg0").textContent="느림";$("lg1").textContent="빠름 "+topv().toFixed(0)+"km/h";
   if(!w){$("one").innerHTML=n?`<p class="t">전체 ${n}개</p><p class="dim">화살표를 누르거나 지도에서 선을 고르면 한 개씩 볼 수 있습니다.</p>`:'<p class="dim">보여 줄 파도가 없습니다.</p>';return}
-  $("one").innerHTML=`<p class="t">${wname(w)} ${on(w)?`<small>/ ${n}</small>`:""}${badges(w)}</p><dl>${[["시작",hhmm(S.t0+w.a,1)],["시간",w.dur+"초"],["거리",Math.round(w.dist)+"m"],["최고",w.max.toFixed(1)+"km/h"],["평균",(w.dist/w.dur*3.6).toFixed(1)+"km/h"],...(side(w)?[["방향",side(w)]]:[])].map(a=>`<div><dt>${a[0]}</dt><dd>${a[1]}</dd></div>`).join("")}</dl><button class="all" id="all">전체 보기</button>`;
+  $("one").innerHTML=`<p class="t">${wname(w)} ${on(w)?`<small>/ ${n}</small>`:""}${badges(w)}</p><dl>${[["시작",hhmm(S.t0+w.a,1)],["시간",w.dur+"초"],["거리",Math.round(w.dist)+"m"],["최고",w.max.toFixed(1)+"km/h"],["평균",(w.dist/w.dur*3.6).toFixed(1)+"km/h"],...(side(w)?[["방향",side(w)]]:[])].map(a=>`<div><dt>${a[0]}</dt><dd>${a[1]}</dd></div>`).join("")}</dl>${hrow(w)}<button class="all" id="all">전체 보기</button>`;
 }
+function hrow(w){const b=on(w)&&w.hb;if(!b)return"";
+  return`<dl class="hr">${[["탈 때 최고 심박",b.ride??"없음"],["탄 뒤 최고",b.after==null?"없음":b.after+` <small>${b.lag}초 뒤</small>`],["1분 뒤 회복",b.drop==null?"없음":minus(b.drop)]].map(a=>`<div><dt>${a[0]}</dt><dd>${a[1]}</dd></div>`).join("")}</dl>${b.bad?'<p class="dim">심박이 갑자기 튄 구간이라 정확하지 않을 수 있습니다.</p>':b.drop==null?'<p class="dim">1분이 지나기 전에 다음 파도를 탔거나 기록이 끝나 회복은 재지 못했습니다.</p>':""}`}
 function step(d){const L_=D.waves.map((w,i)=>i).filter(i=>on(D.waves[i]));if(!L_.length)return;let p=L_.indexOf(sel);p=p<0?(d>0?0:L_.length-1):(p+d+L_.length)%L_.length;pick(L_[p],1)}
 function truth(){
   const v=$("truth").value,n=D.waves.filter(on).length,m=$("truthmsg");
@@ -616,7 +664,7 @@ function chart(){
   D.waves.forEach((q,i)=>{const o=on(q);s+=`<rect data-i="${i}" x="${X(q.a)-1}" y="${t}" width="${Math.max(4,X(q.b)-X(q.a)+2)}" height="${ih}" fill="${o?ACC:GRID}" opacity="${i===sel?.55:o?.25:.6}" style="cursor:pointer"/>`;if(o)s+=`<text x="${X((q.a+q.b)/2)}" y="11" text-anchor="middle" style="fill:${ACC};font-weight:600">${q.no}</text>`});
   const gd=golden(D.waves.filter(on));if(gd){const a=X(gd.a),b=X(gd.a+GOLD);s+=`<path d="M${a} ${t+ih}v5H${b}v-5" fill="none" stroke="${INK}" stroke-width="2"/>`}
   let d="";const cols=Math.max(1,Math.floor(iw));for(let c=0;c<cols;c++){let m=0;for(let i=Math.floor(c/cols*n),e=Math.max(i+1,Math.floor((c+1)/cols*n));i<e&&i<n;i++)m=Math.max(m,S.v[i]*3.6);d+=(c?"L":"M")+(l+c)+" "+Y(m).toFixed(1)}
-  $("lgg").hidden=!gd;
+  $("lgg").hidden=!gd;hchart();
   $("chart").innerHTML=`<svg height="${h}" viewBox="0 0 ${w} ${h}" role="img" aria-label="시간별 속도, 단위 km/h" style="font-size:11px;fill:#5f594f"><defs><pattern id="hh" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="2" height="4" fill="${GRID}"/></pattern></defs>${s}<path d="${d}" fill="none" stroke="${INK}" stroke-width="1.2" pointer-events="none"/></svg>`;
 }
 async function cond(id){
@@ -750,14 +798,14 @@ $("one").onclick=e=>{if(e.target.id==="all")pick(-1)};
 let sx=null;$("view").onpointerdown=e=>{sx=e.clientX};$("view").onpointerup=e=>{if(sx!=null&&Math.abs(e.clientX-sx)>40)step(e.clientX<sx?1:-1);sx=null};
 document.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{metric=b.dataset.m;document.querySelectorAll("[data-m]").forEach(q=>q.setAttribute("aria-pressed",q===b));list()});
 $("sort").onchange=e=>{sorted=e.target.checked;list()};
-$("chart").onclick=e=>{const g=e.target.closest("[data-i]");if(g)pick(+g.dataset.i,1)};
+$("chart").onclick=$("hchart").onclick=e=>{const g=e.target.closest("[data-i]");if(g)pick(+g.dataset.i,1)};
 [["t_on","on"],["t_dur","dur"],["t_dist","dist"]].forEach(([id,k])=>$(id).oninput=e=>{opt[k]=+e.target.value;sel=-1;if(!SH||SH.src==="gps")setShore();syncOpt();update()});
 $("t_sh").oninput=e=>{setShore(+e.target.value);sel=-1;syncOpt();update();seaDraw()};
 $("t_dir").onchange=e=>{opt.dir=e.target.checked;sel=-1;update()};
 $("reset").onclick=()=>{opt={...RIDE.DEF};manual.clear();sel=-1;setShore();syncOpt();update(true);seaDraw()};
 $("truth").oninput=truth;
 $("csv").onclick=()=>{
-  const r=[["번호","포함","시작","시간(초)","거리(m)","최고속도(km/h)","방향(도)","제외 이유"],...D.waves.map(w=>[w.no||"",on(w)?"Y":"N",ymd(S.t0+w.a)+" "+hhmm(S.t0+w.a,1),w.dur,w.dist.toFixed(1),w.max.toFixed(1),Math.round(w.hdg),on(w)?"":w.why||"직접 뺌"])];
+  const r=[["번호","포함","시작","시간(초)","거리(m)","최고속도(km/h)","방향(도)","탈 때 최고 심박","탄 뒤 최고 심박","최고까지(초)","1분 뒤 회복","심박 튐","제외 이유"],...D.waves.map(w=>[w.no||"",on(w)?"Y":"N",ymd(S.t0+w.a)+" "+hhmm(S.t0+w.a,1),w.dur,w.dist.toFixed(1),w.max.toFixed(1),Math.round(w.hdg),...(w.hb?[w.hb.ride??"",w.hb.after??"",w.hb.lag??"",w.hb.drop??"",w.hb.bad?"Y":""]:["","","","",""]),on(w)?"":w.why||"직접 뺌"])];
   const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+r.map(q=>q.join(",")).join("\r\n")],{type:"text/csv"}));a.download="waves_"+ymd(S.t0)+".csv";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1e4)};
 let rz;addEventListener("resize",()=>{clearTimeout(rz);rz=setTimeout(()=>S&&!$("res").hidden&&chart(),150)});
 })();
