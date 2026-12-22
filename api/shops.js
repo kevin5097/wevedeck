@@ -3,8 +3,11 @@
 //   GET  /api/shops            헤더 x-admin-pw  → 후보·확인 전체 목록
 //   POST /api/shops            헤더 x-admin-pw, body {spot,name,...} → 해변당 1곳 upsert
 //   DELETE /api/shops?spot=..  헤더 x-admin-pw → 삭제
+//   DELETE /api/shops?session              → 로그아웃(쿠키 삭제)
+// 비밀번호가 맞으면 서명된 로그인 쿠키(180일, HttpOnly)를 준다. 이후에는 쿠키만으로 통과하고, 쓸 때마다 기한이 늘어난다.
+// 비밀번호 해시나 SUPABASE_SERVICE_KEY를 바꾸면 발급한 쿠키는 모두 무효가 된다.
 // 환경변수 SUPABASE_SERVICE_KEY(service_role 키)가 필요하다. 비밀번호는 index.html·admin.html과 같은 해시로 확인한다.
-import { createHash } from 'node:crypto';
+import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
 
 const SB_URL = 'https://lgrgsvoxdzzbbrxbnalx.supabase.co';
 const ADMIN_HASH = '8c37fb890291d02f01fc192aa8463008293a808ff7b1c33a9e6c711830cc1a63';
@@ -13,9 +16,23 @@ const FIELDS = ['spot', 'name', 'instagram', 'phone', 'winter_open', 'status', '
 const json = (body, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' } });
 
+const COOKIE = 'sp_admin', TTL = 180 * 86400;
+const cookie = (v, age) => `${COOKIE}=${v}; Path=/api; Max-Age=${age}; HttpOnly; Secure; SameSite=Strict`;
+const sign = (exp) => createHmac('sha256', `${process.env.SUPABASE_SERVICE_KEY}:${ADMIN_HASH}`).update(`sp_admin:${exp}`).digest('base64url');
+function sessionOk(req) {
+  if (!process.env.SUPABASE_SERVICE_KEY) return false;
+  const m = (req.headers.get('cookie') || '').match(/(?:^|;\s*)sp_admin=(\d{1,12})\.([\w-]{43})(?:;|$)/);
+  return !!m && +m[1] > Date.now() / 1000 && timingSafeEqual(Buffer.from(m[2]), Buffer.from(sign(m[1])));
+}
 function authed(req) {
   const pw = req.headers.get('x-admin-pw') || '';
-  return pw && createHash('sha256').update(pw).digest('hex') === ADMIN_HASH;
+  if (pw) return createHash('sha256').update(pw).digest('hex') === ADMIN_HASH;
+  return sessionOk(req);
+}
+// 인증된 응답에 로그인 쿠키를 새로 붙인다
+function keep(res) {
+  if (process.env.SUPABASE_SERVICE_KEY) { const exp = Math.floor(Date.now() / 1000) + TTL; res.headers.append('Set-Cookie', cookie(`${exp}.${sign(exp)}`, TTL)); }
+  return res;
 }
 async function sb(path, init = {}) {
   const key = process.env.SUPABASE_SERVICE_KEY;
@@ -38,7 +55,7 @@ export async function GET(req) {
     return json({ ok: true, key: kind, env: process.env.VERCEL_ENV || null, rows, err });
   }
   if (!authed(req)) return json({ ok: false, reason: 'auth' }, 401);
-  try { return json({ ok: true, rows: await sb('spot_shops?select=*&order=spot') }); } catch (e) { return fail(e); }
+  try { return keep(json({ ok: true, rows: await sb('spot_shops?select=*&order=spot') })); } catch (e) { return fail(e); }
 }
 
 export async function POST(req) {
@@ -53,11 +70,12 @@ export async function POST(req) {
   try {
     const out = await sb('spot_shops?on_conflict=spot', { method: 'POST',
       headers: { Prefer: 'resolution=merge-duplicates,return=representation' }, body: JSON.stringify(row) });
-    return json({ ok: true, row: out?.[0] || null });
+    return keep(json({ ok: true, row: out?.[0] || null }));
   } catch (e) { return fail(e); }
 }
 
 export async function DELETE(req) {
+  if (new URL(req.url).searchParams.has('session')) { const r = json({ ok: true }); r.headers.append('Set-Cookie', cookie('', 0)); return r; }
   if (!authed(req)) return json({ ok: false, reason: 'auth' }, 401);
   const spot = new URL(req.url).searchParams.get('spot');
   if (!spot) return json({ ok: false, reason: 'spot 필요' }, 400);

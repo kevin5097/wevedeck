@@ -81,7 +81,7 @@ tr.isnew td:first-child{box-shadow:inset 3px 0 var(--accent);padding-left:8px}
 <div class="wrap" id="app" hidden>
   <header>
     <h1>SWELLPRESS 편집국<small>신규 데이터 · 현장 통신 · 시스템 상태</small></h1>
-    <div class="ctl"><span id="updated">불러오는 중…</span><button id="refresh">새로고침</button><button id="markRead">모두 읽음</button><a href="/" style="color:var(--dim)">사이트로</a></div>
+    <div class="ctl"><span id="updated">불러오는 중…</span><button id="refresh">새로고침</button><button id="markRead">모두 읽음</button><button id="logout">로그아웃</button><a href="/" style="color:var(--dim)">사이트로</a></div>
   </header>
 
   <dl class="kpis">
@@ -192,6 +192,7 @@ const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const $=id=>document.getElementById(id);
 
+let shPw=sessionStorage.getItem("surf.adminpw")||""; sessionStorage.removeItem("surf.adminpw"); // 예전 방식으로 남은 값은 한 번 쓰고 지운다
 async function sha256hex(s){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
 function unlock(){$("gate").hidden=true;$("app").hidden=false;load();setInterval(load,60000);setTimeout(shLoad,0)}
 if(LS.get("surf.admin",false)===true) unlock();
@@ -220,7 +221,7 @@ if(LS.get("surf.admin",false)===true) unlock();
 })();
 
 $("gateForm").onsubmit=async e=>{e.preventDefault();
-  if(await sha256hex($("pw").value)===ADMIN_HASH){LS.set("surf.admin",true);sessionStorage.setItem("surf.adminpw",$("pw").value);unlock()} else $("gateErr").textContent="비밀번호가 맞지 않습니다."};
+  if(await sha256hex($("pw").value)===ADMIN_HASH){LS.set("surf.admin",true);shPw=$("pw").value;$("pw").value="";unlock()} else $("gateErr").textContent="비밀번호가 맞지 않습니다."};
 
 async function sb(path){
   const r=await fetch(SB_URL+"/rest/v1/"+path,{headers:{apikey:SB_KEY}});
@@ -361,14 +362,18 @@ async function health(){
     catch(e){$("hd"+i).className="bad-dot";$("hm"+i).textContent="실패 "+e.message}});
 }
 
+$("logout").onclick=async()=>{try{await fetch("/api/shops?session",{method:"DELETE"})}catch(e){alert("로그아웃하지 못했습니다. 연결을 확인해 주세요.");return}LS.set("surf.admin",false);location.reload()};
+
 /* 겨울 영업 확인 샵 — 쓰기는 /api/shops(서버, 비밀번호 확인 후 service 키로 저장) */
 let shRows=[];
-function adminPw(){ let p=sessionStorage.getItem("surf.adminpw"); if(!p){ p=prompt("관리자 비밀번호 (저장용)")||""; if(p) sessionStorage.setItem("surf.adminpw",p);} return p; }
-async function shApi(method,body,q=""){
-  const r=await fetch("/api/shops"+q,{method,headers:{"x-admin-pw":adminPw(),"Content-Type":"application/json"},body:body?JSON.stringify(body):undefined});
+/* 로그인은 서버가 준 쿠키(180일)로 유지한다. 비밀번호는 저장하지 않고, 쿠키가 없을 때 한 번만 묻는다 */
+async function shApi(method,body,q="",ask=true){
+  const send=()=>{const p=shPw;shPw="";return fetch("/api/shops"+q,{method,headers:{...(p?{"x-admin-pw":p}:{}),"Content-Type":"application/json"},body:body?JSON.stringify(body):undefined})};
+  const had=!!shPw; let r=await send();
+  if(r.status===401&&ask&&!had){ shPw=prompt("관리자 비밀번호 (이 브라우저에서 한 번만)")||""; if(shPw) r=await send(); }
   const j=await r.json().catch(()=>({ok:false,error:r.status}));
-  if(r.status===401) sessionStorage.removeItem("surf.adminpw");
-  if(!j.ok) throw new Error(j.reason==="auth"?"비밀번호가 맞지 않습니다":j.reason==="no_key"?"Vercel에 SUPABASE_SERVICE_KEY가 없습니다":(j.error||j.reason));
+  if(r.status===401){ const e=new Error("비밀번호가 맞지 않습니다"); e.auth=true; throw e; }
+  if(!j.ok) throw new Error(j.reason==="no_key"?"Vercel에 SUPABASE_SERVICE_KEY가 없습니다":(j.error||j.reason));
   return j;
 }
 function shFill(r){ r=r||{}; $("shName").value=r.name||""; $("shIg").value=r.instagram||""; $("shPhone").value=r.phone||"";
@@ -381,8 +386,8 @@ function shRender(){
     return `<div class="row"><span><b>${sp.name}</b> <span class="muted">${sp.region}</span></span><span>${r?`${esc(r.name)} <span class="tag ${r.status==="confirmed"?"v":"nv"}">${r.status==="confirmed"?"확인":"후보"}</span> <span class="${a>30?"":"muted"}" style="${a>30?"color:var(--accent)":""}">${a==null?"날짜 없음":a+"일 전"}</span> <button data-sh="${sp.name}" style="padding:1px 8px;font-size:12px">편집</button> <button data-shdel="${sp.name}" style="padding:1px 8px;font-size:12px">삭제</button>`:`<span class="muted">비어 있음</span> <button data-sh="${sp.name}" style="padding:1px 8px;font-size:12px">입력</button>`}</span></div>`}).join("");
 }
 async function shLoad(force){ const box=$("shList");
-  if(!force&&!sessionStorage.getItem("surf.adminpw")){ shRows=[]; shRender(); box.insertAdjacentHTML("afterbegin",'<p class="shnote">후보 목록은 비밀번호를 한 번 더 넣어야 불러옵니다 <button id="shUnlock">샵 목록 불러오기</button></p>'); $("shUnlock").onclick=()=>shLoad(true); return; }
-  let err=""; try{ shRows=(await shApi("GET")).rows||[]; $("shMsg").textContent=""; }catch(e){ err=e.message; }
+  let err=""; try{ shRows=(await shApi("GET",null,"",!!force)).rows||[]; $("shMsg").textContent=""; }
+  catch(e){ if(e.auth&&!force){ shRows=[]; shRender(); box.insertAdjacentHTML("afterbegin",'<p class="shnote">이 브라우저는 아직 로그인하지 않았습니다. 비밀번호를 한 번 넣으면 계속 유지됩니다 <button id="shUnlock">로그인</button></p>'); $("shUnlock").onclick=()=>shLoad(true); return; } err=e.message; }
   shRender(); if(err) box.insertAdjacentHTML("afterbegin",`<p class="shnote err">불러오지 못했습니다: ${esc(err)}</p>`);
   else if(!shRows.length) box.insertAdjacentHTML("afterbegin",'<p class="shnote">DB에 샵이 하나도 없습니다. sql/spot_shops.sql의 insert 부분까지 실행됐는지 확인하세요</p>'); }
 $("shSpot").innerHTML=WAVESPOTS.map(s=>`<option>${s.name}</option>`).join("");
