@@ -374,7 +374,7 @@ function spot(){
   return b&&b.d<=3?b:null;
 }
 function show(f){
-  S=RIDE.prepare(f.pts);F=f;manual.clear();sel=-1;tz=-new Date().getTimezoneOffset()*60;$("truth").value=f.truth??"";
+  S=RIDE.prepare(f.pts);F=f;manual.clear();sel=-1;tz=f.demo?32400:-new Date().getTimezoneOffset()*60;$("truth").value=f.truth??"";
   C=null;setPhoto(null);const sp=spot();$("place").value=sp?sp.name:"";
   if(location.hash!=="#card")location.hash="#card";syncOpt();update(true);view();cond(++runId);
 }
