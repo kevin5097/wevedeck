@@ -798,6 +798,15 @@ function seaDraw(){
 /* ---- 인증 카드: 화면에 보이는 캔버스가 곧 저장되는 이미지다 ---- */
 const tiles=new Map();
 function tile(z,x,y){const k=z+"/"+y+"/"+x;if(!tiles.has(k))tiles.set(k,new Promise(ok=>{const m=new Image();m.crossOrigin="anonymous";const to=setTimeout(()=>ok(null),12000);m.onload=()=>{clearTimeout(to);ok(m)};m.onerror=()=>{clearTimeout(to);tiles.delete(k);ok(null)};m.src="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/"+k}));return tiles.get(k)}
+/* GPS 점을 부드러운 곡선으로 잇고, 출발은 가늘고 끝은 도톰한 띠로 칠한다 */
+function curve(p){
+  const s=p.map((a,i)=>i&&i<p.length-1?[(p[i-1][0]+2*a[0]+p[i+1][0])/4,(p[i-1][1]+2*a[1]+p[i+1][1])/4]:a),o=[];
+  for(let i=0;i<s.length-1;i++){const a=s[i-1]||s[i],b=s[i],d=s[i+1],e=s[i+2]||d;for(let k=0;k<6;k++){const t=k/6,f=n=>.5*(2*b[n]+(d[n]-a[n])*t+(2*a[n]-5*b[n]+4*d[n]-e[n])*t*t+(3*b[n]-a[n]-3*d[n]+e[n])*t*t*t);o.push([f(0),f(1)])}}
+  o.push(s[s.length-1]);return o.filter((a,i)=>!i||Math.hypot(a[0]-o[i-1][0],a[1]-o[i-1][1])>.05)}
+function ribbon(c,p,w0,w1){
+  const n=p.length;if(n<2)return;const L=[],R=[];let ang=0;
+  for(let i=0;i<n;i++){const a=p[Math.max(0,i-1)],b=p[Math.min(n-1,i+1)];ang=Math.atan2(b[1]-a[1],b[0]-a[0]);const h=(w0+(w1-w0)*Math.min(1,i/(n-1)*1.5))/2,x=Math.sin(ang)*h,y=-Math.cos(ang)*h;L.push([p[i][0]+x,p[i][1]+y]);R.push([p[i][0]-x,p[i][1]-y])}
+  c.beginPath();L.forEach((q,i)=>i?c.lineTo(...q):c.moveTo(...q));c.arc(p[n-1][0],p[n-1][1],w1/2,ang-Math.PI/2,ang+Math.PI/2);for(let i=n-1;i>=0;i--)c.lineTo(...R[i]);c.closePath();c.fill("nonzero")}
 async function shot(){
   const id=++drawId,W=1080,H=fmt==="story"?1920:1350,P=64,top=fmt==="story"?470:270,bot=fmt==="story"?720:480;
   const waves=D.waves.filter(on),n=waves.length,sp=spot(),name=$("place").value.trim()||"오늘의 바다";
@@ -826,15 +835,15 @@ async function shot(){
     const by=H-(fmt==="story"?200:0)-268,bw=380,bh=230;sc=Math.min(bw/Math.max(b-a,1e-9),bh/Math.max(e-d,1e-9));ox=W-P-14-b*sc;oy=by-14-e*sc}
   const XY=i=>{const[a,b]=S.ll(i);return[mx(b)*sc+ox,my(a)*sc+oy]};
   const path=(a,b)=>{c.beginPath();let pen=false;for(let i=a;i<=b;i++){if(!S.ok[i]){pen=false;continue}const q=XY(i);pen?c.lineTo(...q):c.moveTo(...q);pen=true}c.stroke()};
-  c.lineJoin=c.lineCap="round";c.strokeStyle="rgba(243,239,230,.45)";c.lineWidth=2.5;if(!PH)path(0,S.n-1);
+  c.lineJoin=c.lineCap="round";c.strokeStyle="rgba(243,239,230,.28)";c.lineWidth=1.5;if(!PH)path(0,S.n-1);
   const best=waves.reduce((a,w)=>!a||w.dist>a.dist?w:a,null);
   /* 색에는 뜻이 있다: 주홍 = 가장 긴 라이딩, 노랑 = 최고 속도, 나머지는 옅은 색 */
-  const fastW=REC.max,rk=w=>w===best?2:w===fastW?1:0;
-  for(const w of[...waves].sort((a,b)=>rk(a)-rk(b))){const hi=rk(w)>0,m=PH?.55:1;
-    c.strokeStyle=`rgba(20,18,16,${hi?.7:.35})`;c.lineWidth=(hi?21:12)*m;path(w.a,w.b);
-    c.strokeStyle=w===best?LONG:w===fastW?FAST:"rgba(243,239,230,.8)";c.lineWidth=(hi?14:6)*m;path(w.a,w.b);
-    if(w===best&&w===fastW){c.strokeStyle=FAST;c.lineWidth=5*m;path(w.a,w.b)}
-    const q=XY(w.a);c.beginPath();c.arc(q[0],q[1],(hi?10:6)*(PH?.7:1),0,7);c.fillStyle="#f3efe6";c.fill()}
+  const fastW=REC.max,rk=w=>w===best?2:w===fastW?1:0,many=n>20;
+  for(const w of[...waves].sort((a,b)=>rk(a)-rk(b))){const hi=rk(w)>0,m=PH?.8:1,q=[];for(let k=w.a;k<=w.b;k++)if(S.ok[k])q.push(XY(k));
+    if(q.length<2)continue;const u=curve(q);c.save();c.shadowColor=`rgba(8,20,24,${hi?.6:.4})`;c.shadowBlur=hi?12:6;
+    c.fillStyle=w===best?LONG:w===fastW?FAST:many?"rgba(243,239,230,.55)":"rgba(243,239,230,.82)";ribbon(c,u,(hi?3:1.5)*m,(hi?9:many?3:4)*m);c.restore();
+    if(w===best&&w===fastW){c.fillStyle=FAST;ribbon(c,u,1*m,3*m)}
+    c.beginPath();c.arc(q[0][0],q[0][1],(hi?6:many?2.5:3.5)*m,0,7);c.fillStyle="#fff";c.fill()}
   const T=(s,x,y,f,col,al)=>{c.font=f;c.fillStyle=col||"#f3efe6";c.textAlign=al||"left";c.fillText(s,x,y)};
   const y=fmt==="story"?150:0,sub="#d9d3c6";
   T("SWELLPRESS",P,y+92,`900 38px ${SF}`);T(ymd(S.t0).replace(/-/g,"."),W-P,y+92,`500 28px ${SS}`,null,"right");
@@ -875,9 +884,9 @@ async function slide(k){
   if(document.fonts)await Promise.all(Object.entries(need).map(([f,q])=>document.fonts.load(f,q).catch(()=>0)));
   return()=>{cv.width=W;cv.height=H;run(cv.getContext("2d"))}}
 function rideShape(c,w,x,y,s){let a=1e9,b=-1e9,d=1e9,e=-1e9;for(let k=w.a;k<=w.b;k++){a=Math.min(a,S.x[k]);b=Math.max(b,S.x[k]);d=Math.min(d,S.y[k]);e=Math.max(e,S.y[k])}
-  const z=s/Math.max(b-a,e-d,1),X=k=>x+(S.x[k]-(a+b)/2)*z,Y=k=>y-(S.y[k]-(d+e)/2)*z;c.lineCap="round";c.lineWidth=20;
+  const z=s/Math.max(b-a,e-d,1),X=k=>x+(S.x[k]-(a+b)/2)*z,Y=k=>y-(S.y[k]-(d+e)/2)*z;c.lineCap="round";c.lineWidth=11;
   for(let k=w.a;k<w.b;k++){c.strokeStyle=hue(S.v[k]*3.6);c.beginPath();c.moveTo(X(k),Y(k));c.lineTo(X(k+1),Y(k+1));c.stroke()}
-  c.beginPath();c.arc(X(w.a),Y(w.a),15,0,7);c.fillStyle="#fff";c.fill()}
+  c.beginPath();c.arc(X(w.a),Y(w.a),9,0,7);c.fillStyle="#fff";c.fill()}
 function sBest(c,T,R){
   const one=REC.dist===REC.max,L=[[REC.dist,one?"가장 길고 빠른 라이딩":"가장 긴 라이딩",Math.round(REC.dist.dist)+"m",LONG,"최고 "+REC.dist.max.toFixed(1)+"km/h"]];
   if(!one)L.push([REC.max,"가장 빠른 라이딩",REC.max.max.toFixed(1)+"km/h",FAST,Math.round(REC.max.dist)+"m 이동"]);else if(REC.dur!==REC.dist)L.push([REC.dur,"가장 오래 탄 파도",REC.dur.dur+"초","#fff",Math.round(REC.dur.dist)+"m 이동"]);
