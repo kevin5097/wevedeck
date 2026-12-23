@@ -930,7 +930,10 @@ function renderResult(){
   // 오늘은 지금 시각, 내일·주말은 그날 베스트 시각(없으면 정오)을 기준으로 점수·수치를 보여 준다
   const cur=dayIdx===0?nowH:(best||all.find(h=>h.hour===12)||all[0]||nowH);
   const dayLbl=dayIdx===0?"오늘":dayIdx===1?"내일":fmtDate(day);
-  const basis=dayIdx===0?`지금 ${fmtH(nowH.hour)} 기준`:`${dayLbl} ${fmtH(cur.hour)}${best?" 베스트 타임":""} 기준`;
+  // 지도·순위의 '오늘' 점수는 지금 이후 가장 좋은 시각 기준이라, 지금 점수와 다를 때 같이 보여 준다
+  const restBest=dayIdx===0?bestOfDay(all.filter(h=>h.hour>=nowH.hour)):null;
+  const restTxt=restBest&&restBest.hour!==nowH.hour&&restBest.s!=null?` · 오늘 남은 베스트 ${fmtH(restBest.hour)} ${restBest.s.toFixed(1)}점 (지도·순위 점수)`:"";
+  const basis=dayIdx===0?`지금 ${fmtH(nowH.hour)} 기준${restTxt}`:`${dayLbl} ${fmtH(cur.hour)}${best?" 베스트 타임":""} 기준`;
   const tides=tideEvents(all);
   const di=daily?daily.time.indexOf(day):-1;
   const sun=di>=0?{rise:daily.sunrise[di].slice(11,16),set:daily.sunset[di].slice(11,16),uv:daily.uv_index_max?.[di]}:null;
