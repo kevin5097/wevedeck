@@ -7,23 +7,25 @@
 <link rel="icon" href="/favicon.ico?v=2" sizes="32x32">
 <link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">
-<title>라이딩 분석 (시험판) — SWELLPRESS</title>
+<title>라이딩 분석 (시험판) | SWELLPRESS</title>
+<meta name="description" content="서핑하며 찬 시계의 GPX, FIT 기록에서 탄 파도를 찾아 인증 카드와 파도별 분석으로 보여 줍니다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@700;900&family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <style>
-:root{--paper:#f3efe6;--ink:#141210;--accent:#c23b22;--land:#e7e1d4;--dim:#5f594f;--grid:#cfc8ba;--serif:'Noto Serif KR',serif}
+:root{--paper:#f3efe6;--ink:#141210;--accent:#c23b22;--land:#e7e1d4;--dim:#5f594f;--grid:#cfc8ba;--white:#fff;--ink2:#35302a;--err:#a02d18;--tile:#17494b;--sp1:#f6e3bf;--sp2:#ffb25e;--sp3:#ff4b2e;--bar:#8c8477;--deep:#0f4a4d;--mist:#e3ecec;--sh1:rgba(8,34,38,.78);--sh2:rgba(8,34,38,.45);--sh3:rgba(8,34,38,.72);--sh4:rgba(8,34,38,.4);--sh5:rgba(8,34,38,.1);--sh0:rgba(8,34,38,0);--glass:rgba(255,255,255,.16);--drop:rgba(8,24,28,.4);--sea:#12383b;--long:#ff5a3c;--fast:#ffd23f;--sans:'IBM Plex Sans KR',-apple-system,'Apple SD Gothic Neo',sans-serif;--serif:'Noto Serif KR',serif}
 *{box-sizing:border-box;margin:0;padding:0}
 [hidden]{display:none!important}
-body{background:var(--paper);color:var(--ink);font-family:'IBM Plex Sans KR',-apple-system,'Apple SD Gothic Neo',sans-serif;font-size:15px;line-height:1.6;overflow-x:clip;word-break:keep-all;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+html{overflow-x:clip}
+body{background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.6;overflow-x:clip;word-break:keep-all;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
 button,input{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .wrap{max-width:1080px;margin:0 auto;padding:24px 20px 56px}
-.mast{display:flex;align-items:center;gap:12px;border-top:2px solid var(--ink);border-bottom:1px solid var(--ink);padding:8px 0}
+.mast{display:flex;align-items:center;gap:12px;border-top:2px solid var(--ink);border-bottom:1px solid var(--ink);padding:4px 0}
 .mast h1{font-family:var(--serif);font-weight:900;font-size:32px;line-height:1}
-.mast h1 a{color:inherit;text-decoration:none}
+.mast h1 a{color:inherit;text-decoration:none;display:flex;align-items:center;min-height:44px}
 .mast .back{margin-left:auto;font-size:13px;color:inherit;min-height:44px;display:flex;align-items:center;white-space:nowrap}
 h2{font-family:var(--serif);font-weight:900;font-size:24px;line-height:1.4;text-wrap:balance}
 h3{font-family:var(--serif);font-weight:900;font-size:20px;border-bottom:2px solid var(--ink);padding-bottom:8px}
@@ -31,11 +33,13 @@ h3{font-family:var(--serif);font-weight:900;font-size:20px;border-bottom:2px sol
 a.btn.main{color:var(--paper)}
 .btn{min-height:44px;padding:0 20px;border:1px solid var(--ink);background:transparent;font-weight:500;font-size:14px;transition:background-color .15s}
 .btn:hover{background:var(--land)}
+.btn:active,.tog button:active,.nav:active{transform:translateY(1px)}
+.btn:disabled{background:var(--land);border-color:var(--grid);color:var(--dim);cursor:default}
 .btn.main{background:var(--ink);color:var(--paper)}
-.btn.main:hover{background:#35302a}
+.btn.main:hover{background:var(--ink2)}
 .msg{margin-top:12px;font-size:14px}
 .msg:empty{display:none}
-.msg.err{color:#a02d18;font-weight:500}
+.msg.err{color:var(--err);font-weight:500}
 .sum{display:grid;grid-template-columns:minmax(180px,1.3fr);grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);border-bottom:1px solid var(--ink);margin-top:16px}
 .sum>div{padding:12px 16px;border-left:1px solid var(--grid)}
 .sum>div:first-child{padding-left:0;border:0}
@@ -47,31 +51,31 @@ a.btn.main{color:var(--paper)}
 .cols{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:32px 28px;margin-top:32px}
 #map{height:440px;margin-top:12px;background:var(--land);z-index:0}
 .leaflet-container{font:inherit}
-.num{background:var(--ink);color:#fff;border:1px solid #fff;font-size:12px;font-weight:600;line-height:20px;text-align:center;border-radius:50%}
+.num{background:var(--ink);color:var(--white);border:1px solid var(--white);font-size:12px;font-weight:600;line-height:20px;text-align:center;border-radius:50%}
 .recs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-bottom:1px solid var(--ink)}
 .facts>div+div{border-left:1px solid var(--grid);padding-left:16px!important}
 .recs button{display:grid;grid-template-columns:88px minmax(0,1fr);gap:0 16px;align-items:center;text-align:left;border:0;background:none;padding:16px 16px 16px 0}
 .recs button+button{border-left:1px solid var(--grid);padding-left:16px}
 .recs button:hover .who{color:var(--accent)}
-.recs svg{grid-row:1/4;width:88px;height:88px;background:#17494b}
+.recs svg{grid-row:1/4;width:88px;height:88px;background:var(--tile)}
 .recs .k{font-size:13px;color:var(--dim);align-self:end}
 .recs .who{font-family:var(--serif);font-weight:900;font-size:22px;line-height:1.3}
 .recs .val{font-size:14px;align-self:start}
 .recs .val b{font-weight:600;color:var(--accent)}
 .spd{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--dim);margin-top:8px}
-.spd i{flex:0 1 140px;height:6px;background:linear-gradient(90deg,#f6e3bf,#ffb25e,#ff4b2e)}
+.spd i{flex:0 1 140px;height:6px;background:linear-gradient(90deg,var(--sp1),var(--sp2),var(--sp3))}
 .view{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:8px;align-items:center;margin-top:12px;border-top:1px solid var(--ink);border-bottom:1px solid var(--ink);padding:12px 0;touch-action:pan-y}
 .nav{width:44px;height:44px;border:1px solid var(--ink);background:none;display:grid;place-items:center}
 .nav:hover{background:var(--land)}
 .nav svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 #one{text-align:center;min-height:92px}
 #one .t{font-family:var(--serif);font-weight:900;font-size:22px;line-height:1.4}
-#one .t small{font-family:'IBM Plex Sans KR',sans-serif;font-weight:400;font-size:13px;color:var(--dim)}
+#one .t small{font-family:var(--sans);font-weight:400;font-size:13px;color:var(--dim)}
 #one dl{display:flex;justify-content:center;gap:4px 20px;flex-wrap:wrap;margin-top:4px}
 #one dt{font-size:12px;color:var(--dim)}#one dd{font-weight:600;font-size:15px}#one dd small{font-weight:400;font-size:12px;color:var(--dim)}
 .bdg{display:inline-block;font-size:12px;font-weight:600;color:var(--accent);border:1px solid var(--accent);padding:0 4px;line-height:18px;margin-left:4px;white-space:nowrap}
-.bdg.b_dist,.num.b_dist,.sw.b_dist{background:#ff5a3c;border-color:#ff5a3c;color:var(--ink)}
-.bdg.b_max,.num.b_max,.sw.b_max{background:#ffd23f;border-color:#ffd23f;color:var(--ink)}
+.bdg.b_dist,.num.b_dist,.sw.b_dist{background:var(--long);border-color:var(--long);color:var(--ink)}
+.bdg.b_max,.num.b_max,.sw.b_max{background:var(--fast);border-color:var(--fast);color:var(--ink)}
 .bdg.b_dur{border-color:var(--ink);color:var(--ink)}
 .sw{display:inline-block;width:12px;height:12px;margin-right:4px;vertical-align:-1px;border:1px solid var(--ink)}
 .all{border:0;background:none;font-size:13px;text-decoration:underline;text-underline-offset:3px;color:var(--dim);min-height:32px}
@@ -87,41 +91,59 @@ a.btn.main{color:var(--paper)}
 .waves .ln small{font-size:12px;color:var(--dim)}
 .waves .ln b{font-weight:600;white-space:nowrap}
 .waves .bar{display:block;height:6px;background:var(--land);margin-top:4px}
-.waves .bar i{display:block;height:100%;background:#8c8477}
+.waves .bar i{display:block;height:100%;background:var(--bar)}
 .waves .top .bar i{background:var(--accent)}.waves .top .ln b{color:var(--accent)}
 .waves .go:hover .ln small{color:var(--ink)}
 .waves .tg{min-height:44px;border:0;background:none;font-size:13px;text-decoration:underline;text-underline-offset:3px;color:var(--dim)}
 .waves .off .ln b{color:var(--dim);font-weight:400;text-decoration:line-through}
 .waves .sel{background:var(--land)}.waves .sel .bar{background:var(--grid)}
-.hero{position:relative;margin:0 calc(50% - 50vw);padding:0 calc(50vw - 50%);background:#0f4a4d;color:#fff;overflow:hidden}
+.hero{position:relative;margin:0 calc(50% - 50vw);padding:0 calc(50vw - 50%);background:var(--deep);color:var(--white);overflow:hidden}
 .hero .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 40%}
-.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(8,34,38,.78),rgba(8,34,38,.45) 45%,rgba(8,34,38,0) 75%)}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,var(--sh1),var(--sh2) 45%,var(--sh0) 75%)}
 .hero.over{outline:4px solid var(--accent);outline-offset:-4px}
-.hin{position:relative;z-index:1;padding:56px 0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,440px);gap:40px;align-items:center}
+.hin{position:relative;z-index:1;padding:56px 0;min-height:clamp(480px,calc(100svh - 148px),760px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,560px);gap:32px;align-items:center}
 .hero h2{font-size:clamp(30px,4.4vw,46px);line-height:1.25;letter-spacing:-.01em}
 .htx>p{max-width:36ch;margin-top:16px;font-size:16px}
 .htx .row{margin-top:24px}
-.htx .sm{font-size:13px;max-width:44ch;color:#e3ecec}
-.hero .btn{min-height:48px;border-color:#fff;color:#fff}
-.hero .btn:hover{background:rgba(255,255,255,.16)}
+.htx .sm{font-size:13px;max-width:44ch;color:var(--mist)}
+.hero .btn{min-height:48px;border-color:var(--white);color:var(--white)}
+.hero .btn:hover{background:var(--glass)}
 .hero .btn.main{background:var(--paper);border-color:var(--paper);color:var(--ink);font-weight:600}
-.hero .btn.main:hover{background:#fff}
-.hero :focus-visible{outline-color:#fff}
-.hcd{position:relative;aspect-ratio:1/.98}
-.hcd img{position:absolute;width:62%;height:auto;box-shadow:0 8px 28px rgba(8,24,28,.4)}
-.hcd img:first-child{right:0;top:0;transform:rotate(3deg)}
-.hcd img:last-child{left:0;bottom:0;transform:rotate(-3deg)}
-.how{margin-top:48px}
+.hero .btn.main:hover{background:var(--white)}
+.hero :focus-visible{outline-color:var(--white)}
+.hcd{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.hcd img{display:block;width:100%;height:auto;box-shadow:0 8px 28px var(--drop)}
+.wv{list-style:none;display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:8px;margin:0 calc(50% - 50vw);padding:32px calc(50vw - 50%) 24px;background:var(--sea);color:var(--paper)}
+.wv li{font-size:14px;text-align:center}
+.wv svg{display:block;width:100%;margin-bottom:8px}
+.wv path{fill:none;stroke:var(--paper);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.wv circle{fill:var(--white)}
+.wv b{font-weight:600}
+.wv .lo path{stroke:var(--long);stroke-width:4}.wv .fa path{stroke:var(--fast);stroke-width:4}
+.wvk{display:flex;flex-wrap:wrap;gap:4px 24px;padding:12px 0;font-size:13px;color:var(--dim)}
+.wvk .lo::before,.wvk .fa::before{content:"";display:inline-block;width:12px;height:12px;margin-right:8px;vertical-align:-1px;background:var(--long)}
+.wvk .fa::before{background:var(--fast)}
+.seeb{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:24px 32px;margin-top:20px}
+.seeb h3{border:0;padding:0;font-size:24px;line-height:1.4}
+.seeb p{margin-top:12px;font-size:16px;max-width:36ch}
+.seeb .btn{margin-top:20px}
+.seeb dl{border-top:1px solid var(--ink)}
+.seeb dl>div{display:grid;grid-template-columns:128px minmax(0,1fr);gap:16px;padding:12px 0;border-bottom:1px solid var(--grid)}
+.seeb dt{font-weight:600}.seeb dd{color:var(--dim)}
+.how{margin-top:56px}
 .howh{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between;border-bottom:2px solid var(--ink);padding-bottom:12px}
 .howh h3{border:0;padding:0;font-size:24px}
 .howh .tog{width:264px}
 .tog button[aria-selected="true"]{background:var(--ink);color:var(--paper);font-weight:600}
-.steps{list-style:none;counter-reset:n;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:24px 16px;margin-top:24px}
+.steps{counter-reset:n;display:grid;grid-template-columns:calc((100% - 80px)*.6 + 32px) minmax(0,1fr);gap:32px;margin-top:24px}
+.steps ol{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px 16px;margin-top:12px}
+.steps>div+div ol{grid-template-columns:repeat(2,minmax(0,1fr))}
+.gt{font-size:16px;font-weight:600;border-bottom:1px solid var(--ink);padding-bottom:8px}
 .steps li{counter-increment:n}
 .pic{position:relative;background:var(--land);overflow:hidden}
-.pic svg{display:block;width:100%;font-family:'IBM Plex Sans KR',sans-serif}
+.pic svg{display:block;width:100%;font-family:var(--sans)}
 .pic::before{content:counter(n);position:absolute;left:8px;top:4px;font-family:var(--serif);font-weight:900;font-size:24px;line-height:1.3;color:var(--accent)}
-.steps h4{font-size:16px;font-weight:600;line-height:1.4;margin-top:12px}
+.steps h5{font-size:16px;font-weight:600;line-height:1.4;margin-top:12px}
 .steps p{font-size:14px;color:var(--dim);margin-top:4px}
 .tip{display:grid;grid-template-columns:1fr 1fr;gap:8px 32px;margin-top:32px;padding:16px 0;border-top:1px solid var(--ink);border-bottom:1px solid var(--grid);font-size:14px;color:var(--dim)}
 .tip b{color:var(--ink);font-weight:600}
@@ -176,16 +198,17 @@ section.sec{margin-top:32px}
 .tune .ck input{width:20px;height:20px;accent-color:var(--ink)}
 .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
 .note{margin-top:32px;border-top:1px solid var(--ink);padding-top:12px;font-size:12px;color:var(--dim);max-width:80ch}
-@media(min-width:761px) and (max-width:960px){.steps{grid-template-columns:repeat(3,minmax(0,1fr))}.hin{grid-template-columns:minmax(0,1fr) minmax(0,340px)}}
+@media(min-width:761px) and (max-width:960px){.steps{grid-template-columns:minmax(0,1fr)}.steps>div+div ol{grid-template-columns:repeat(3,minmax(0,1fr))}.hin{grid-template-columns:minmax(0,1fr) minmax(0,400px)}}
 @media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}
- .hin{grid-template-columns:minmax(0,1fr);gap:32px;padding:40px 0}
- .hero::after{background:linear-gradient(180deg,rgba(8,34,38,.72),rgba(8,34,38,.4) 55%,rgba(8,34,38,.1))}
- .hcd{width:100%;max-width:400px;margin:0 auto}
+ .hin{grid-template-columns:minmax(0,1fr);gap:32px;padding:40px 0;min-height:0}
+ .wv{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px 8px}.seeb{grid-template-columns:minmax(0,1fr)}.seeb dl>div{grid-template-columns:112px minmax(0,1fr)}
+ .hero::after{background:linear-gradient(180deg,var(--sh3),var(--sh4) 55%,var(--sh5))}
+ .hcd{gap:12px}
  .htx .btn{flex:1 1 auto}
  .howh .tog{width:100%;max-width:none}
- .steps{grid-template-columns:minmax(0,1fr);gap:0;margin-top:8px}
+ .steps{grid-template-columns:minmax(0,1fr);gap:24px;margin-top:20px}.steps ol,.steps>div+div ol{grid-template-columns:minmax(0,1fr);gap:0;margin-top:0}
  .steps li{display:grid;grid-template-columns:132px minmax(0,1fr);gap:16px;align-items:center;padding:16px 0;border-bottom:1px solid var(--grid)}
- .steps h4{margin-top:0}
+ .steps h5{margin-top:0}
  .tip{grid-template-columns:minmax(0,1fr);border-top:0;margin-top:0}
  .mast h1{font-size:26px}.shot{grid-template-columns:minmax(0,1fr)}.cols{grid-template-columns:minmax(0,1fr)}
  .sum{grid-template-columns:1fr 1fr}.sum{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-flow:row}.sum>div:first-child{grid-column:1/-1}
@@ -197,7 +220,7 @@ section.sec{margin-top:32px}
 </head>
 <body>
 <div class="wrap">
-<header class="mast"><h1><a href="/">SWELLPRESS</a></h1><a class="back" href="/">첫 화면으로</a></header>
+<header class="mast"><h1><a href="/">SWELLPRESS</a></h1><a class="back" href="/">파도 예보 보기</a></header>
 <main>
 <p class="msg" id="msg" role="status"></p>
 <div id="start">
@@ -206,33 +229,49 @@ section.sec{margin-top:32px}
  <div class="hin">
   <div class="htx">
    <h2>오늘 탄 파도, 시계가 세어 줍니다</h2>
-   <p>서핑하며 찬 시계의 기록을 올리면 몇 개를 얼마나 길게 탔는지 카드 한 장으로 보여 드립니다.</p>
+   <p>시계 기록을 올리면 탄 파도를 찾아 인증 카드로 만들고, 파도마다 거리와 속도를 분석해 드립니다.</p>
    <input type="file" id="file" hidden><!-- accept를 걸면 아이폰이 GPX·FIT를 흐리게 막는다. 형식은 parseFile이 내용으로 가린다 -->
    <div class="row"><button class="btn main" id="pick">시계 기록 올리기</button><button class="btn" id="demo">제주 예시로 먼저 보기</button></div>
    <p class="sm">FIT, GPX, TCX, ZIP 파일을 읽습니다. 파일은 브라우저 안에서만 분석하고 서버에 올리지 않습니다.</p>
   </div>
-  <div class="hcd"><img src="/mapgpx-img/card-photo.webp?v=3" width="640" height="800" alt="내 서핑 사진을 잡지 표지처럼 꾸민 예시"><img src="/mapgpx-img/card-map.webp?v=3" width="640" height="800" alt="중문색달에서 열한 번 탔다는 제목의 신문 1면 예시"></div>
+  <div class="hcd"><img src="/mapgpx-img/card-photo.webp?v=4" width="640" height="800" alt="내 서핑 사진을 잡지 표지처럼 꾸민 예시"><img src="/mapgpx-img/card-map.webp?v=3" width="640" height="800" alt="중문색달에서 열한 번 탔다는 제목의 신문 1면 예시"></div>
+ </div>
+</section>
+<section class="see" aria-labelledby="seet">
+ <ol class="wv" aria-label="예시 세션에서 탄 파도 11개의 경로와 거리"><li><svg viewBox="0 0 83 111" aria-hidden="true"><path d="M54.4 105.3L53.7 100.8L53.3 96.4L53.0 92.3L52.9 88.3L52.5 84.3L51.3 80.3L48.8 76.0L45.4 71.5L41.0 67.0L36.7 62.6L32.5 58.4L28.6 54.4"/><circle cx="54.4" cy="105.3" r="2.6"/></svg><b>60m</b></li><li><svg viewBox="0 0 83 111" aria-hidden="true"><path d="M31.4 105.3L31.7 100.4L33.2 96.0L36.2 92.1L39.2 88.2L41.8 84.3L44.1 80.5L47.2 77.1L51.7 74.2"/><circle cx="31.4" cy="105.3" r="2.6"/></svg><b>39m</b></li><li><svg viewBox="0 0 83 111" aria-hidden="true"><path d="M6.1 105.3L6.0 100.9L6.4 96.8L7.8 92.8L10.2 89.0L13.7 85.2L18.0 82.0L22.7 78.8L27.4 75.5L31.8 72.4L36.2 69.3L40.1 66.3L44.5 63.3L49.1 60.4L54.6 57.7L61.1 55.0L68.6 52.9L77.1 50.9"/><circle cx="6.1" cy="105.3" r="2.6"/></svg><b>95m</b></li><li><svg viewBox="0 0 83 111" aria-hidden="true"><path d="M56.5 105.3L55.8 101.5L55.1 97.6L54.6 93.8L54.0 90.1L52.0 86.4L48.5 82.5L43.5 78.4L37.6 74.1L31.9 70.0L26.5 66.0"/><circle cx="56.5" cy="105.3" r="2.6"/></svg><b>52m</b></li><li><svg viewBox="0 0 83 111" aria-hidden="true"><path d="M42.9 105.3L43.0 100.8L43.4 96.4L44.1 92.1L43.8 87.8L42.2 83.7L40.2 79.6L38.9 75.6"/><circle cx="42.9" cy="105.3" r="2.6"/></svg><b>31m</b></li><li class="lo"><svg viewBox="0 0 83 111" aria-hidden="true"><path d="M75.2 105.3L74.5 100.9L74.0 96.5L73.3 92.1L72.8 88.0L72.5 83.9L72.0 79.9L71.5 75.8L71.0 71.9L70.2 68.0L69.0 63.8L67.0 59.7L64.5 55.3L61.0 50.8L56.9 46.2L52.0 41.8L46.6 37.4L41.2 32.8L35.3 28.2L29.4 23.5L23.9 19.0L18.5 14.7L13.4 10.2L7.9 6.0"/><circle cx="75.2" cy="105.3" r="2.6"/></svg><b>127m</b></li><li><svg viewBox="0 0 83 111" aria-hidden="true"><path d="M17.5 105.3L17.5 100.8L18.4 96.6L20.5 92.8L23.6 89.2L27.6 85.9L31.8 82.5L35.6 79.3L39.4 76.2L43.1 73.0L47.1 70.0L52.0 67.2L58.2 64.9L65.7 62.5"/><circle cx="17.5" cy="105.3" r="2.6"/></svg><b>68m</b></li><li><svg viewBox="0 0 83 111" aria-hidden="true"><path d="M49.6 105.3L49.3 100.5L49.3 95.9L49.3 91.6L49.3 87.2L47.9 82.9L44.7 78.4L40.7 73.8L37.0 69.3L33.5 65.1"/><circle cx="49.6" cy="105.3" r="2.6"/></svg><b>45m</b></li><li class="fa"><svg viewBox="0 0 83 111" aria-hidden="true"><path d="M69.8 105.3L69.3 100.9L68.6 96.5L67.9 92.1L67.2 87.9L66.9 83.7L66.3 79.6L65.6 75.5L64.6 71.4L62.9 67.1L60.2 63.0L56.5 58.5L52.2 53.8L47.1 49.3L41.7 44.6L35.9 40.0L30.0 35.4L24.3 30.9L18.9 26.4L13.3 22.0"/><circle cx="69.8" cy="105.3" r="2.6"/></svg><b>106m</b></li><li><svg viewBox="0 0 83 111" aria-hidden="true"><path d="M23.5 105.3L23.5 100.8L24.5 96.5L27.0 92.8L30.2 89.0L34.0 85.5L37.5 82.3L40.6 79.1L44.0 75.8L47.9 72.9L53.1 70.1L59.6 67.6"/><circle cx="23.5" cy="105.3" r="2.6"/></svg><b>55m</b></li><li><svg viewBox="0 0 83 111" aria-hidden="true"><path d="M61.3 105.3L60.8 100.8L60.1 96.4L59.6 91.8L59.6 87.5L59.2 83.2L58.8 78.8L57.6 74.5L55.1 70.1L51.5 65.5L47.2 60.7L42.2 56.2L36.8 51.5L31.5 47.0L26.7 42.5L21.7 37.9"/><circle cx="61.3" cy="105.3" r="2.6"/></svg><b>83m</b></li></ol>
+ <p class="wvk"><span class="lo">가장 긴 라이딩 127m</span><span class="fa">가장 빠른 라이딩 26.6km/h</span><span>제주 가상 세션, 같은 배율로 그린 경로</span></p>
+ <div class="seeb">
+  <div><h3 id="seet">카드 다음은 파도별 분석입니다</h3><p>한 세션을 파도 하나씩 나눠 봅니다. 인스타그램에 여러 장으로 올릴 분석 이미지도 함께 만듭니다.</p><button class="btn" id="demo2">예시 분석 열기</button></div>
+  <dl><div><dt>거리와 속도</dt><dd>파도마다 얼마나 멀리, 빠르게 갔는지</dd></div><div><dt>레프트와 라이트</dt><dd>어느 쪽을 더 길게 탔는지</dd></div><div><dt>전반과 후반</dt><dd>뒤로 갈수록 기록이 어떻게 변했는지</dd></div><div><dt>심박과 회복</dt><dd>탄 뒤 어디까지 올랐고 1분 뒤 얼마나 내려왔는지</dd></div></dl>
  </div>
 </section>
 <section class="how" aria-labelledby="howt">
  <div class="howh"><h3 id="howt">어떤 시계를 쓰세요?</h3>
   <div class="tog" role="tablist" aria-labelledby="howt"><button role="tab" id="t_gar" aria-controls="gar" aria-selected="true">가민</button><button role="tab" id="t_app" aria-controls="app" aria-selected="false" tabindex="-1">애플워치</button></div></div>
-<ol class="steps" id="gar" role="tabpanel" aria-labelledby="t_gar">
-<li><div class="pic"><svg viewBox="0 0 160 128" aria-hidden="true"><path d="M56 0h48l3 128h-54z" fill="#3b352e"/><rect x="127" y="44" width="7" height="12" rx="3" fill="#3b352e"/><rect x="127" y="72" width="7" height="12" rx="3" fill="#3b352e"/><circle cx="80" cy="64" r="50" fill="#57504600"/><circle cx="80" cy="64" r="50" fill="#575046"/><circle cx="80" cy="64" r="43" fill="#141210"/><text x="80.0" y="46" font-size="10" fill="#a39b8d" font-weight="400" text-anchor="middle">달리기</text><rect x="46" y="54" width="68" height="20" rx="6" fill="#c23b22"/><text x="80.0" y="68" font-size="11" fill="#f3efe6" font-weight="600" text-anchor="middle">기타</text><text x="80.0" y="90" font-size="10" fill="#a39b8d" font-weight="400" text-anchor="middle">걷기</text></svg></div><div><h4>'서핑'이나 '기타'로</h4><p>활동 목록에서 '서핑'을 고릅니다. 포러너 165처럼 서핑이 없으면 '기타'를 고르세요.</p></div></li>
-<li><div class="pic"><svg viewBox="0 0 160 128" aria-hidden="true"><path d="M56 0h48l3 128h-54z" fill="#3b352e"/><rect x="127" y="44" width="7" height="12" rx="3" fill="#3b352e"/><rect x="127" y="72" width="7" height="12" rx="3" fill="#3b352e"/><circle cx="80" cy="64" r="50" fill="#57504600"/><circle cx="80" cy="64" r="50" fill="#575046"/><circle cx="80" cy="64" r="43" fill="#141210"/><text x="80" y="48" font-size="10" fill="#a39b8d" font-weight="400" text-anchor="middle">데이터 기록</text><rect x="46" y="56" width="68" height="22" rx="7" fill="#c23b22"/><text x="76" y="71" font-size="12" fill="#f3efe6" font-weight="600" text-anchor="middle">매초</text><path d="M95 66l3 4 6-7" fill="none" stroke="#f3efe6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><text x="80" y="95" font-size="9" fill="#a39b8d" font-weight="400" text-anchor="middle">자동 정지 끔</text></svg></div><div><h4>기록 간격은 '매초'</h4><p>활동 설정에서 데이터 기록을 '매초'로 바꾸고 자동 일시정지를 끕니다.</p></div></li>
-<li><div class="pic"><svg viewBox="0 0 160 128" aria-hidden="true"><path d="M56 0h48l3 128h-54z" fill="#3b352e"/><rect x="127" y="44" width="7" height="12" rx="3" fill="#3b352e"/><rect x="127" y="72" width="7" height="12" rx="3" fill="#3b352e"/><circle cx="80" cy="64" r="50" fill="#57504600"/><circle cx="80" cy="64" r="50" fill="#575046"/><circle cx="80" cy="64" r="43" fill="#141210"/><circle cx="80" cy="64" r="38" fill="none" stroke="#6fa368" stroke-width="4"/><text x="80" y="62" font-size="15" fill="#f3efe6" font-weight="600" text-anchor="middle">GPS</text><text x="80" y="79" font-size="11" fill="#9cc795" font-weight="500" text-anchor="middle">준비됨</text></svg></div><div><h4>GPS가 잡히면 시작</h4><p>해변에서 신호가 잡힌 뒤 시작합니다. 물에서 나오면 종료하고 저장하세요.</p></div></li>
-<li><div class="pic"><svg viewBox="0 0 160 128" aria-hidden="true"><g transform="translate(24 16) scale(.84)"><rect x="22" y="14" width="116" height="80" rx="6" fill="#575046"/><rect x="27" y="19" width="106" height="70" rx="2" fill="#f3efe6"/><path d="M10 98h140l-6 10H16z" fill="#575046"/><rect x="33" y="33" width="94" height="50" fill="#1f5a5c"/><g transform="translate(46 35) scale(0.9)" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M4 0l6 22 34 6-20 10 40-4" stroke="#f3efe6" stroke-opacity=".6" stroke-width="1.5"/><path d="M12 44q0-14 14-20M34 48q-2-16-12-26M58 44q-2-12-12-20" stroke="#ff6a4d" stroke-width="4"/></g><text x="33" y="29" font-size="7" fill="#5f594f" font-weight="600" text-anchor="start">내 활동</text></g></svg></div><div><h4>PC에서 활동 열기</h4><p>connect.garmin.com에 로그인해 방금 저장한 활동을 엽니다.</p></div></li>
-<li><div class="pic"><svg viewBox="0 0 160 128" aria-hidden="true"><g transform="translate(24 16) scale(.84)"><rect x="22" y="14" width="116" height="80" rx="6" fill="#575046"/><rect x="27" y="19" width="106" height="70" rx="2" fill="#f3efe6"/><path d="M10 98h140l-6 10H16z" fill="#575046"/><rect x="33" y="25" width="44" height="58" fill="#1f5a5c"/><circle cx="121" cy="29" r="3.5" fill="none" stroke="#141210" stroke-width="2.2" stroke-dasharray="1.6 1.2"/><rect x="80" y="36" width="47" height="16" fill="#c23b22"/><text x="103.5" y="47" font-size="7" fill="#f3efe6" font-weight="600" text-anchor="middle">파일 내보내기</text><text x="103.5" y="62" font-size="6.5" fill="#5f594f" font-weight="400" text-anchor="middle">GPX로 저장</text><text x="103.5" y="74" font-size="6.5" fill="#5f594f" font-weight="400" text-anchor="middle">삭제</text><path d="M112 78h22l10 10v30H112z" fill="#f3efe6" stroke="#141210" stroke-width="1.5"/><path d="M134 78v10h10" fill="none" stroke="#141210" stroke-width="1.5"/><text x="128" y="108" font-size="10" fill="#c23b22" font-weight="600" text-anchor="middle">ZIP</text></g></svg></div><div><h4>파일 내보내서 올리기</h4><p>톱니바퀴 메뉴에서 파일 내보내기를 누릅니다. 받은 ZIP은 풀지 말고 그대로 올리세요.</p></div></li>
-</ol>
-<ol class="steps" id="app" role="tabpanel" aria-labelledby="t_app" hidden>
-<li><div class="pic"><svg viewBox="0 0 160 128" aria-hidden="true"><path d="M54 0h52l3 128h-58z" fill="#3b352e"/><rect x="121" y="46" width="9" height="16" rx="4" fill="#575046"/><rect x="37" y="14" width="86" height="100" rx="24" fill="#575046"/><rect x="43" y="20" width="74" height="88" rx="18" fill="#141210"/><rect x="49" y="32" width="62" height="20" rx="6" fill="#c23b22"/><text x="80.0" y="46" font-size="11" fill="#f3efe6" font-weight="600" text-anchor="middle">야외 걷기</text><text x="80.0" y="68" font-size="10" fill="#a39b8d" font-weight="400" text-anchor="middle">야외 달리기</text><text x="80.0" y="90" font-size="10" fill="#a39b8d" font-weight="400" text-anchor="middle">서핑</text></svg></div><div><h4>'야외 걷기'로 시작</h4><p>운동 앱에서 고릅니다. '서핑' 운동은 이동 경로가 남지 않을 수 있습니다.</p></div></li>
-<li><div class="pic"><svg viewBox="0 0 160 128" aria-hidden="true"><path d="M54 0h52l3 128h-58z" fill="#3b352e"/><rect x="121" y="46" width="9" height="16" rx="4" fill="#575046"/><rect x="37" y="14" width="86" height="100" rx="24" fill="#575046"/><rect x="43" y="20" width="74" height="88" rx="18" fill="#141210"/><circle cx="80" cy="56" r="22" fill="#2f7d8c"/><path d="M80 42q11 14 11 20a11 11 0 0 1-22 0q0-6 11-20z" fill="#f3efe6"/><text x="80" y="96" font-size="11" fill="#f3efe6" font-weight="500" text-anchor="middle">물 잠금</text></svg></div><div><h4>들어가기 전에 물 잠금</h4><p>제어 센터에서 물방울 버튼을 누르면 물에 닿아도 화면이 눌리지 않습니다.</p></div></li>
-<li><div class="pic"><svg viewBox="0 0 160 128" aria-hidden="true"><path d="M54 0h52l3 128h-58z" fill="#3b352e"/><rect x="121" y="46" width="9" height="16" rx="4" fill="#c23b22"/><rect x="37" y="14" width="86" height="100" rx="24" fill="#575046"/><rect x="43" y="20" width="74" height="88" rx="18" fill="#141210"/><text x="80" y="58" font-size="11" fill="#f3efe6" font-weight="500" text-anchor="middle">길게 눌러</text><text x="80" y="74" font-size="11" fill="#f3efe6" font-weight="500" text-anchor="middle">잠금 풀기</text><path d="M154 54h-16m6-6l-6 6 6 6" fill="none" stroke="#c23b22" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div><h4>나와서 크라운 길게</h4><p>디지털 크라운을 길게 눌러 잠금을 풀고 운동을 종료합니다.</p></div></li>
-<li><div class="pic"><svg viewBox="0 0 160 128" aria-hidden="true"><rect x="48" y="6" width="64" height="116" rx="11" fill="#575046"/><rect x="52" y="10" width="56" height="108" rx="7" fill="#f3efe6"/><text x="58" y="24" font-size="8" fill="#141210" font-weight="600" text-anchor="start">야외 걷기</text><rect x="57" y="31" width="46" height="52" fill="#1f5a5c"/><g transform="translate(60 35) scale(0.62)" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M4 0l6 22 34 6-20 10 40-4" stroke="#f3efe6" stroke-opacity=".6" stroke-width="1.5"/><path d="M12 44q0-14 14-20M34 48q-2-16-12-26M58 44q-2-12-12-20" stroke="#ff6a4d" stroke-width="4"/></g><text x="58" y="96" font-size="7" fill="#5f594f" font-weight="400" text-anchor="start">경로</text><text x="58" y="108" font-size="9" fill="#141210" font-weight="600" text-anchor="start">지도 있음</text></svg></div><div><h4>아이폰에서 지도 확인</h4><p>피트니스 앱의 운동 기록에 지도가 보여야 합니다. 없으면 분석할 수 없습니다.</p></div></li>
-<li><div class="pic"><svg viewBox="0 0 160 128" aria-hidden="true"><rect x="48" y="6" width="64" height="116" rx="11" fill="#575046"/><rect x="52" y="10" width="56" height="108" rx="7" fill="#f3efe6"/><path d="M64 30h22l10 10v30H64z" fill="#f3efe6" stroke="#141210" stroke-width="1.5"/><path d="M86 30v10h10" fill="none" stroke="#141210" stroke-width="1.5"/><text x="80" y="60" font-size="10" fill="#c23b22" font-weight="600" text-anchor="middle">GPX</text><path d="M80 98V80m-7 7l7-7 7 7" fill="none" stroke="#c23b22" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><text x="80" y="111" font-size="8" fill="#141210" font-weight="600" text-anchor="middle">내보내기</text></svg></div><div><h4>GPX로 내보내서 올리기</h4><p>App Store의 WorkoutGPX처럼 운동 경로를 GPX로 저장해 주는 앱을 씁니다.</p></div></li>
-</ol>
+<div class="steps" id="gar" role="tabpanel" aria-labelledby="t_gar">
+<div><h4 class="gt">시계에서</h4><ol>
+<li><div class="pic"><svg viewBox="0 0 160 128" aria-hidden="true"><path d="M56 0h48l3 128h-54z" fill="#3b352e"/><rect x="127" y="44" width="7" height="12" rx="3" fill="#3b352e"/><rect x="127" y="72" width="7" height="12" rx="3" fill="#3b352e"/><circle cx="80" cy="64" r="50" fill="#57504600"/><circle cx="80" cy="64" r="50" fill="#575046"/><circle cx="80" cy="64" r="43" fill="#141210"/><text x="80.0" y="46" font-size="10" fill="#a39b8d" font-weight="400" text-anchor="middle">달리기</text><rect x="46" y="54" width="68" height="20" rx="6" fill="#c23b22"/><text x="80.0" y="68" font-size="11" fill="#f3efe6" font-weight="600" text-anchor="middle">기타</text><text x="80.0" y="90" font-size="10" fill="#a39b8d" font-weight="400" text-anchor="middle">걷기</text></svg></div><div><h5>'서핑'이나 '기타'로</h5><p>활동 목록에서 '서핑'을 고릅니다. 포러너 165처럼 서핑이 없으면 '기타'를 고르세요.</p></div></li>
+<li><div class="pic"><svg viewBox="0 0 160 128" aria-hidden="true"><path d="M56 0h48l3 128h-54z" fill="#3b352e"/><rect x="127" y="44" width="7" height="12" rx="3" fill="#3b352e"/><rect x="127" y="72" width="7" height="12" rx="3" fill="#3b352e"/><circle cx="80" cy="64" r="50" fill="#57504600"/><circle cx="80" cy="64" r="50" fill="#575046"/><circle cx="80" cy="64" r="43" fill="#141210"/><text x="80" y="48" font-size="10" fill="#a39b8d" font-weight="400" text-anchor="middle">데이터 기록</text><rect x="46" y="56" width="68" height="22" rx="7" fill="#c23b22"/><text x="76" y="71" font-size="12" fill="#f3efe6" font-weight="600" text-anchor="middle">매초</text><path d="M95 66l3 4 6-7" fill="none" stroke="#f3efe6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><text x="80" y="95" font-size="9" fill="#a39b8d" font-weight="400" text-anchor="middle">자동 정지 끔</text></svg></div><div><h5>기록 간격은 '매초'</h5><p>활동 설정에서 데이터 기록을 '매초'로 바꾸고 자동 일시정지를 끕니다.</p></div></li>
+<li><div class="pic"><svg viewBox="0 0 160 128" aria-hidden="true"><path d="M56 0h48l3 128h-54z" fill="#3b352e"/><rect x="127" y="44" width="7" height="12" rx="3" fill="#3b352e"/><rect x="127" y="72" width="7" height="12" rx="3" fill="#3b352e"/><circle cx="80" cy="64" r="50" fill="#57504600"/><circle cx="80" cy="64" r="50" fill="#575046"/><circle cx="80" cy="64" r="43" fill="#141210"/><circle cx="80" cy="64" r="38" fill="none" stroke="#6fa368" stroke-width="4"/><text x="80" y="62" font-size="15" fill="#f3efe6" font-weight="600" text-anchor="middle">GPS</text><text x="80" y="79" font-size="11" fill="#9cc795" font-weight="500" text-anchor="middle">준비됨</text></svg></div><div><h5>GPS가 잡히면 시작</h5><p>해변에서 신호가 잡힌 뒤 시작합니다. 물에서 나오면 종료하고 저장하세요.</p></div></li>
+</ol></div>
+<div><h4 class="gt">PC에서</h4><ol>
+<li><div class="pic"><svg viewBox="0 0 160 128" aria-hidden="true"><g transform="translate(24 16) scale(.84)"><rect x="22" y="14" width="116" height="80" rx="6" fill="#575046"/><rect x="27" y="19" width="106" height="70" rx="2" fill="#f3efe6"/><path d="M10 98h140l-6 10H16z" fill="#575046"/><rect x="33" y="33" width="94" height="50" fill="#1f5a5c"/><g transform="translate(46 35) scale(0.9)" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M4 0l6 22 34 6-20 10 40-4" stroke="#f3efe6" stroke-opacity=".6" stroke-width="1.5"/><path d="M12 44q0-14 14-20M34 48q-2-16-12-26M58 44q-2-12-12-20" stroke="#ff6a4d" stroke-width="4"/></g><text x="33" y="29" font-size="7" fill="#5f594f" font-weight="600" text-anchor="start">내 활동</text></g></svg></div><div><h5>PC에서 활동 열기</h5><p>connect.garmin.com에 로그인해 방금 저장한 활동을 엽니다.</p></div></li>
+<li><div class="pic"><svg viewBox="0 0 160 128" aria-hidden="true"><g transform="translate(24 16) scale(.84)"><rect x="22" y="14" width="116" height="80" rx="6" fill="#575046"/><rect x="27" y="19" width="106" height="70" rx="2" fill="#f3efe6"/><path d="M10 98h140l-6 10H16z" fill="#575046"/><rect x="33" y="25" width="44" height="58" fill="#1f5a5c"/><circle cx="121" cy="29" r="3.5" fill="none" stroke="#141210" stroke-width="2.2" stroke-dasharray="1.6 1.2"/><rect x="80" y="36" width="47" height="16" fill="#c23b22"/><text x="103.5" y="47" font-size="7" fill="#f3efe6" font-weight="600" text-anchor="middle">파일 내보내기</text><text x="103.5" y="62" font-size="6.5" fill="#5f594f" font-weight="400" text-anchor="middle">GPX로 저장</text><text x="103.5" y="74" font-size="6.5" fill="#5f594f" font-weight="400" text-anchor="middle">삭제</text><path d="M112 78h22l10 10v30H112z" fill="#f3efe6" stroke="#141210" stroke-width="1.5"/><path d="M134 78v10h10" fill="none" stroke="#141210" stroke-width="1.5"/><text x="128" y="108" font-size="10" fill="#c23b22" font-weight="600" text-anchor="middle">ZIP</text></g></svg></div><div><h5>파일 내보내서 올리기</h5><p>톱니바퀴 메뉴에서 파일 내보내기를 누릅니다. 받은 ZIP은 풀지 말고 그대로 올리세요.</p></div></li>
+</ol></div>
+</div>
+<div class="steps" id="app" role="tabpanel" aria-labelledby="t_app" hidden>
+<div><h4 class="gt">시계에서</h4><ol>
+<li><div class="pic"><svg viewBox="0 0 160 128" aria-hidden="true"><path d="M54 0h52l3 128h-58z" fill="#3b352e"/><rect x="121" y="46" width="9" height="16" rx="4" fill="#575046"/><rect x="37" y="14" width="86" height="100" rx="24" fill="#575046"/><rect x="43" y="20" width="74" height="88" rx="18" fill="#141210"/><rect x="49" y="32" width="62" height="20" rx="6" fill="#c23b22"/><text x="80.0" y="46" font-size="11" fill="#f3efe6" font-weight="600" text-anchor="middle">야외 걷기</text><text x="80.0" y="68" font-size="10" fill="#a39b8d" font-weight="400" text-anchor="middle">야외 달리기</text><text x="80.0" y="90" font-size="10" fill="#a39b8d" font-weight="400" text-anchor="middle">서핑</text></svg></div><div><h5>'야외 걷기'로 시작</h5><p>운동 앱에서 고릅니다. '서핑' 운동은 이동 경로가 남지 않을 수 있습니다.</p></div></li>
+<li><div class="pic"><svg viewBox="0 0 160 128" aria-hidden="true"><path d="M54 0h52l3 128h-58z" fill="#3b352e"/><rect x="121" y="46" width="9" height="16" rx="4" fill="#575046"/><rect x="37" y="14" width="86" height="100" rx="24" fill="#575046"/><rect x="43" y="20" width="74" height="88" rx="18" fill="#141210"/><circle cx="80" cy="56" r="22" fill="#2f7d8c"/><path d="M80 42q11 14 11 20a11 11 0 0 1-22 0q0-6 11-20z" fill="#f3efe6"/><text x="80" y="96" font-size="11" fill="#f3efe6" font-weight="500" text-anchor="middle">물 잠금</text></svg></div><div><h5>들어가기 전에 물 잠금</h5><p>제어 센터에서 물방울 버튼을 누르면 물에 닿아도 화면이 눌리지 않습니다.</p></div></li>
+<li><div class="pic"><svg viewBox="0 0 160 128" aria-hidden="true"><path d="M54 0h52l3 128h-58z" fill="#3b352e"/><rect x="121" y="46" width="9" height="16" rx="4" fill="#c23b22"/><rect x="37" y="14" width="86" height="100" rx="24" fill="#575046"/><rect x="43" y="20" width="74" height="88" rx="18" fill="#141210"/><text x="80" y="58" font-size="11" fill="#f3efe6" font-weight="500" text-anchor="middle">길게 눌러</text><text x="80" y="74" font-size="11" fill="#f3efe6" font-weight="500" text-anchor="middle">잠금 풀기</text><path d="M154 54h-16m6-6l-6 6 6 6" fill="none" stroke="#c23b22" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div><h5>나와서 크라운 길게</h5><p>디지털 크라운을 길게 눌러 잠금을 풀고 운동을 종료합니다.</p></div></li>
+</ol></div>
+<div><h4 class="gt">아이폰에서</h4><ol>
+<li><div class="pic"><svg viewBox="0 0 160 128" aria-hidden="true"><rect x="48" y="6" width="64" height="116" rx="11" fill="#575046"/><rect x="52" y="10" width="56" height="108" rx="7" fill="#f3efe6"/><text x="58" y="24" font-size="8" fill="#141210" font-weight="600" text-anchor="start">야외 걷기</text><rect x="57" y="31" width="46" height="52" fill="#1f5a5c"/><g transform="translate(60 35) scale(0.62)" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M4 0l6 22 34 6-20 10 40-4" stroke="#f3efe6" stroke-opacity=".6" stroke-width="1.5"/><path d="M12 44q0-14 14-20M34 48q-2-16-12-26M58 44q-2-12-12-20" stroke="#ff6a4d" stroke-width="4"/></g><text x="58" y="96" font-size="7" fill="#5f594f" font-weight="400" text-anchor="start">경로</text><text x="58" y="108" font-size="9" fill="#141210" font-weight="600" text-anchor="start">지도 있음</text></svg></div><div><h5>아이폰에서 지도 확인</h5><p>피트니스 앱의 운동 기록에 지도가 보여야 합니다. 없으면 분석할 수 없습니다.</p></div></li>
+<li><div class="pic"><svg viewBox="0 0 160 128" aria-hidden="true"><rect x="48" y="6" width="64" height="116" rx="11" fill="#575046"/><rect x="52" y="10" width="56" height="108" rx="7" fill="#f3efe6"/><path d="M64 30h22l10 10v30H64z" fill="#f3efe6" stroke="#141210" stroke-width="1.5"/><path d="M86 30v10h10" fill="none" stroke="#141210" stroke-width="1.5"/><text x="80" y="60" font-size="10" fill="#c23b22" font-weight="600" text-anchor="middle">GPX</text><path d="M80 98V80m-7 7l7-7 7 7" fill="none" stroke="#c23b22" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><text x="80" y="111" font-size="8" fill="#141210" font-weight="600" text-anchor="middle">내보내기</text></svg></div><div><h5>GPX로 내보내서 올리기</h5><p>App Store의 WorkoutGPX처럼 운동 경로를 GPX로 저장해 주는 앱을 씁니다.</p></div></li>
+</ol></div>
+</div>
  <div class="tip"><p><b>탄 개수를 직접 세어 두세요.</b> 분석 결과와 비교할 수 있습니다.</p><p><b>방수 등급을 먼저 확인하세요.</b> 시계마다 견디는 정도가 다릅니다.</p></div>
- <p class="crd">화면 그림은 이해를 돕는 예시이고, 메뉴 이름은 기종에 따라 다를 수 있습니다. 카드 예시는 가상 세션입니다. 사진 Silas Baisch, Ryan Loughlin (Unsplash). 기능 시험판입니다.</p>
+ <p class="crd">화면 그림은 이해를 돕는 예시이고, 메뉴 이름은 기종에 따라 다를 수 있습니다. 카드 예시는 가상 세션입니다. 사진 Silas Baisch, Arnaud Padallé (Unsplash). 기능 시험판입니다.</p>
 </section>
 </div>
 
@@ -999,7 +1038,8 @@ $("pick").onclick=()=>$("file").click();
 const tabs=["gar","app"],tab=(k,f)=>tabs.forEach(t=>{const on=t===k,b=$("t_"+t);$(t).hidden=!on;b.setAttribute("aria-selected",on);b.tabIndex=on?0:-1;if(on&&f)b.focus()});
 tabs.forEach((k,i)=>{$("t_"+k).onclick=()=>tab(k);$("t_"+k).onkeydown=e=>{if(e.key==="ArrowRight"||e.key==="ArrowLeft"){e.preventDefault();tab(tabs[1-i],1)}}});
 $("file").onchange=e=>{load(e.target.files[0]);e.target.value=""};
-$("demo").onclick=()=>{show(RIDE.demo());say("제주 중문색달을 배경으로 만든 가상 세션이고, 정답은 11개입니다. 해변 반대로 빠르게 나가는 구간 2개와 GPS 끊김 1곳을 섞었습니다.")};
+const demo=()=>{show(RIDE.demo());say("제주 중문색달을 배경으로 만든 가상 세션이고, 정답은 11개입니다. 해변 반대로 빠르게 나가는 구간 2개와 GPS 끊김 1곳을 섞었습니다.")};$("demo").onclick=demo;
+$("demo2").onclick=()=>{demo();location.hash="#detail"};
 const dz=$("drop");["dragover","dragleave","drop"].forEach(t=>document.addEventListener(t,e=>{e.preventDefault();dz.classList.toggle("over",t==="dragover");if(t==="drop")load(e.dataTransfer.files[0])}));
 $("list").onclick=e=>{const g=e.target.closest("[data-i]"),t=e.target.closest("[data-t]");if(g)pick(+g.dataset.i===sel?-1:+g.dataset.i);if(t){const w=D.waves[+t.dataset.t],v=!on(w);[-1,1].forEach(k=>manual.delete(key(w)+k));manual.set(key(w),v);sel=-1;update()}};
 $("rec").onclick=e=>{if(e.target.closest("[data-g]"))return $("chart").scrollIntoView({block:"center"});const g=e.target.closest("[data-r]");if(g){pick(+g.dataset.r,1);$("map").scrollIntoView({block:"center"})}};
