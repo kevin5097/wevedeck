@@ -58,7 +58,8 @@
           wwH: mh.wind_wave_height?.[k], tide: mh.sea_level_height_msl?.[k], tmin, tmax, facing: sp.facing, pf });
         return { t, date: t.slice(0, 10), hour: +t.slice(11, 13), wave: mh.wave_height?.[k], period: mh.wave_period?.[k],
           swellH: mh.swell_wave_height?.[k], swellP: mh.swell_wave_period?.[k], sst: mh.sea_surface_temperature?.[k],
-          wind: ws, windDir: wd, air: j == null ? null : wh.temperature_2m?.[j], ...sc };
+          wind: ws, windDir: wd, air: j == null ? null : wh.temperature_2m?.[j],
+          inp: { swD: mh.swell_wave_direction?.[k], waveDir: mh.wave_direction?.[k], swH: mh.swell_wave_height?.[k], wwH: mh.wind_wave_height?.[k], tide: mh.sea_level_height_msl?.[k], tmin, tmax, facing: sp.facing, pf }, ...sc };
       });
       return { spot: sp, rows, hasProfile: !!pf };
     });

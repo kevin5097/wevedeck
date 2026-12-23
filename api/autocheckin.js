@@ -47,7 +47,8 @@ async function sb(path, init = {}) {
 }
 
 // 해양관측부이(파고). 서비스 미신청(403)이면 빈 배열.
-const BUOYS = (process.env.KHOA_BUOYS || '').split(',').filter(Boolean);
+// 파고를 재는 해양관측부이(2026-12-23 확인). 해수욕장 부이 + 연안 섬 부이.
+const BUOYS = (process.env.KHOA_BUOYS || 'TW_0062,TW_0069,TW_0075,TW_0080,TW_0081,TW_0089,TW_0090,TW_0091,TW_0092,TW_0093,TW_0094,TW_0095').split(',').filter(Boolean);
 async function buoys() {
   const key = process.env.KHOA_SERVICE_KEY || process.env.KMA_SERVICE_KEY;
   if (!key || !BUOYS.length) return { list: [], note: BUOYS.length ? 'no_key' : 'no_buoy_codes' };
@@ -64,7 +65,7 @@ async function buoys() {
       const pick = (...ks) => { for (const x of ks) if (o[x] != null && o[x] !== '') return o[x]; return null; };
       const wave = num(pick('wvhgt', 'wave_height', 'wh', 'sigWvhgt'));
       const lat = num(pick('lat', 'obsvtrLat')), lon = num(pick('lot', 'lon', 'obsvtrLot'));
-      if (wave != null && wave > 0 && lat != null && lon != null) list.push({ code, name: pick('obsvtrNm', 'obs_post_name') || code, wave, lat, lon, time: String(pick('obsrvnDt', 'record_time') || '') });
+      if (wave != null && wave > 0 && lat != null && lon != null) list.push({ code, name: pick('obsvtrNm', 'obs_post_name') || code, wave, period: num(pick('wvpd')), wind: num(pick('wspd')), windDir: num(pick('wndrct')), lat, lon, time: String(pick('obsrvnDt', 'record_time') || '') });
     } catch (e) { note = e.message; }
     await new Promise((r) => setTimeout(r, 150));
   }
@@ -108,19 +109,27 @@ export async function GET(req) {
     if (!r || r.wave == null) continue;
     let bu = null, bd = 1e9;
     by.list.forEach((b) => { const d = km(spot.lat, spot.lon, b.lat, b.lon); if (d < bd) { bd = d; bu = b; } });
-    const obsWave = bu && bd <= BUOY_KM ? bu.wave : null;
+    const ob = bu && bd <= BUOY_KM ? bu : null;
     const st = wt.bySpot?.[spot.name];
-    const ws = st?.wind ?? r.wind;
-    const h = obsWave ?? r.wave;
-    const parts = [obsWave != null ? `${bu.name} 부이 파고 ${obsWave.toFixed(1)}m` : `예보 모델 파고 ${r.wave.toFixed(1)}m`];
-    if (r.period != null) parts.push(`${Math.round(r.period)}초`);
-    if (ws != null) parts.push(st?.wind != null ? `${st.station} 바람 ${ws.toFixed(1)}m/s` : `바람 ${ws.toFixed(1)}m/s`);
-    out.push({ spot: spot.name, size_label: sizeOf(h), cond_label: condOf(ws, ws != null && ws < 1 ? 'calm' : r.rel?.cls),
-      crowd: null, rideable: rideOf(r.s, h), note: (obsWave != null ? '자동 관측 · ' : '자동 추정 · ') + parts.join(' · '),
+    const ws = ob?.wind ?? st?.wind ?? r.wind;
+    const wd = ob?.windDir ?? r.windDir;
+    const h = ob ? ob.wave : r.wave;
+    const p = ob?.period ?? r.period;
+    // 관측값이 있으면 점수를 관측 파고·주기·바람으로 다시 계산 (스웰 방향·조위는 예보)
+    const sc = ob && r.inp ? S.scoreHour({ h, p, ws, wd, ...r.inp }) : r;
+    const relCls = ws != null && ws < 1.5 ? 'calm' : S.windRel(wd, spot.facing).cls;
+    const short = (n) => String(n).replace(/해수욕장$/, '');
+    const parts = [ob ? `${short(ob.name)} 부이 파고 ${h.toFixed(1)}m` : `예보 파고 ${h.toFixed(1)}m`];
+    if (p != null) parts.push(`${Math.round(p)}초`);
+    if (ws != null) parts.push(ob?.wind != null ? `바람 ${ws.toFixed(1)}m/s` : st?.wind != null ? `${st.station} 관측 바람 ${ws.toFixed(1)}m/s` : `예보 바람 ${ws.toFixed(1)}m/s`);
+    if (ob) parts.push(`부이까지 ${Math.round(bd)}km`);
+    const obsWave = ob ? h : null;
+    out.push({ spot: spot.name, size_label: sizeOf(h), cond_label: condOf(ws, relCls),
+      crowd: null, rideable: rideOf(sc.s, h), note: (obsWave != null ? '자동 관측 · ' : '자동 추정 · ') + parts.join(' · '),
       verified: false, dist_m: null, source: 'auto', model_wave: r.wave, model_period: r.period, model_score: r.s, client_id: 'swellpress-auto' });
   }
 
-  if (dry) return json({ ok: true, dry: true, hour, buoy: { count: by.list.length, note: by.note }, n: out.length, rows: out });
+  if (dry) return json({ ok: true, dry: true, hour, buoy: { count: by.list.length, note: by.note, list: by.list.map((b) => `${b.code} ${b.name} ${b.wave}m`) }, n: out.length, rows: out });
   try {
     if (out.length) await sb('surf_checkins', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: JSON.stringify(out) });
     return json({ ok: true, inserted: out.length, skipped: recent.size, buoy: { count: by.list.length, note: by.note } });
