@@ -17,5 +17,15 @@
       "source": "/rides",
       "destination": "/rides.html"
     }
+  ],
+  "crons": [
+    {
+      "path": "/api/autocheckin",
+      "schedule": "0 22 * * *"
+    },
+    {
+      "path": "/api/autocheckin",
+      "schedule": "0 3 * * *"
+    }
   ]
 }

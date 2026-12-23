@@ -245,7 +245,7 @@ async function load(){
     sb(`spot_profiles?select=*&order=updated_at.desc.nullslast&limit=40`)
   ]);
   loadViews(since);
-  if(ci.status==="fulfilled") rows=ci.value||[]; else showErr("현장 통신을 읽지 못했습니다: "+ci.reason.message);
+  if(ci.status==="fulfilled") rows=(ci.value||[]).filter(r=>r.source!=="auto"); else showErr("현장 통신을 읽지 못했습니다: "+ci.reason.message);
   if(pf.status==="fulfilled") renderProfiles(pf.value||[]); else showErr("지형 프로필을 읽지 못했습니다: "+pf.reason.message);
   render(); health();
   $("updated").textContent=kst(Date.now())+" 갱신 · 1분마다 자동";

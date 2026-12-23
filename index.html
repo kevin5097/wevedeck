@@ -366,7 +366,7 @@ svg.wmap .pin:focus-visible circle:last-child{stroke:var(--accent);stroke-width:
 .basis{margin:0 0 8px;font-size:12px;color:var(--ink-dim)}
 .score b{font-family:var(--serif);font-weight:900;font-size:72px;color:var(--accent)}
 .score i{color:var(--ink);font-weight:500;font-size:14px}
-.gear{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;margin:12px 0 0;padding:12px 0;border-top:1px solid var(--ink);border-bottom:1px solid var(--rule,#cfc8ba);font-size:14px}
+.gear{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;margin:12px 0 0;padding:12px 0;border-top:1px solid var(--ink);border-bottom:1px solid #cfc8ba;font-size:14px}
 .gear .gk{font-size:12px;letter-spacing:.04em;color:var(--accent);font-weight:700}
 .gear b{font-family:var(--serif);font-weight:900;font-size:18px}
 .gear .gi{display:flex;gap:12px}
@@ -406,6 +406,7 @@ h1,h2,h3,.lede{text-wrap:balance}
 
 [hidden]{display:none!important}
 .tag.calm{background:rgba(20,18,16,.08);color:var(--ink-dim)}
+.ci-auto{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;padding:8px 0 12px;border-bottom:1px solid #cfc8ba;margin-bottom:12px}.ci-auto .gk{font-size:13px;font-weight:700;color:var(--accent)}.ci-auto small{flex-basis:100%;font-size:12px;color:var(--ink-dim)}
 </style>
 </head>
 <body>
@@ -1097,10 +1098,18 @@ const SAMPLE_CHECKIN={ n:5, verified:3, good:3, ok:1, bad:1, topSize:"허리", c
   ]};
 function renderCheckin(sp,cur){
   const box=document.getElementById("checkinBox");
-  const sum=checkinSummary(checkinCache||[]);
+  const all=checkinCache||[], nowD=new Date();
+  const auto=all.filter(c=>c.source==="auto"&&new Date(c.expires_at)>nowD).sort((a,b)=>b.created_at.localeCompare(a.created_at))[0];
+  const sum=checkinSummary(all.filter(c=>c.source!=="auto"));
+  const autoLine=auto?`<div class="ci-auto"><span class="gk">자동 관측</span>
+      <span class="tag ${RIDE[auto.rideable]?auto.rideable:'mid'}">${RIDE[auto.rideable]||"–"}</span>
+      <b>${escH(auto.size_label||"")}</b>${auto.cond_label?` · ${escH(auto.cond_label)}`:""}
+      <small>${escH((auto.note||"").replace(/^자동 관측 · /,""))} · ${agoText(auto.created_at)}</small></div>`:"";
   let body, sampleNote="";
   if(sum){
-    body=checkinCardBody(sum);
+    body=autoLine+checkinCardBody(sum);
+  } else if(auto){
+    body=autoLine+`<p class="ci-empty">사람이 보낸 현장 통신은 아직 없어요. 지금 바다에 있다면 <b>첫 통신원이 되어 주세요.</b> (4시간 유효)</p>`;
   } else {
     // 예시 프리뷰: 실제와 같은 레이아웃을 흐리게, "예시" 배지와 함께
     body=`<p class="ci-empty">아직 이 해변 현장 통신이 없어요. 지금 바다에 있다면 <b>첫 통신원이 되어 주세요.</b> (4시간 유효)</p>
@@ -1555,7 +1564,7 @@ async function loadCiTop(){
   const t=WAVENATIONAL.kst(0), since=new Date(Date.UTC(t.getUTCFullYear(),t.getUTCMonth(),t.getUTCDate())-9*3600e3).toISOString();
   let rows=[];
   try{
-    if(hasCloud()) rows=await sb(`surf_checkins?created_at=gte.${since}&select=spot,rideable,size_label,cond_label,created_at&order=created_at.desc&limit=500`)||[];
+    if(hasCloud()) rows=(await sb(`surf_checkins?created_at=gte.${since}&source=neq.auto&select=spot,rideable,size_label,cond_label,created_at&order=created_at.desc&limit=500`)||[]);
     else rows=(LS.get("surf.checkins",[])).filter(c=>c.created_at>=since).map(c=>({spot:c.spot,rideable:c.rideable,size_label:c.size,cond_label:c.cond,created_at:c.created_at}));
   }catch(e){ rows=[]; }
   ciRows=rows; renderCiTop();
