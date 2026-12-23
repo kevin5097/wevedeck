@@ -223,6 +223,7 @@ ul.loglist li i{display:block;color:var(--ink-dim);font-style:normal;font-size:1
 .introrow b{font-size:14px;display:block;margin-bottom:4px}
 .introrow p{font-size:13px;color:var(--ink-dim);margin:0;line-height:1.65}
 .introrow p b{display:inline;color:var(--ink);font-size:13px}
+.introlink{margin:0 0 16px;font-size:14px}.introlink a{color:var(--ink);font-weight:600}
 .sheet.intro .btns{align-items:center;gap:12px;margin-top:8px}
 .chk{display:flex;align-items:center;font-size:13px;color:var(--ink-dim);cursor:pointer;flex:1;min-height:var(--tap);user-select:none}
 .chk input{width:18px;height:18px;flex:none;align-self:center;margin:0 8px 0 0;accent-color:var(--swell);cursor:pointer}
@@ -472,8 +473,7 @@ h1,h2,h3,.lede{text-wrap:balance}
     <div class="introrow">
       <span class="ico" style="color:var(--swell)">◔</span>
       <div><b>어떤 데이터를 보나요</b>
-        <p>Open-Meteo 전지구 파랑모델에서 파고·주기·스웰·바람·수온·물때를 가져옵니다.
-           실시간 관측이 아니라 <b>예측치</b>이고, 정확한 물때·실측은 국립해양조사원·기상청에서 확인하세요.</p></div>
+        <p>파고·주기·스웰·바람·물때는 Open-Meteo <b>예보</b>이고, 수온과 바람은 국립해양조사원 관측소, 일부 해변의 파고는 해양관측부이 <b>실측</b>을 함께 씁니다.</p></div>
     </div>
     <div class="introrow">
       <span class="ico" style="color:var(--dawn)">◑</span>
@@ -484,7 +484,7 @@ h1,h2,h3,.lede{text-wrap:balance}
     <div class="introrow">
       <span class="ico" style="color:var(--warn)">◕</span>
       <div><b>믿으면 안 되는 것</b>
-        <p>모델 격자가 수십 km라 <b>이웃한 해변은 값이 거의 같습니다.</b> 만 안쪽·방파제 같은 국지 지형은
+        <p>예보 격자가 수 km 단위라 <b>이웃한 해변은 값이 거의 같습니다.</b> 만 안쪽·방파제 같은 국지 지형은
            직접 입력해야 반영되고, 물때는 근사값입니다. 입수 전 현장 상황과 기상청 특보를 꼭 확인하세요.</p></div>
     </div>
     <div class="introrow">
@@ -494,6 +494,7 @@ h1,h2,h3,.lede{text-wrap:balance}
            탈 만한지·붐비는지 투표가 쌓이고 4시간 유효합니다. 해변 반경 안이면 '현장 인증'으로 올라가
            더 믿을 만한 신호가 됩니다. 지역 화면에서 해변끼리 비교해 좋은 쪽으로 옮겨 타세요.</p></div>
     </div>
+    <p class="introlink"><a href="/guide">점수 계산법과 데이터 출처 자세히 보기 →</a></p>
     <div class="btns">
       <label class="chk"><input type="checkbox" id="introDont"><span>다시 보지 않기</span></label>
       <button id="introStart" class="primary">시작하기</button>

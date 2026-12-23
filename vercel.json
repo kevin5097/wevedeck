@@ -16,6 +16,10 @@
     {
       "source": "/rides",
       "destination": "/rides.html"
+    },
+    {
+      "source": "/guide",
+      "destination": "/guide.html"
     }
   ],
   "crons": [

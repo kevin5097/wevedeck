@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f3efe6">
+<link rel="icon" href="/favicon.ico?v=2" sizes="32x32">
+<link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml">
+<title>SWELLPRESS는 이렇게 만듭니다 — 편집국 노트</title>
+<meta name="description" content="SWELLPRESS가 어떤 데이터를 쓰고, 점수를 어떻게 계산하고, 무엇을 믿으면 안 되는지 정리한 안내서">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;700;900&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
+<style>
+:root{--paper:#f3efe6;--ink:#141210;--dim:#5f594f;--rule:#cfc8ba;--panel:#ebe6da;--accent:#c23b22;--serif:'Noto Serif KR',serif}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--paper);color:var(--ink);font:400 16px/1.75 'IBM Plex Sans KR',sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+a{color:inherit}
+.wrap{max-width:760px;margin:0 auto;padding:24px 20px 80px}
+.mast{display:flex;justify-content:space-between;align-items:baseline;border-bottom:2px solid var(--ink);padding-bottom:12px}
+.mast a{font-family:var(--serif);font-weight:900;font-size:22px;text-decoration:none}
+.mast span{font-size:13px;color:var(--dim)}
+.kicker{margin-top:40px;font-size:13px;font-weight:600;color:var(--accent)}
+h1{font-family:var(--serif);font-weight:900;font-size:40px;line-height:1.2;margin-top:8px;text-wrap:balance}
+.lede{font-family:var(--serif);font-weight:500;font-size:19px;line-height:1.7;margin-top:16px;text-wrap:balance}
+nav.toc{margin-top:32px;border-top:2px solid var(--ink);border-bottom:1px solid var(--rule);padding:16px 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 24px;font-size:14px}
+nav.toc a{text-decoration:none;color:var(--dim)}
+nav.toc a:hover{color:var(--ink)}
+nav.toc b{font-family:var(--serif);color:var(--accent);margin-right:8px}
+section{margin-top:56px}
+h2{font-family:var(--serif);font-weight:900;font-size:26px;line-height:1.3;border-top:2px solid var(--ink);padding-top:12px;display:flex;gap:12px;align-items:baseline}
+h2 small{font-size:15px;color:var(--accent);font-weight:700}
+h3{font-family:var(--serif);font-weight:700;font-size:18px;margin-top:28px}
+p{margin-top:12px}
+p.note{font-size:14px;color:var(--dim)}
+ul.plain{margin-top:12px;padding-left:20px}
+ul.plain li{margin-top:4px}
+table{width:100%;border-collapse:collapse;margin-top:16px;font-size:14px;line-height:1.55}
+th,td{text-align:left;vertical-align:top;padding:8px 12px 8px 0;border-bottom:1px solid var(--rule)}
+th{font-weight:600;color:var(--dim);font-size:13px;border-bottom:2px solid var(--ink)}
+td b{font-weight:600}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;padding-right:0}
+.formula{margin-top:16px;background:var(--panel);padding:16px 20px;font-size:15px;line-height:1.8}
+.formula b{font-family:var(--serif);font-weight:700}
+.bar{display:flex;height:12px;margin-top:16px;border:1px solid var(--ink)}
+.bar i{display:block;height:100%;border-right:1px solid var(--paper)}
+.legend{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:8px;font-size:13px;color:var(--dim)}
+.legend b{color:var(--ink);font-weight:600}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:0 8px;border:1px solid var(--ink);line-height:20px;white-space:nowrap}
+.tag.red{color:var(--accent);border-color:var(--accent)}
+.box{margin-top:16px;border-left:3px solid var(--accent);padding:4px 0 4px 16px}
+.box p{margin-top:4px}
+footer{margin-top:64px;border-top:2px solid var(--ink);padding-top:16px;font-size:13px;color:var(--dim);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+@media (max-width:560px){h1{font-size:32px}nav.toc{grid-template-columns:1fr}th,td{padding-right:8px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="mast"><a href="/">SWELLPRESS</a><span>편집국 노트</span></header>
+
+  <div class="kicker">안내서 · 2026년 12월 기준</div>
+  <h1>SWELLPRESS는 이렇게 만듭니다</h1>
+  <p class="lede">어떤 데이터를 어디서 가져오는지, 점수는 어떻게 매기는지, 그리고 무엇을 믿으면 안 되는지. 편집국이 고민한 과정을 숨기지 않고 적었습니다.</p>
+
+  <nav class="toc" aria-label="목차">
+    <a href="#data"><b>01</b>데이터는 어디서 오나</a>
+    <a href="#score"><b>02</b>점수 계산법</a>
+    <a href="#time"><b>03</b>지금 점수와 베스트 점수</a>
+    <a href="#gear"><b>04</b>입수 장비 안내</a>
+    <a href="#checkin"><b>05</b>현장 통신의 종류</a>
+    <a href="#warn"><b>06</b>풍랑특보와 순위</a>
+    <a href="#shop"><b>07</b>겨울 샵</a>
+    <a href="#issue"><b>08</b>매일 발행 규칙</a>
+    <a href="#limits"><b>09</b>믿으면 안 되는 것</a>
+    <a href="#log"><b>10</b>바뀐 기록</a>
+  </nav>
+
+  <section id="data">
+    <h2><small>01</small>데이터는 어디서 오나</h2>
+    <p>SWELLPRESS는 예보와 관측을 섞어 씁니다. 예보는 앞으로를 알려 주고, 관측은 지금 실제로 어떤지를 알려 줍니다. 둘 다 공개된 무료 데이터만 씁니다.</p>
+    <table>
+      <thead><tr><th>무엇</th><th>어디서</th><th>무엇을 가져오나</th></tr></thead>
+      <tbody>
+        <tr><td><b>파도 예보</b></td><td>Open-Meteo 해양 예보</td><td>파고, 주기, 스웰 높이·방향·주기, 풍랑 높이, 수온, 조위. 오늘부터 3일 뒤까지 1시간 단위</td></tr>
+        <tr><td><b>바람 예보</b></td><td>Open-Meteo 날씨 예보</td><td>풍속, 풍향, 돌풍, 기온, 날씨</td></tr>
+        <tr><td><b>수온·바람 관측</b></td><td>국립해양조사원 조위관측소 16곳</td><td>실제 수온, 기온, 바람. 해변에서 70km 안의 가장 가까운 관측소 값</td></tr>
+        <tr><td><b>파고 관측</b></td><td>국립해양조사원 해양관측부이 12곳</td><td>실제 파고, 주기, 바람. 해변에서 15km 안에 부이가 있을 때만 사용</td></tr>
+        <tr><td><b>풍랑특보</b></td><td>기상청</td><td>해역별 풍랑주의보·경보, 예비특보</td></tr>
+        <tr><td><b>겨울 샵</b></td><td>한국관광공사 등록 정보, 샵 직접 확인</td><td>영업시간, 휴무, 연락처</td></tr>
+      </tbody>
+    </table>
+    <p class="note">파고를 재는 부이는 속초, 낙산, 경포대, 망상, 고래불, 송정, 해운대, 임랑, 대천, 중문 해수욕장 앞과 우이도, 생일도에 있습니다.</p>
+  </section>
+
+  <section id="score">
+    <h2><small>02</small>점수 계산법</h2>
+    <p>점수는 0부터 10까지입니다. 다섯 가지 항목을 각각 0~1로 평가한 뒤 비중을 곱해 더합니다.</p>
+    <div class="bar" aria-hidden="true">
+      <i style="width:30%;background:#141210"></i><i style="width:20%;background:#5f594f"></i><i style="width:22%;background:#c23b22"></i><i style="width:16%;background:#a39b8c"></i><i style="width:12%;background:#cfc8ba"></i>
+    </div>
+    <div class="legend"><span><b>파고</b> 30%</span><span><b>주기</b> 20%</span><span><b>바람</b> 22%</span><span><b>스웰 각도</b> 16%</span><span><b>정돈도</b> 12%</span></div>
+
+    <table>
+      <thead><tr><th>항목</th><th>어떻게 평가하나</th></tr></thead>
+      <tbody>
+        <tr><td><b>파고</b></td><td>0.3m 미만은 0점. 0.3m에서 1.2m까지 고르게 올라가 1.2~1.8m가 만점. 1.8m를 넘으면 위험해지는 만큼 조금씩 깎이고 3m 이상은 0.25</td></tr>
+        <tr><td><b>주기</b></td><td>4초 미만은 0점, 10초에서 만점. 주기가 길수록 파도에 힘이 있습니다</td></tr>
+        <tr><td><b>바람</b></td><td>바람이 약할수록 높고 12m/s면 0. 같은 세기라도 오프쇼어(육지에서 바다로)는 그대로, 사이드는 덜, 온쇼어(바다에서 육지로)는 크게 깎습니다</td></tr>
+        <tr><td><b>스웰 각도</b></td><td>스웰이 해변 정면에서 35도 안으로 들어오면 만점. 비스듬할수록 깎이고, 90도를 넘으면 육지에 가려 거의 0</td></tr>
+        <tr><td><b>정돈도</b></td><td>먼 바다에서 온 스웰과 그 자리 바람이 만든 풍랑의 비율. 스웰 비중이 높을수록 파도 결이 깔끔합니다</td></tr>
+      </tbody>
+    </table>
+
+    <h3>파도가 작으면 총점을 깎습니다</h3>
+    <p>다섯 항목을 더하기만 하면, 파도가 없어도 바람이 좋고 스웰 방향만 맞으면 5점이 나오는 문제가 있었습니다. 실제로 12월 23일 죽도는 파고 0.14m인데 "탈 만함 5.0"으로 나왔습니다. 그래서 파고가 0.5m보다 작으면 총점 자체를 줄입니다.</p>
+    <div class="formula">총점 × <b>0.45</b> (0.2m 이하) → 0.2~0.5m 사이는 단계적으로 → × <b>1</b> (0.5m 이상)</div>
+    <table>
+      <thead><tr><th>파고 (다른 조건이 좋을 때)</th><th class="num">점수</th><th>판정</th></tr></thead>
+      <tbody>
+        <tr><td>0.2m 이하 · 발목</td><td class="num">2.0</td><td>플랫에 가까움</td></tr>
+        <tr><td>0.3m</td><td class="num">2.8</td><td>플랫에 가까움</td></tr>
+        <tr><td>0.4m · 무릎 아래</td><td class="num">3.9</td><td>아쉬움</td></tr>
+        <tr><td>0.5m</td><td class="num">5.1</td><td>탈 만함</td></tr>
+        <tr><td>0.8m · 허리</td><td class="num">6.1</td><td>좋음</td></tr>
+        <tr><td>1.2m · 가슴 이상</td><td class="num">7.5</td><td>아주 좋음</td></tr>
+      </tbody>
+    </table>
+
+    <h3>판정 구간</h3>
+    <table>
+      <thead><tr><th class="num" style="text-align:left">점수</th><th>판정</th></tr></thead>
+      <tbody>
+        <tr><td>7.5 이상</td><td>아주 좋음</td></tr>
+        <tr><td>6.0 ~ 7.4</td><td>좋음</td></tr>
+        <tr><td>4.5 ~ 5.9</td><td>탈 만함</td></tr>
+        <tr><td>3.0 ~ 4.4</td><td>아쉬움</td></tr>
+        <tr><td>3.0 미만</td><td>플랫에 가까움</td></tr>
+      </tbody>
+    </table>
+
+    <h3>해변 지형을 알면 더 정확해집니다</h3>
+    <p>같은 스웰이라도 해변마다 잘 받는 각도, 방파제나 곶에 가려지는 바람, 잘 되는 물때가 다릅니다. 현지 서퍼에게 확인한 지형 정보가 있는 해변은 그 정보로 스웰 각도와 바람 평가를 바꾸고, 물때 선호에 따라 총점을 ±6% 조정합니다. 지형 정보는 제보를 받아 운영자가 입력합니다.</p>
+  </section>
+
+  <section id="time">
+    <h2><small>03</small>지금 점수와 베스트 점수</h2>
+    <p>같은 해변인데 화면마다 점수가 다르게 보일 수 있습니다. 보여 주는 시각이 다르기 때문입니다.</p>
+    <ul class="plain">
+      <li><b>해변 상세의 큰 숫자</b>: 오늘은 지금 시각, 내일·주말은 그날 가장 좋은 시각 기준</li>
+      <li><b>지도, TOP 10, 커버 스토리</b>: 오늘 남은 시간(05~19시) 가운데 가장 좋은 시각 기준</li>
+    </ul>
+    <p>예를 들어 이호테우가 15시에 1.8점이고 19시에 2.6점이면, 상세에는 1.8이, 지도에는 2.6이 나옵니다. 상세 화면 점수 위에 "오늘 남은 베스트 19:00 2.6점"을 함께 적어 두었습니다.</p>
+  </section>
+
+  <section id="gear">
+    <h2><small>04</small>입수 장비 안내</h2>
+    <p>점수 아래에 슈트 두께와 부츠·장갑·후드가 필요한지 적습니다. 오늘은 가장 가까운 조위관측소의 실제 수온을, 내일부터는 예보 수온을 씁니다.</p>
+    <table>
+      <thead><tr><th>수온</th><th>슈트</th><th>부츠</th><th>장갑</th><th>후드</th></tr></thead>
+      <tbody>
+        <tr><td>22°C 이상</td><td>래시가드·스프링</td><td>–</td><td>–</td><td>–</td></tr>
+        <tr><td>18 ~ 22°C</td><td>3/2mm</td><td>–</td><td>–</td><td>–</td></tr>
+        <tr><td>15 ~ 18°C</td><td>3/2~4/3mm</td><td>선택</td><td>–</td><td>–</td></tr>
+        <tr><td>12 ~ 15°C</td><td>4/3mm</td><td>권장</td><td>선택</td><td>–</td></tr>
+        <tr><td>10 ~ 12°C</td><td>5/4mm</td><td>필수</td><td>권장</td><td>선택</td></tr>
+        <tr><td>10°C 미만</td><td>5/4mm 후드</td><td>필수</td><td>필수</td><td>필수</td></tr>
+      </tbody>
+    </table>
+    <p>기온이 0°C 이하이거나 바람이 8m/s 이상이면 한 단계 두껍게 권합니다. 추위를 타는 정도는 사람마다 달라 "권장"으로만 적습니다.</p>
+  </section>
+
+  <section id="checkin">
+    <h2><small>05</small>현장 통신의 종류</h2>
+    <p>예보 모델은 이웃한 해변의 차이를 잘 못 잡습니다. 그 빈자리를 현장 통신으로 메웁니다. 누가, 어떻게 보낸 정보인지에 따라 표시가 다릅니다.</p>
+    <table>
+      <thead><tr><th>표시</th><th>누가 보냈나</th><th>유효</th></tr></thead>
+      <tbody>
+        <tr><td><span class="tag">현장 인증</span></td><td>해변 1.5km 안에서 위치를 확인하고 보낸 서퍼</td><td>4시간</td></tr>
+        <tr><td><span class="tag">위치 미인증</span></td><td>위치 확인 없이 보낸 서퍼</td><td>4시간</td></tr>
+        <tr><td><span class="tag">운영자</span></td><td>편집국이 현장이나 웹캠을 직접 보고 올린 값</td><td>4시간</td></tr>
+        <tr><td><span class="tag red">웹캠 추정</span></td><td>공개 웹캠 화면을 보고 크기·면 상태·사람 수를 판독한 값. 캡처 이미지는 저장하지 않습니다</td><td>4시간</td></tr>
+        <tr><td><span class="tag red">자동 관측</span></td><td>매일 07시·12시, 15km 안 해양관측부이의 실측 파고·바람으로 자동 작성</td><td>5시간</td></tr>
+        <tr><td><span class="tag red">자동 추정</span></td><td>부이가 멀어 실측 파고가 없는 해변. 관측소 바람과 예보 파고로 자동 작성</td><td>5시간</td></tr>
+      </tbody>
+    </table>
+    <p>웹캠 추정과 자동 관측·추정은 해변 상세 맨 위에 따로 한 줄씩 보여 주고, "현장 ○명", 권역별 체크인 1위 같은 사람 수 집계에는 넣지 않습니다. 기계가 만든 값을 사람이 본 것처럼 세면 통신의 신뢰가 떨어지기 때문입니다.</p>
+    <h3>자동 관측의 판정 기준</h3>
+    <ul class="plain">
+      <li><b>크기</b>: 파고 0.2m 미만 장판, 0.3m 미만 발목, 0.5m 미만 무릎, 0.7m 미만 허벅지, 0.9m 미만 허리, 1.2m 미만 가슴, 1.5m 미만 어깨, 2m 미만 머리, 그 이상 오버헤드</li>
+      <li><b>면 상태</b>: 바람 2.5m/s 미만은 방향과 상관없이 클린. 오프쇼어는 8m/s까지 클린, 온쇼어는 5m/s부터 정크</li>
+      <li><b>탈 만함</b>: 파고 0.3m 미만은 무조건 별로. 그 위로는 관측값으로 다시 계산한 점수가 6 이상이면 탈만함, 4 이상이면 보통</li>
+    </ul>
+  </section>
+
+  <section id="warn">
+    <h2><small>06</small>풍랑특보와 순위</h2>
+    <p>기상청 풍랑주의보가 내린 해역의 해변은 오늘 순위에서 뺍니다. 중급 이상이고 해경에 기상특보 활동 신고를 하고 들어간다면, 특보 안내 아래 버튼으로 주의보 해변 점수도 볼 수 있습니다. 경보 해변은 신고 예외가 없어 항상 뺍니다. 특보 구역에서는 수상레저 활동이 제한됩니다.</p>
+  </section>
+
+  <section id="shop">
+    <h2><small>07</small>겨울 샵</h2>
+    <p>겨울에는 문을 닫는 서핑샵이 많아, 해변마다 쉬어 가거나 샤워할 수 있는 샵을 한 곳씩 적습니다. 광고가 아니고 비용을 받지 않습니다.</p>
+    <ul class="plain">
+      <li><b>겨울 영업 확인</b>: 편집국이 인스타 공지, 전화, DM으로 직접 확인한 샵. 확인한 지 30일이 지나면 "영업 재확인 필요"로 바뀝니다</li>
+      <li><b>연중무휴 등록 샵</b>: 한국관광공사에 연중무휴로 등록된 샵. 올겨울 실제 영업은 확인 전이니 가기 전에 꼭 연락하세요</li>
+    </ul>
+    <p>겨울에도 문을 여는 샵 사장님은 @swellpress.kr로 DM 주시면 확인 후 올려 드립니다.</p>
+  </section>
+
+  <section id="issue">
+    <h2><small>08</small>매일 발행 규칙</h2>
+    <ul class="plain">
+      <li><b>발행</b>: 매일 오후 5시, 다음 날 파도를 담은 판이 나옵니다. 2026년 12월 4일판이 창간호입니다</li>
+      <li><b>주말판</b>: 토요일판은 토·일 중 더 좋은 시간을 봅니다</li>
+      <li><b>호외</b>: 1위가 1.8m 이상의 큰 파도이면서 7.5점 이상일 때</li>
+      <li><b>휴간</b>: 전국 1위가 4.5점 미만이면, 탈 만한 해변이 한 곳도 없다는 뜻이라 순위 대신 휴간을 알리고 다음 파도가 언제 올지 적습니다</li>
+    </ul>
+    <p>예보가 빗나가면 다음 호에서 정정합니다.</p>
+  </section>
+
+  <section id="limits">
+    <h2><small>09</small>믿으면 안 되는 것</h2>
+    <div class="box"><p><b>예보는 예보입니다.</b> 파도 예보 모델의 격자는 수 km 단위라, 붙어 있는 해변끼리는 값이 거의 같습니다. 만 안쪽이나 방파제 같은 작은 지형은 지형 정보가 있어야 반영됩니다.</p></div>
+    <div class="box"><p><b>부이는 바다 위에 있습니다.</b> 해양관측부이는 해변 앞바다에 떠 있어 육지에 가려지지 않습니다. 그래서 부이 바람이 해변 예보보다 세게 나오는 일이 흔합니다. 둘 다 맞는 값이고 재는 위치가 다를 뿐입니다.</p></div>
+    <div class="box"><p><b>웹캠 판독은 사람 눈의 추정입니다.</b> 원근, 안개, 렌즈 김서림 때문에 크기를 잘못 볼 수 있어, 애매하면 작게 잡습니다.</p></div>
+    <div class="box"><p><b>입수 판단은 본인 몫입니다.</b> 바다에 들어가기 전에 현장 상황과 기상청 특보를 꼭 확인하세요.</p></div>
+  </section>
+
+  <section id="log">
+    <h2><small>10</small>바뀐 기록</h2>
+    <table>
+      <thead><tr><th>날짜</th><th>무엇이 바뀌었나</th></tr></thead>
+      <tbody>
+        <tr><td>12.23</td><td>해양관측부이 실측 파고로 자동 관측 시작. 파고 0.5m 미만 총점 감쇠. 설악·물치 분리, 동호·갯마을 추가(43곳). 양양 해변 좌표 지도 기준으로 보정. 휴간판 도입</td></tr>
+        <tr><td>12.21</td><td>제주 협재·김녕 대신 삼양·함덕(현지 서퍼 제보). 해변별 겨울 샵. 바람 1m/s 미만은 "무풍"</td></tr>
+        <tr><td>12.17</td><td>관측 수온 기반 입수 장비 안내</td></tr>
+        <tr><td>12.15</td><td>WAVEDECK에서 SWELLPRESS로 이름 변경. 해경 신고 후 입수 버튼, 권역별 체크인 1위</td></tr>
+        <tr><td>12.14</td><td>파고 점수가 0.8m에서 끊기지 않고 1.2m까지 고르게 올라가도록 변경</td></tr>
+        <tr><td>12.04</td><td>창간</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <footer><span>궁금한 점이나 틀린 곳은 @swellpress.kr DM으로 알려 주세요</span><a href="/">오늘 파도 보기</a></footer>
+</div>
+</body>
+</html>
