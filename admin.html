@@ -123,6 +123,9 @@ tr.isnew td:first-child{box-shadow:inset 3px 0 var(--accent);padding-left:8px}
       <label class="wide">메모<input id="shNote" type="text" maxlength="80" placeholder="예: 평일 10시~16시, 1월 둘째 주 휴무"></label>
       <div class="wide" style="display:flex;gap:8px;align-items:center"><button class="solid" id="shSave">저장</button><span id="shMsg" class="muted" style="font-size:13px"></span></div>
       <div class="wide" style="display:flex;gap:8px;align-items:center;margin-top:8px"><button id="autoRun">자동 관측 체크인 지금 실행</button><span id="autoMsg" class="muted" style="font-size:13px">매일 07시·12시 자동 실행</span></div>
+      <div class="wide" style="margin-top:12px;border-top:1px solid #cfc8ba;padding-top:12px"><b>웹캠 캡처로 체크인</b> <span class="muted" style="font-size:13px">해변 웹캠 화면을 캡처해 올리면 AI가 판독해 '웹캠 추정'으로 넣습니다. 이미지는 저장하지 않습니다.</span>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px"><input id="ccFile" type="file" accept="image/*" multiple><select id="ccSpot"><option value="">해변 자동 인식</option></select><button id="ccRun">판독해서 등록</button></div>
+        <div id="ccMsg" class="muted" style="font-size:13px;margin-top:6px;white-space:pre-line"></div></div>
     </div>
     <div id="shList" style="margin-top:14px;font-size:13.5px"></div>
   </section>
@@ -246,7 +249,7 @@ async function load(){
     sb(`spot_profiles?select=*&order=updated_at.desc.nullslast&limit=40`)
   ]);
   loadViews(since);
-  if(ci.status==="fulfilled") rows=(ci.value||[]).filter(r=>r.source!=="auto"); else showErr("현장 통신을 읽지 못했습니다: "+ci.reason.message);
+  if(ci.status==="fulfilled") rows=(ci.value||[]).filter(r=>r.source!=="auto"&&r.source!=="cctv"); else showErr("현장 통신을 읽지 못했습니다: "+ci.reason.message);
   if(pf.status==="fulfilled") renderProfiles(pf.value||[]); else showErr("지형 프로필을 읽지 못했습니다: "+pf.reason.message);
   render(); health();
   $("updated").textContent=kst(Date.now())+" 갱신 · 1분마다 자동";
@@ -396,6 +399,13 @@ $("shSpot").onchange=()=>shFill(shRows.find(r=>r.spot===$("shSpot").value));
 $("shList").onclick=async e=>{const t=e.target;
   if(t.dataset.sh){ $("shSpot").value=t.dataset.sh; shFill(shRows.find(r=>r.spot===t.dataset.sh)); $("shName").focus(); }
   if(t.dataset.shdel&&confirm(`${t.dataset.shdel} 샵 정보를 삭제할까요?`)){ try{ await shApi("DELETE",null,"?spot="+encodeURIComponent(t.dataset.shdel)); await shLoad(); }catch(err){ $("shMsg").textContent=err.message; } } };
+WAVESPOTS.forEach(s=>$("ccSpot").insertAdjacentHTML("beforeend",`<option>${esc(s.name)}</option>`));
+async function ccShrink(f){ const img=await createImageBitmap(f); const k=Math.min(1,1600/Math.max(img.width,img.height)); const c=document.createElement("canvas"); c.width=Math.round(img.width*k); c.height=Math.round(img.height*k); c.getContext("2d").drawImage(img,0,0,c.width,c.height); return await new Promise(r=>c.toBlob(r,"image/jpeg",.85)); }
+$("ccRun").onclick=async()=>{ const fs=[...$("ccFile").files]; if(!fs.length){$("ccMsg").textContent="캡처 이미지를 골라 주세요.";return;} const out=[];
+  for(const f of fs){ $("ccMsg").textContent=out.concat(`${f.name} 판독 중…`).join("\n");
+    try{ const b=await ccShrink(f); const q=$("ccSpot").value?`?spot=${encodeURIComponent($("ccSpot").value)}`:""; const r=await fetch("/api/cctv"+q,{method:"POST",headers:{"Content-Type":"image/jpeg",...(shPw?{"x-admin-pw":shPw}:{})},body:b}); const j=await r.json();
+      out.push(j.ok?`✓ ${j.message}`:`✗ ${f.name}: ${j.reason}${j.error?" — "+j.error:""}${j.ai&&j.ai.reason?" ("+j.ai.reason+")":""}`); }catch(e){ out.push(`✗ ${f.name}: ${e.message}`); } }
+  $("ccMsg").textContent=out.join("\n"); };
 $("autoRun").onclick=async()=>{ $("autoMsg").textContent="실행 중…"; try{ const r=await fetch("/api/autocheckin",{headers:shPw?{"x-admin-pw":shPw}:{}}); const j=await r.json(); $("autoMsg").textContent=j.ok?`${j.inserted}곳 입력 · 건너뜀 ${j.skipped} · 부이 ${j.buoy.count}곳`:(j.error||j.reason); }catch(e){ $("autoMsg").textContent=e.message; } };
 $("shSave").onclick=async()=>{ $("shMsg").textContent="저장 중…";
   try{ await shApi("POST",{spot:$("shSpot").value,name:$("shName").value,instagram:$("shIg").value,phone:$("shPhone").value,status:$("shStatus").value,

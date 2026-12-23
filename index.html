@@ -1100,16 +1100,21 @@ function renderCheckin(sp,cur){
   const box=document.getElementById("checkinBox");
   const all=checkinCache||[], nowD=new Date();
   const auto=all.filter(c=>c.source==="auto"&&new Date(c.expires_at)>nowD).sort((a,b)=>b.created_at.localeCompare(a.created_at))[0];
-  const sum=checkinSummary(all.filter(c=>c.source!=="auto"));
+  const cctv=all.filter(c=>c.source==="cctv"&&new Date(c.expires_at)>nowD).sort((a,b)=>b.created_at.localeCompare(a.created_at))[0];
+  const sum=checkinSummary(all.filter(c=>c.source!=="auto"&&c.source!=="cctv"));
+  const cctvLine=cctv?`<div class="ci-auto"><span class="gk">웹캠 추정</span>
+      <span class="tag ${RIDE[cctv.rideable]?cctv.rideable:'mid'}">${RIDE[cctv.rideable]||"–"}</span>
+      <b>${escH(cctv.size_label||"")}</b>${cctv.cond_label?` · ${escH(cctv.cond_label)}`:""}${cctv.crowd?` · ${escH(cctv.crowd)}`:""}
+      <small>${escH((cctv.note||"").replace(/^웹캠 추정 · /,""))} · ${agoText(cctv.created_at)}</small></div>`:"";
   const autoLine=auto?`<div class="ci-auto"><span class="gk">${/부이/.test(auto.note||"")?"자동 관측":"자동 추정"}</span>
       <span class="tag ${RIDE[auto.rideable]?auto.rideable:'mid'}">${RIDE[auto.rideable]||"–"}</span>
       <b>${escH(auto.size_label||"")}</b>${auto.cond_label?` · ${escH(auto.cond_label)}`:""}
       <small>${escH((auto.note||"").replace(/^자동 (관측|추정) · /,""))} · ${agoText(auto.created_at)}</small></div>`:"";
   let body, sampleNote="";
   if(sum){
-    body=autoLine+checkinCardBody(sum);
-  } else if(auto){
-    body=autoLine+`<p class="ci-empty">사람이 보낸 현장 통신은 아직 없어요. 지금 바다에 있다면 <b>첫 통신원이 되어 주세요.</b> (4시간 유효)</p>`;
+    body=cctvLine+autoLine+checkinCardBody(sum);
+  } else if(auto||cctv){
+    body=cctvLine+autoLine+`<p class="ci-empty">사람이 보낸 현장 통신은 아직 없어요. 지금 바다에 있다면 <b>첫 통신원이 되어 주세요.</b> (4시간 유효)</p>`;
   } else {
     // 예시 프리뷰: 실제와 같은 레이아웃을 흐리게, "예시" 배지와 함께
     body=`<p class="ci-empty">아직 이 해변 현장 통신이 없어요. 지금 바다에 있다면 <b>첫 통신원이 되어 주세요.</b> (4시간 유효)</p>
@@ -1564,7 +1569,7 @@ async function loadCiTop(){
   const t=WAVENATIONAL.kst(0), since=new Date(Date.UTC(t.getUTCFullYear(),t.getUTCMonth(),t.getUTCDate())-9*3600e3).toISOString();
   let rows=[];
   try{
-    if(hasCloud()) rows=(await sb(`surf_checkins?created_at=gte.${since}&source=neq.auto&select=spot,rideable,size_label,cond_label,created_at&order=created_at.desc&limit=500`)||[]);
+    if(hasCloud()) rows=(await sb(`surf_checkins?created_at=gte.${since}&source=not.in.(auto,cctv)&select=spot,rideable,size_label,cond_label,created_at&order=created_at.desc&limit=500`)||[]);
     else rows=(LS.get("surf.checkins",[])).filter(c=>c.created_at>=since).map(c=>({spot:c.spot,rideable:c.rideable,size_label:c.size,cond_label:c.cond,created_at:c.created_at}));
   }catch(e){ rows=[]; }
   ciRows=rows; renderCiTop();
