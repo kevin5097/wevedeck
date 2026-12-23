@@ -9,7 +9,7 @@ const N = globalThis.WAVENATIONAL;
 export const BEACHES = [
   // spot = 앱(index.html SPOTS)의 해변 이름(프로필 키), 좌표·facing 동일
   { id: 'jukdo',     spot: '죽도',       name: '죽도',   region: '양양', lat: 37.9714, lon: 128.7588, facing: 95 },
-  { id: 'seorak',    spot: '설악',       name: '설악',   region: '양양', lat: 38.1330, lon: 128.6173, facing: 80 },
+  { id: 'seorak',    spot: '설악',       name: '설악',   region: '양양', lat: 38.1300, lon: 128.6285, facing: 70 },
   { id: 'mallipo',   spot: '만리포',     name: '만리포', region: '태안', lat: 36.7900, lon: 126.1450, facing: 270 },
   { id: 'songjeong', spot: '송정',       name: '송정',   region: '부산', lat: 35.1790, lon: 129.1990, facing: 135 },
   { id: 'jungmun',   spot: '중문색달',   name: '중문',   region: '제주', lat: 33.2450, lon: 126.4100, facing: 190 },
