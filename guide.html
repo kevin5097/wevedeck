@@ -40,7 +40,8 @@ table{width:100%;border-collapse:collapse;margin-top:16px;font-size:14px;line-he
 th,td{text-align:left;vertical-align:top;padding:8px 12px 8px 0;border-bottom:1px solid var(--rule)}
 th{font-weight:600;color:var(--dim);font-size:13px;border-bottom:2px solid var(--ink)}
 td b{font-weight:600}
-td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;padding-right:0}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;padding-right:24px;width:72px}
+td:first-child{white-space:nowrap}
 .formula{margin-top:16px;background:var(--panel);padding:16px 20px;font-size:15px;line-height:1.8}
 .formula b{font-family:var(--serif);font-weight:700}
 .bar{display:flex;height:12px;margin-top:16px;border:1px solid var(--ink)}
@@ -129,7 +130,7 @@ footer{margin-top:64px;border-top:2px solid var(--ink);padding-top:16px;font-siz
 
     <h3>판정 구간</h3>
     <table>
-      <thead><tr><th class="num" style="text-align:left">점수</th><th>판정</th></tr></thead>
+      <thead><tr><th>점수</th><th>판정</th></tr></thead>
       <tbody>
         <tr><td>7.5 이상</td><td>아주 좋음</td></tr>
         <tr><td>6.0 ~ 7.4</td><td>좋음</td></tr>
