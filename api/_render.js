@@ -49,7 +49,7 @@ export function cardTree(date, rows) {
             h('div', { fontFamily: SERIF, fontWeight: 700, fontSize: 30, lineHeight: 1.5, color: C.ink, marginTop: 14 }, `${best.dayTag ? best.dayTag + '요일 ' : ''}${best.comment}`))
         : null,
       h('div', { borderBottom: `3px solid ${C.ink}`, marginTop: 34, paddingBottom: 8, justifyContent: 'space-between', alignItems: 'baseline' },
-        h('div', { fontFamily: SERIF, fontWeight: 900, fontSize: 36 }, ed.weekend ? '해변별 베스트 타임 · 토·일' : '해변별 베스트 타임'),
+        h('div', { fontFamily: SERIF, fontWeight: 900, fontSize: 36 }, ed.weekend ? '전국 TOP 5 · 토·일' : '전국 TOP 5'),
         h('div', { fontSize: 20, color: C.dim }, '05–19시 · SWELLPRESS 점수')),
       h('div', { flexDirection: 'column' }, sorted.slice(1).map((r, i) => row(r, i + 2))),
       h('div', { marginTop: 'auto', justifyContent: 'space-between', alignItems: 'center', fontSize: 22, color: C.dim },
@@ -123,10 +123,10 @@ export function storyTree(date, rows) {
       h('div', { fontSize: 32, fontWeight: 700, marginTop: 8, justifyContent: 'flex-end' }, best.verdict),
       h('div', { fontFamily: SERIF, fontWeight: 700, fontSize: 34, lineHeight: 1.5, marginTop: 20 }, `${best.dayTag ? best.dayTag + '요일 ' : ''}${best.comment}`)) : null,
     h('div', { borderBottom: `3px solid ${C.ink}`, marginTop: 44, paddingBottom: 8 },
-      h('div', { fontFamily: SERIF, fontWeight: 900, fontSize: 40 }, ed.weekend ? '해변별 베스트 · 토·일' : '해변별 베스트 타임')),
+      h('div', { fontFamily: SERIF, fontWeight: 900, fontSize: 40 }, ed.weekend ? '전국 TOP 5 · 토·일' : '전국 TOP 5')),
     h('div', { flexDirection: 'column' }, sorted.slice(1, 5).map((r, i) => storyRow(r, i + 2))),
     h('div', { marginTop: 'auto', justifyContent: 'space-between', alignItems: 'baseline', fontSize: 28, color: C.dim },
-      h('div', {}, '전국 43곳 순위는 링크에서'), h('div', { color: C.ink, fontWeight: 700 }, '@swellpress.kr')));
+      h('div', {}, '전체 순위는 링크에서'), h('div', { color: C.ink, fontWeight: 700 }, '@swellpress.kr')));
 }
 export function storyHoliday(date, hol) {
   const t = hol.top, n = hol.next, ed = edition(date);

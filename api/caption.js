@@ -1,6 +1,6 @@
 // GET /api/caption?date=YYYY-MM-DD → { date, caption, image_url, rows }
 // Zapier/텔레그램용. image_url에는 캐시 우회용 v 파라미터 포함.
-import { getForecast, getHoliday, holidayCaption, kstDate, buildCaption } from './_forecast.js';
+import { getEdition, holidayCaption, kstDate, buildCaption } from './_forecast.js';
 
 // Node.js 런타임 (Web 표준 Request/Response 시그니처)
 
@@ -11,7 +11,7 @@ export async function GET(req) {
   try {
     // 캡션은 내일판이라 현재 특보는 넣지 않는다(내일 특보는 알 수 없음).
     const hq = url.searchParams.get('holiday'), force = hq === '1' ? true : hq === '0' ? false : undefined;
-    const [rows, hol] = await Promise.all([getForecast(date), getHoliday(date, { force })]);
+    const { rows, hol } = await getEdition(date, { force });
     const body = {
       date,
       holiday: hol.holiday,

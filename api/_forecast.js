@@ -153,15 +153,15 @@ export function buildCaption(date, rows, warn) {
   const lines = rows.map((r) =>
     r.score == null
       ? `${r.name} — 자료 없음`
-      : `${r.name} ${hh(r.hour, r.dayTag)} · ${f1(r.wave, 'm')} ${f0(r.period, '초')} · ${r.windText}${r.offshore ? ' 오프쇼어' : ''} → ${r.score.toFixed(1)}`
+      : `${r.name}(${r.region}) ${hh(r.hour, r.dayTag)} · ${f1(r.wave, 'm')} ${f0(r.period, '초')} · ${r.windText}${r.offshore ? ' 오프쇼어' : ''} → ${r.score.toFixed(1)}`
   );
-  const tags = '#서핑 #서핑예보 #파도 #양양서핑 #죽도해변 #설악해변 #만리포 #송정해수욕장 #중문색달해변 #swellpress #파도일간지';
+  const tags = '#서핑 #서핑예보 #파도 #양양서핑 #강릉서핑 #부산서핑 #제주서핑 #태안서핑 #swellpress #파도일간지';
   return [
     head,
     '',
     cover,
     '',
-    `— 해변별 베스트 타임${ed.weekend ? ' (토·일)' : ''} —`,
+    `— 전국 TOP 5 · 베스트 타임${ed.weekend ? ' (토·일)' : ''} —`,
     ...lines,
     '',
     '현장 통신원 제보는 프로필 링크에서. 예보가 빗나가면 다음 호에 정정합니다.',
@@ -175,7 +175,7 @@ export function buildCaption(date, rows, warn) {
 export const HOLIDAY_MIN = 4.5;
 const addDay = (ymd, n) => { const [y, m, d] = ymd.split('-').map(Number); return new Date(Date.UTC(y, m - 1, d + n)).toISOString().slice(0, 10); };
 export async function getHoliday(date = kstDate(1), opts = {}) {
-  const nat = await N.load({ force: true, supabase: SUPABASE });
+  const nat = opts.nat || await N.load({ force: true, supabase: SUPABASE });
   const topOf = (dates) => {
     let top = null, rideable = 0;
     for (const { spot, rows } of nat.computed) {
@@ -215,4 +215,28 @@ export function holidayCaption(date, hol) {
     '',
     '#서핑 #서핑예보 #파도 #양양서핑 #겨울서핑 #swellpress #파도일간지',
   ].filter((l, i, a) => !(l === '' && a[i - 1] === '')).join('\n');
+}
+
+/* ===== 발행판: 전국(전체 해변) 기준 상위 n곳으로 카드·캡션 행을 만든다 (12/23~) ===== */
+export async function getEdition(date = kstDate(1), opts = {}) {
+  const nat = await N.load({ force: true, supabase: SUPABASE });
+  const dates = N.dow(date) === 6 ? [date, addDay(date, 1)] : [date];
+  const rows = nat.computed.map(({ spot, rows: hrs, hasProfile }) => {
+    let best = null;
+    for (const dt of dates) { const b = S.bestOfDay(hrs.filter((r) => r.date === dt)); if (b && (!best || b.s > best.s)) best = b; }
+    const key = S.verdictKey(best?.s ?? null);
+    return {
+      spot: spot.name, name: spot.name, region: spot.region, lat: spot.lat, lon: spot.lon, facing: spot.facing,
+      hasProfile, best, hour: best?.hour ?? null,
+      dayTag: best && dates.length > 1 ? N.DOW[N.dow(best.date)] : '',
+      comment: best ? N.comment({ score: best.s, best }) : '',
+      wave: best?.wave ?? null, period: best?.period ?? null, sst: best?.sst ?? null,
+      score: best?.s ?? null, verdict: S.verdict(best?.s ?? null),
+      grade: { key, color: GRADE_COLOR[key], ink: GRADE_INK[key] },
+      relLabel: best?.rel?.label ?? '', offshore: best?.rel?.cls === 'off',
+      windText: best?.wind == null ? '-' : best.wind < 1 ? '무풍' : `${dirName(best.windDir)}풍 ${best.wind.toFixed(0)}m/s`,
+    };
+  }).filter((r) => r.score != null).sort((a, b) => b.score - a.score).slice(0, opts.top || 5);
+  const hol = await getHoliday(date, { force: opts.force, nat });
+  return { rows, hol };
 }
