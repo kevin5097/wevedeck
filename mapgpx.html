@@ -843,9 +843,9 @@ async function shot(){
     let x0=1,x1=0,y0=1,y1=0;const use=[];if(n)for(const w of waves)for(let i=w.a;i<=w.b;i++)use.push(i);else for(let i=0;i<S.n;i+=3)if(S.ok[i])use.push(i);
     for(const i of use){const[a,b]=S.ll(i),x=merc(b),y=mercY(a);x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}
     const perM=1/(40075016.7*Math.cos(S.la0*Math.PI/180)),pad=st?70:48;
-    sc=Math.min((PW-pad*2)/Math.max(x1-x0,1e-9),(PHt-pad*2)/Math.max(y1-y0,1e-9),PW/(430*perM));
+    sc=Math.min((PW-pad*2)/Math.max(x1-x0,1e-9),(PHt-pad*2)/Math.max(y1-y0,1e-9),PW/(560*perM));
     let cx=(x0+x1)/2,cy=(y0+y1)/2;const fx=Math.max(0,(PW-pad*2)/sc-(x1-x0))/2,fy=Math.max(0,(PHt-pad*2)/sc-(y1-y0))/2;
-    if(SH){const a=SH.deg*Math.PI/180;cx+=Math.max(-fx,Math.min(fx,Math.sin(a)*110*perM));cy-=Math.max(-fy,Math.min(fy,Math.cos(a)*110*perM))}
+    if(SH){const a=SH.deg*Math.PI/180;cx+=Math.max(-fx,Math.min(fx,Math.sin(a)*110*perM));cy-=Math.max(-fy,Math.min(fy,Math.cos(a)*160*perM))}
     ox=PX+PW/2-cx*sc;oy=PY+PHt/2-cy*sc;const z=Math.max(3,Math.min(18,Math.round(Math.log2(sc/256)))),N=2**z;ts=sc/N;
     const jobs=[];for(let x=Math.floor((PX-ox)/ts);x*ts+ox<PX+PW;x++)for(let y=Math.floor((PY-oy)/ts);y*ts+oy<PY+PHt;y++)jobs.push(tile(z,((x%N)+N)%N,y).then(m=>({m,x,y})));
     im=await Promise.all(jobs)}
