@@ -26,7 +26,7 @@ create policy "public read confirmed shops" on public.spot_shops
 insert into public.spot_shops (spot, name, instagram, phone, status, source_url, note) values
  ('인구',   '엉클서프양양',        null,            '0507-1468-5504', 'candidate', 'https://www.ktriptips.com/kor/leisure/3072234', '관광공사 정보: 09~21시 연중무휴(2026-04 갱신)'),
  ('기사문', '빅웨이브',            'bigwave_surf',  '0507-1311-3885', 'candidate', null, '관광공사 정보: 09~19시 연중무휴(2026-04 갱신)'),
- ('설악(물치)', '서프호랑',        null,            null,             'candidate', null,      '4계절 운영, 겨울 부츠·장갑 보유 안내'),
+ ('설악',     '서프호랑',        null,            null,             'candidate', null,      '4계절 운영, 겨울 부츠·장갑 보유 안내'),
  ('금진',   '너울서프',            'neoulsurf',     '010-5066-6791',  'candidate', null, '관광공사 정보: 상시 영업 연중무휴(2026-04 갱신)'),
  ('송정',   '서프홀릭 송정 본점',  null,            '051-701-4851',   'candidate', 'https://www.ktriptips.com/kor/leisure/3484039', '관광공사 정보: 08~20시 연중무휴, 후드·장갑·부츠 보유(2026-03 갱신)'),
  ('만리포', '레인보우서프',        'rain_bowsurf',  '0507-1342-3476', 'candidate', 'https://www.ktriptips.com/kor/leisure/3057111', '관광공사 정보: 08~20시 연중무휴(2026-04 갱신)'),
