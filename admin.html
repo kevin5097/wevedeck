@@ -110,6 +110,23 @@ tr.isnew td:first-child{box-shadow:inset 3px 0 var(--accent);padding-left:8px}
   </section>
 
   <section style="margin-top:26px">
+    <h2>라이딩 분석 테스터 <span id="rdMeta">불러오는 중…</span></h2>
+    <dl class="kpis" style="margin-top:0;grid-template-columns:repeat(5,minmax(0,1fr))">
+      <div class="kpi"><dt>방문자 (7일)</dt><dd id="rdV">–</dd><small id="rdVSub"></small></div>
+      <div class="kpi"><dt>분석 실행 (7일)</dt><dd id="rdRun">–</dd><small id="rdRunSub"></small></div>
+      <div class="kpi"><dt>오늘 분석</dt><dd id="rdToday">–</dd><small id="rdTodaySub"></small></div>
+      <div class="kpi"><dt>받은 의견</dt><dd id="rdFb">–</dd><small id="rdFbSub"></small></div>
+      <div class="kpi"><dt>파도 개수 오차</dt><dd id="rdErr">–</dd><small>의견 기준 · 우리 − 실제 평균</small></div>
+    </dl>
+    <div class="cols" style="margin-top:16px;grid-template-columns:1.2fr 1fr">
+      <div><h2 style="font-size:16px">일별 <span>최근 14일 · 방문자 / 분석</span></h2><div id="rdDays"></div></div>
+      <div><h2 style="font-size:16px">유입 경로 <span>7일 · 방문자 기준</span></h2><div id="rdSrc"></div></div>
+    </div>
+    <h2 style="font-size:16px;margin-top:16px">받은 의견 <span>최근 순 · 위치 기록은 동의한 경우만</span></h2>
+    <div id="rdList" style="overflow-x:auto"></div>
+  </section>
+
+  <section style="margin-top:26px">
     <h2>겨울 영업 확인 샵 <span>해변당 1곳 · '확인'만 사이트에 공개 · 30일 지나면 재확인 표시</span></h2>
     <div class="shopform" style="margin-top:12px">
       <label>해변<select id="shSpot"></select></label>
@@ -260,7 +277,8 @@ async function load(){
 async function loadViews(since){
   try{
     const v=await sb(`page_views?select=created_at,path,spot,source,client_id,is_new,mobile&created_at=gte.${since}&order=created_at.desc&limit=10000`);
-    renderViews(v||[]);
+    const isRide=r=>/^\/(rides|mapgpx)/.test(r.path||"");
+    renderViews((v||[]).filter(r=>!isRide(r))); renderRides((v||[]).filter(isRide));
   }catch(e){
     const missing=/PGRST205|42P01|does not exist|Could not find/.test(e.message);
     $("pvMeta").textContent=missing?"기록 테이블이 아직 없습니다":"읽기 실패";
@@ -268,6 +286,33 @@ async function loadViews(since){
   }
 }
 const SRC_LABEL={direct:"직접 입력·북마크",internal:"사이트 내부",instagram:"인스타그램",ig:"인스타그램(프로필 링크)",ig_story:"인스타 스토리",ig_post:"인스타 게시물",kakaotalk:"카카오톡",facebook:"페이스북",telegram:"텔레그램"};
+async function renderRides(v){
+  const now=Date.now(), today=dayKey(now), d7=r=>now-new Date(r.created_at)<7*864e5;
+  const uniq=a=>new Set(a.map(r=>r.client_id)).size;
+  const views=v.filter(r=>!/\/run$/.test(r.path)), runs=v.filter(r=>/\/run$/.test(r.path)&&r.spot!=="demo"), demos=v.filter(r=>/\/run$/.test(r.path)&&r.spot==="demo");
+  const v7=views.filter(d7), r7=runs.filter(d7);
+  $("rdV").textContent=uniq(v7); $("rdVSub").textContent=`영문 ${uniq(v7.filter(r=>r.path.startsWith("/rides")))} · 한국어 ${uniq(v7.filter(r=>r.path.startsWith("/mapgpx")))}`;
+  $("rdRun").textContent=r7.length; $("rdRunSub").textContent=`실행한 사람 ${uniq(r7)} · 예시 파일 ${demos.filter(d7).length}회`;
+  const rt=runs.filter(r=>dayKey(r.created_at)===today);
+  $("rdToday").textContent=rt.length;
+  const kinds={}; r7.forEach(r=>kinds[r.spot||"?"]=(kinds[r.spot||"?"]||0)+1);
+  $("rdTodaySub").textContent=Object.entries(kinds).map(([k,n])=>`${k} ${n}`).join(" · ")||"7일 파일 형식 없음";
+  const days=[]; for(let i=13;i>=0;i--){const k=dayKey(now-i*864e5); days.push([k,uniq(views.filter(r=>dayKey(r.created_at)===k)),runs.filter(r=>dayKey(r.created_at)===k).length]);}
+  const mx=Math.max(1,...days.map(d=>Math.max(d[1],d[2])));
+  $("rdDays").innerHTML=days.map(([k,a,b])=>`<div style="display:grid;grid-template-columns:48px 1fr 1fr;gap:8px;align-items:center;font-size:12px;font-variant-numeric:tabular-nums"><span class="muted">${k.slice(5)}</span><span><i style="display:inline-block;height:8px;width:${a/mx*100}%;background:#141210;vertical-align:middle"></i> ${a||""}</span><span><i style="display:inline-block;height:8px;width:${b/mx*100}%;background:#c23b22;vertical-align:middle"></i> ${b||""}</span></div>`).join("")+'<p class="muted" style="font-size:12px;margin-top:4px">검정 방문자 · 빨강 분석 실행</p>';
+  const first={}; [...v7].reverse().forEach(r=>{if(r.source!=="internal"&&!first[r.client_id])first[r.client_id]=r.source});
+  const sc={}; Object.values(first).forEach(x=>sc[x]=(sc[x]||0)+1);
+  $("rdSrc").innerHTML=Object.entries(sc).sort((a,b)=>b[1]-a[1]).slice(0,8).map(([k,n])=>`<div style="display:flex;justify-content:space-between;font-size:13px;padding:4px 0;border-bottom:1px solid #cfc8ba"><span>${esc(SRC_LABEL[k]||k)}</span><b>${n}</b></div>`).join("")||'<p class="muted" style="font-size:13px">아직 없음</p>';
+  try{
+    const r=await fetch("/api/ride-feedback?admin=1"); const j=await r.json();
+    if(!j.ok){ $("rdMeta").textContent=j.reason==="auth"?"의견 목록은 로그인 후 보입니다":"의견을 읽지 못했습니다"; $("rdFb").textContent="–"; return; }
+    const fb=j.rows; $("rdMeta").textContent=`페이지 /rides(영문) · /mapgpx.html(한국어)`;
+    $("rdFb").textContent=fb.length; $("rdFbSub").textContent=`7일 ${fb.filter(d7).length}건 · 위치 기록 ${fb.filter(x=>x.has_track).length}건`;
+    const diffs=fb.map(x=>x.ours-x.actual); const avg=diffs.length?diffs.reduce((a,b)=>a+b,0)/diffs.length:null;
+    $("rdErr").textContent=avg==null?"–":(avg>0?"+":"")+avg.toFixed(1);
+    $("rdList").innerHTML=fb.length?`<table class="tbl" style="width:100%;font-size:13px;border-collapse:collapse"><thead><tr>${["받은 시각","언어","기기","실제","시계","우리","차이","형식","메모","위치"].map(h=>`<th style="text-align:left;padding:6px 8px 6px 0;border-bottom:2px solid #141210;white-space:nowrap">${h}</th>`).join("")}</tr></thead><tbody>${fb.slice(0,50).map(x=>{const d=x.ours-x.actual;return `<tr>${[kst(x.created_at),x.lang==="en"?"영문":"한국어",esc(x.device||"–"),x.actual,x.watch_count??"–",x.ours,`<b style="color:${d===0?"#141210":"#c23b22"}">${d>0?"+":""}${d}</b>`,esc((x.params&&x.params.kind)||"–"),esc(x.note||""),x.has_track?"있음":""].map(c=>`<td style="padding:6px 8px 6px 0;border-bottom:1px solid #cfc8ba;vertical-align:top">${c}</td>`).join("")}</tr>`}).join("")}</tbody></table>`:'<p class="muted" style="font-size:13px">아직 받은 의견이 없습니다</p>';
+  }catch(e){ $("rdMeta").textContent="의견을 읽지 못했습니다"; }
+}
 function renderViews(v){
   const now=Date.now(),today=dayKey(now);
   const uniq=a=>new Set(a.map(r=>r.client_id)).size;

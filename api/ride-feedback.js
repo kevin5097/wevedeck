@@ -37,7 +37,24 @@ export function cleanRow(b) {
     params: { on: num(p.on), dur: num(p.dur), dist: num(p.dist), dir: !!p.dir, step: num(p.step), kind: text(p.kind, 8) }, track };
 }
 
-export async function GET() {
+import { createHmac, timingSafeEqual } from 'node:crypto';
+const ADMIN_HASH = '8c37fb890291d02f01fc192aa8463008293a808ff7b1c33a9e6c711830cc1a63';
+function adminOk(req) {
+  if (!process.env.SUPABASE_SERVICE_KEY) return false;
+  const m = (req.headers.get('cookie') || '').match(/(?:^|;\s*)sp_admin=(\d{1,12})\.([\w-]{43})(?:;|$)/);
+  if (!m || +m[1] <= Date.now() / 1000) return false;
+  const sig = createHmac('sha256', `${process.env.SUPABASE_SERVICE_KEY}:${ADMIN_HASH}`).update(`sp_admin:${m[1]}`).digest('base64url');
+  return timingSafeEqual(Buffer.from(m[2]), Buffer.from(sig));
+}
+export async function GET(req) {
+  // 관리자 페이지용 목록(?admin=1, 로그인 쿠키 필요). 위치 기록은 있는지 여부만 돌려준다.
+  if (req && new URL(req.url).searchParams.has('admin')) {
+    if (!adminOk(req)) return json({ ok: false, reason: 'auth' }, 401);
+    try {
+      const rows = await sb('ride_feedback?select=id,created_at,lang,actual,watch_count,ours,device,note,params,t0:track->s->>0&order=created_at.desc&limit=200');
+      return json({ ok: true, rows: rows.map(({ t0, ...r }) => ({ ...r, has_track: t0 != null })) });
+    } catch { return json({ ok: false, reason: 'error' }, 500); }
+  }
   try { await sb('ride_feedback?select=id&limit=1'); return json({ ready: true }); } catch { return json({ ready: false }); }
 }
 export async function POST(req) {

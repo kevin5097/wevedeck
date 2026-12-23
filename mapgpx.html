@@ -632,6 +632,7 @@ function spot(){
   return b&&b.d<=3?b:null;
 }
 function show(f){
+  try{if(window.WAVETRACK)WAVETRACK.event("/mapgpx/run",f.demo?"demo":(f.kind||"file"))}catch(e){}
   S=RIDE.prepare(f.pts);HB=RIDE.heart(f.hrs,S);F=f;manual.clear();sel=-1;tz=f.demo?32400:-new Date().getTimezoneOffset()*60;$("truth").value=f.truth??"";["fa","fw","fc"].forEach(k=>$(k).value="");$("ft").checked=false;
   C=null;SH=EL=SEA=null;setPhoto(null);cur="card";PICKED.clear();PICKED.add("card");const sp=spot();$("place").value=sp?sp.name:"";
   if(location.hash!=="#card")location.hash="#card";setShore();syncOpt();update(true);view();cond(++runId);land(runId);
@@ -1098,5 +1099,6 @@ $("fa").oninput=()=>{$("truth").value=$("fa").value;truth()};
 let rz;addEventListener("resize",()=>{clearTimeout(rz);rz=setTimeout(()=>S&&!$("res").hidden&&chart(),150)});
 })();
 </script>
+<script src="/track.js" defer></script>
 </body>
 </html>

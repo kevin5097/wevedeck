@@ -44,6 +44,14 @@
         headers:{apikey:KEY,"Content-Type":"application/json",Prefer:"return=minimal"},body:body}).catch(function(){});
     }catch(e){}
   }
-  window.WAVETRACK={view:send};
+  // 화면 안의 동작(예: 라이딩 분석 실행)을 경로처럼 남긴다. 위치·파일 내용은 보내지 않는다.
+  function ev(path, detail){
+    if(skip()) return;
+    try{
+      fetch(URL_,{method:"POST",keepalive:true,headers:{apikey:KEY,"Content-Type":"application/json",Prefer:"return=minimal"},
+        body:JSON.stringify({path:String(path).slice(0,40),spot:detail?String(detail).slice(0,40):null,source:source(),client_id:cid(),is_new:false,mobile:/Mobi|Android|iPhone/i.test(navigator.userAgent)})}).catch(function(){});
+    }catch(e){}
+  }
+  window.WAVETRACK={view:send,event:ev};
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",function(){send(null)}); else send(null);
 })();
