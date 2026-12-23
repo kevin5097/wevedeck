@@ -12,7 +12,7 @@ const S = globalThis.WAVESCORE, N = globalThis.WAVENATIONAL, SPOTS = globalThis.
 const SB_URL = 'https://lgrgsvoxdzzbbrxbnalx.supabase.co';
 const SB_PUB = 'sb_publishable_2-T72SgnioMi0y3UJ2gaEQ_urpoAq-Q';
 const ADMIN_HASH = '8c37fb890291d02f01fc192aa8463008293a808ff7b1c33a9e6c711830cc1a63';
-const BUOY_KM = 25;
+const BUOY_KM = 15;
 
 const json = (b, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' } });
 const km = (a1, o1, a2, o2) => { const r = Math.PI / 180, x = Math.sin((a2 - a1) * r / 2) ** 2 + Math.cos(a1 * r) * Math.cos(a2 * r) * Math.sin((o2 - o1) * r / 2) ** 2; return 12742 * Math.asin(Math.sqrt(x)); };
