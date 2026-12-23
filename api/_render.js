@@ -87,3 +87,61 @@ export function holidayTree(date, hol) {
         h('div', {}, '예보가 바뀌면 다음 호에서 바로 알려드립니다'),
         h('div', { color: C.ink, fontWeight: 700, fontSize: 26 }, '@swellpress.kr'))));
 }
+
+// ===== 인스타 스토리판 (1080x1920) — 위 220px·아래 340px은 인스타 UI·링크 스티커 자리로 비운다 =====
+function storyRow(r, rank) {
+  return h('div', { alignItems: 'center', padding: '22px 0', borderBottom: `2px solid ${C.rule}` },
+    h('div', { width: 70, fontFamily: SERIF, fontWeight: 700, fontSize: 38, color: '#6f685d' }, String(rank).padStart(2, '0')),
+    h('div', { flexDirection: 'column', width: 560 },
+      h('div', { alignItems: 'baseline' },
+        h('div', { fontSize: 50, fontWeight: 700 }, r.name),
+        h('div', { fontSize: 28, color: C.dim, marginLeft: 12 }, r.region)),
+      h('div', { fontSize: 28, color: C.dim, marginTop: 4 }, r.score == null ? '자료 없음' : `${hh(r.hour, r.dayTag)} · ${f1(r.wave, 'm')} · ${f0(r.period, '초')}`)),
+    h('div', { flexDirection: 'column', alignItems: 'flex-end', marginLeft: 'auto' },
+      h('div', { fontFamily: SERIF, fontWeight: 900, fontSize: 72, lineHeight: 1, color: r.grade.key === 'great' ? C.accent : C.ink }, r.score == null ? '–' : r.score.toFixed(1)),
+      h('div', { fontSize: 24, fontWeight: 700, marginTop: 6 }, r.verdict)));
+}
+function storyFrame(date, ...body) {
+  const { short } = dateLabel(date), ed = edition(date);
+  return h('div', { width: 1080, height: 1920, padding: '220px 72px 340px', background: C.paper, fontFamily: SANS, color: C.ink },
+    h('div', { width: 936, height: 1360, flexDirection: 'column' },
+      h('div', { justifyContent: 'space-between', fontSize: 26, color: C.dim }, h('div', {}, `국내 파도 일간지 · ${ed.label}`), h('div', {}, `${short}${ed.weekend ? ' 주말판' : ''}`)),
+      h('div', { borderTop: `6px solid ${C.ink}`, borderBottom: `2px solid ${C.ink}`, padding: '14px 0 10px', marginTop: 12 },
+        h('div', { fontFamily: SERIF, fontWeight: 900, fontSize: 104, lineHeight: 1 }, 'SWELLPRESS')),
+      ...body));
+}
+export function storyTree(date, rows) {
+  const sorted = [...rows].sort((a, b) => (b.score ?? -1) - (a.score ?? -1));
+  const best = sorted[0], ed = edition(date), extra = isExtra(best);
+  return storyFrame(date,
+    best && best.score != null ? h('div', { flexDirection: 'column', marginTop: 48 },
+      h('div', { fontSize: 28, color: C.accent, fontWeight: 700 }, extra ? '호외 · 큰 파도 소식' : `커버 스토리 · ${ed.weekend ? '주말' : '내일'} 1위`),
+      h('div', { fontSize: 32, color: C.dim, marginTop: 20 }, best.region),
+      h('div', { alignItems: 'flex-end', justifyContent: 'space-between' },
+        h('div', { fontFamily: SERIF, fontWeight: 900, fontSize: 150, lineHeight: 1.05 }, best.name),
+        h('div', { fontFamily: SERIF, fontWeight: 900, fontSize: 170, lineHeight: 0.9, color: C.accent }, best.score.toFixed(1))),
+      h('div', { fontSize: 32, fontWeight: 700, marginTop: 8, justifyContent: 'flex-end' }, best.verdict),
+      h('div', { fontFamily: SERIF, fontWeight: 700, fontSize: 34, lineHeight: 1.5, marginTop: 20 }, `${best.dayTag ? best.dayTag + '요일 ' : ''}${best.comment}`)) : null,
+    h('div', { borderBottom: `3px solid ${C.ink}`, marginTop: 44, paddingBottom: 8 },
+      h('div', { fontFamily: SERIF, fontWeight: 900, fontSize: 40 }, ed.weekend ? '해변별 베스트 · 토·일' : '해변별 베스트 타임')),
+    h('div', { flexDirection: 'column' }, sorted.slice(1, 5).map((r, i) => storyRow(r, i + 2))),
+    h('div', { marginTop: 'auto', justifyContent: 'space-between', alignItems: 'baseline', fontSize: 28, color: C.dim },
+      h('div', {}, '전국 43곳 순위는 링크에서'), h('div', { color: C.ink, fontWeight: 700 }, '@swellpress.kr')));
+}
+export function storyHoliday(date, hol) {
+  const t = hol.top, n = hol.next, ed = edition(date);
+  return storyFrame(date,
+    h('div', { fontSize: 28, color: C.accent, fontWeight: 700, marginTop: 72 }, '알림 · 휴간'),
+    h('div', { fontFamily: SERIF, fontWeight: 900, fontSize: 220, lineHeight: 1, marginTop: 16 }, '휴간'),
+    h('div', { fontFamily: SERIF, fontWeight: 700, fontSize: 46, lineHeight: 1.45, marginTop: 32 }, `${ed.weekend ? '이번 주말' : '내일'}은 바다가 쉬는 날입니다.`),
+    h('div', { fontSize: 32, lineHeight: 1.6, marginTop: 12 }, `전국 ${hol.total}개 해변 가운데 탈 만한 곳이 없어 한 호 쉬어 갑니다.`),
+    h('div', { flexDirection: 'column', borderTop: `3px solid ${C.ink}`, marginTop: 64, paddingTop: 24 },
+      h('div', { fontSize: 26, color: C.dim }, '전국 최고'),
+      h('div', { alignItems: 'baseline', marginTop: 4 },
+        h('div', { fontFamily: SERIF, fontWeight: 900, fontSize: 96 }, t ? t.score.toFixed(1) : '–'),
+        h('div', { fontSize: 32, marginLeft: 20 }, t ? `${t.name} · ${f1(t.wave, 'm')}` : ''))),
+    h('div', { flexDirection: 'column', borderTop: `2px solid ${C.rule}`, marginTop: 32, paddingTop: 24 },
+      h('div', { fontFamily: SERIF, fontWeight: 900, fontSize: 40 }, '다음 파도'),
+      h('div', { fontSize: 34, lineHeight: 1.55, marginTop: 10 }, n ? `${dateLabel(n.date).short} ${n.name}(${n.region}) ${n.score.toFixed(1)}점 예상` : '예보 범위(3일) 안에는 아직 보이지 않습니다.')),
+    h('div', { marginTop: 'auto', justifyContent: 'flex-end', fontSize: 28, color: C.ink, fontWeight: 700 }, '@swellpress.kr'));
+}
