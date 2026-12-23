@@ -1,0 +1,1102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<link rel="icon" href="/favicon.ico?v=2" sizes="32x32">
+<link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">
+<title>Surf ride analysis (beta) | SWELLPRESS</title>
+<meta name="description" content="Upload a GPX or FIT file from your watch to find every wave you rode, with a shareable card and wave-by-wave stats.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@700;900&family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+:root{--paper:#f3efe6;--ink:#141210;--accent:#c23b22;--land:#e7e1d4;--dim:#5f594f;--grid:#cfc8ba;--white:#fff;--foam:#a9c4c2;--trail:#d5ddd6;--ink2:#35302a;--err:#a02d18;--tile:#17494b;--sp1:#f6e3bf;--sp2:#ffb25e;--sp3:#ff4b2e;--bar:#8c8477;--deep:#0f4a4d;--mist:#e3ecec;--sh1:rgba(8,34,38,.78);--sh2:rgba(8,34,38,.45);--sh3:rgba(8,34,38,.72);--sh4:rgba(8,34,38,.4);--sh5:rgba(8,34,38,.1);--sh0:rgba(8,34,38,0);--glass:rgba(255,255,255,.16);--drop:rgba(8,24,28,.4);--sea:#12383b;--long:#ff5a3c;--fast:#ffd23f;--sans:'IBM Plex Sans KR',-apple-system,'Apple SD Gothic Neo',sans-serif;--serif:'Noto Serif KR',serif}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+html{overflow-x:clip}
+body{background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.6;overflow-x:clip;word-break:keep-all;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.wrap{max-width:1080px;margin:0 auto;padding:24px 20px 56px}
+.mast{display:flex;align-items:center;gap:12px;border-top:2px solid var(--ink);border-bottom:1px solid var(--ink);padding:4px 0}
+.mast h1{font-family:var(--serif);font-weight:900;font-size:32px;line-height:1}
+.mast h1 a{color:inherit;text-decoration:none;display:flex;align-items:center;min-height:44px}
+.ub{border:0;background:none;text-decoration:underline;padding:0}.lk{margin-left:auto;display:flex;gap:16px}
+.mast .back{font-size:13px;color:inherit;min-height:44px;display:flex;align-items:center;white-space:nowrap}
+h2{font-family:var(--serif);font-weight:900;font-size:24px;line-height:1.4;text-wrap:balance}
+h3{font-family:var(--serif);font-weight:900;font-size:20px;border-bottom:2px solid var(--ink);padding-bottom:8px}
+.dim{color:var(--dim);font-size:13px}
+a.btn.main{color:var(--paper)}
+.btn{min-height:44px;padding:0 20px;border:1px solid var(--ink);background:transparent;font-weight:500;font-size:14px;transition:background-color .15s}
+.btn:hover{background:var(--land)}
+.btn:active,.tog button:active,.nav:active{transform:translateY(1px)}
+.btn:disabled{background:var(--land);border-color:var(--grid);color:var(--dim);cursor:default}
+.btn.main{background:var(--ink);color:var(--paper)}
+.btn.main:hover{background:var(--ink2)}
+.msg{margin-top:12px;font-size:14px}
+.msg:empty{display:none}
+.msg.err{color:var(--err);font-weight:500}
+.sum{display:grid;grid-template-columns:minmax(180px,1.3fr);grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);border-bottom:1px solid var(--ink);margin-top:16px}
+.sum>div{padding:12px 16px;border-left:1px solid var(--grid)}
+.sum>div:first-child{padding-left:0;border:0}
+.sum dt{font-size:13px;color:var(--dim)}
+.sum dd{font-size:20px;font-weight:600;line-height:1.4}
+.sum .big{font-family:var(--serif);font-weight:900;font-size:48px;line-height:1.1;color:var(--accent)}
+.truth{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:12px 0;border-bottom:1px solid var(--grid);font-size:14px}
+.truth input{width:72px;height:44px;border:1px solid var(--ink);background:transparent;text-align:center}
+.cols{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:32px 28px;margin-top:32px}
+#map{height:440px;margin-top:12px;background:var(--land);z-index:0}
+.leaflet-container{font:inherit}
+.num{background:var(--ink);color:var(--white);border:1px solid var(--white);font-size:12px;font-weight:600;line-height:20px;text-align:center;border-radius:50%}
+.recs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-bottom:1px solid var(--ink)}
+.facts>div+div{border-left:1px solid var(--grid);padding-left:16px!important}
+.recs button{display:grid;grid-template-columns:88px minmax(0,1fr);gap:0 16px;align-items:center;text-align:left;border:0;background:none;padding:16px 16px 16px 0}
+.recs button+button{border-left:1px solid var(--grid);padding-left:16px}
+.recs button:hover .who{color:var(--accent)}
+.recs svg{grid-row:1/4;width:88px;height:88px;background:var(--tile)}
+.recs .k{font-size:13px;color:var(--dim);align-self:end}
+.recs .who{font-family:var(--serif);font-weight:900;font-size:22px;line-height:1.3}
+.recs .val{font-size:14px;align-self:start}
+.recs .val b{font-weight:600;color:var(--accent)}
+.spd{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--dim);margin-top:8px}
+.spd i{flex:0 1 140px;height:6px;background:linear-gradient(90deg,var(--sp1),var(--sp2),var(--sp3))}
+.view{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:8px;align-items:center;margin-top:12px;border-top:1px solid var(--ink);border-bottom:1px solid var(--ink);padding:12px 0;touch-action:pan-y}
+.nav{width:44px;height:44px;border:1px solid var(--ink);background:none;display:grid;place-items:center}
+.nav:hover{background:var(--land)}
+.nav svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+#one{text-align:center;min-height:92px}
+#one .t{font-family:var(--serif);font-weight:900;font-size:22px;line-height:1.4}
+#one .t small{font-family:var(--sans);font-weight:400;font-size:13px;color:var(--dim)}
+#one dl{display:flex;justify-content:center;gap:4px 20px;flex-wrap:wrap;margin-top:4px}
+#one dt{font-size:12px;color:var(--dim)}#one dd{font-weight:600;font-size:15px}#one dd small{font-weight:400;font-size:12px;color:var(--dim)}
+.bdg{display:inline-block;font-size:12px;font-weight:600;color:var(--accent);border:1px solid var(--accent);padding:0 4px;line-height:18px;margin-left:4px;white-space:nowrap}
+.bdg.b_dist,.num.b_dist,.sw.b_dist{background:var(--long);border-color:var(--long);color:var(--ink)}
+.bdg.b_max,.num.b_max,.sw.b_max{background:var(--fast);border-color:var(--fast);color:var(--ink)}
+.bdg.b_dur{border-color:var(--ink);color:var(--ink)}
+.sw{display:inline-block;width:12px;height:12px;margin-right:4px;vertical-align:-1px;border:1px solid var(--ink)}
+.all{border:0;background:none;font-size:13px;text-decoration:underline;text-underline-offset:3px;color:var(--dim);min-height:32px}
+.ctl{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center;margin-top:12px}
+.ctl .tog{flex:1 1 220px;max-width:none}
+.ctl .ck{display:flex;gap:8px;align-items:center;min-height:44px;font-size:14px}
+.ctl .ck input{width:20px;height:20px;accent-color:var(--ink)}
+.waves{list-style:none;max-height:560px;overflow:auto;margin-top:8px}
+.waves li{display:grid;grid-template-columns:28px minmax(0,1fr) 48px;gap:8px;align-items:center;border-bottom:1px solid var(--grid)}
+.waves .n{font-family:var(--serif);font-weight:900;font-size:18px;text-align:center}
+.waves .go{display:block;width:100%;text-align:left;background:none;border:0;padding:8px 0;min-height:52px}
+.waves .ln{display:flex;justify-content:space-between;gap:8px;font-size:14px}
+.waves .ln small{font-size:12px;color:var(--dim)}
+.waves .ln b{font-weight:600;white-space:nowrap}
+.waves .bar{display:block;height:6px;background:var(--land);margin-top:4px}
+.waves .bar i{display:block;height:100%;background:var(--bar)}
+.waves .top .bar i{background:var(--accent)}.waves .top .ln b{color:var(--accent)}
+.waves .go:hover .ln small{color:var(--ink)}
+.waves .tg{min-height:44px;border:0;background:none;font-size:13px;text-decoration:underline;text-underline-offset:3px;color:var(--dim)}
+.waves .off .ln b{color:var(--dim);font-weight:400;text-decoration:line-through}
+.waves .sel{background:var(--land)}.waves .sel .bar{background:var(--grid)}
+.hero{position:relative;margin:0 calc(50% - 50vw);padding:0 calc(50vw - 50%);background:var(--deep);color:var(--white);overflow:hidden}
+.hero .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 40%}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,var(--sh1),var(--sh2) 45%,var(--sh0) 75%)}
+.hero.over{outline:4px solid var(--accent);outline-offset:-4px}
+.hin{position:relative;z-index:1;padding:56px 0;min-height:clamp(480px,calc(100svh - 148px),760px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,560px);gap:32px;align-items:center}
+.hero h2{font-size:clamp(28px,3.9vw,42px);line-height:1.25;letter-spacing:-.01em}
+.htx>p{max-width:36ch;margin-top:16px;font-size:16px}
+.htx .row{margin-top:24px}
+.htx .sm{font-size:13px;max-width:44ch;color:var(--mist)}
+.hero .btn{min-height:48px;border-color:var(--white);color:var(--white)}
+.hero .btn:hover{background:var(--glass)}
+.hero .btn.main{background:var(--paper);border-color:var(--paper);color:var(--ink);font-weight:600}
+.hero .btn.main:hover{background:var(--white)}
+.hero :focus-visible{outline-color:var(--white)}
+.hcd{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.hcd img{display:block;width:100%;height:auto;box-shadow:0 8px 28px var(--drop)}
+.see{margin:0 calc(50% - 50vw);padding:56px calc(50vw - 50%);background:var(--sea);color:var(--paper);display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:32px;align-items:center}
+.see p{font-size:16px}
+.see h3{border:0;padding:0;font-size:clamp(56px,8vw,88px);line-height:1.2;letter-spacing:-.02em;white-space:nowrap}
+.see .q{margin-top:8px}
+.see dl{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px}
+.see dt{font-size:14px}.see dd{font-size:14px;color:var(--foam)}
+.see dd b{display:block;font-family:var(--serif);font-weight:900;font-size:36px;line-height:1.4;color:var(--paper)}
+.see .lo b{color:var(--long)}.see .fa b{color:var(--fast)}
+.see .ex{grid-column:1/-1;font-size:13px;color:var(--foam)}
+.see .btn{border-color:var(--paper)}.see .btn.main{background:var(--paper);color:var(--ink);font-weight:600}.see .btn:hover{background:var(--glass)}.see .btn.main:hover{background:var(--white)}.see :focus-visible{outline-color:var(--paper)}
+.fan svg{display:block;width:100%;height:auto;font-family:var(--sans)}
+.fan .ot{fill:var(--trail)}.fan .st{fill:var(--white)}
+.fan svg .lo{fill:var(--long)}.fan svg .fa{fill:var(--fast)}
+.how{margin-top:56px}
+.howh{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between;border-bottom:2px solid var(--ink);padding-bottom:12px}
+.howh h3{border:0;padding:0;font-size:24px}
+.howh .tog{width:264px}
+.tog button[aria-selected="true"]{background:var(--ink);color:var(--paper);font-weight:600}
+.steps{counter-reset:n;display:grid;grid-template-columns:calc((100% - 80px)*.6 + 32px) minmax(0,1fr);gap:32px;margin-top:24px}
+.steps ol{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px 16px;margin-top:12px}
+.steps>div+div ol{grid-template-columns:repeat(2,minmax(0,1fr))}
+.gt{font-size:16px;font-weight:600;border-bottom:1px solid var(--ink);padding-bottom:8px}
+.steps li{counter-increment:n}
+.pic{position:relative;background:var(--land);overflow:hidden}
+.pic svg{display:block;width:100%;font-family:var(--sans)}
+.pic::before{content:counter(n);position:absolute;left:8px;top:4px;font-family:var(--serif);font-weight:900;font-size:24px;line-height:1.3;color:var(--accent)}
+.steps h5{font-size:16px;font-weight:600;line-height:1.4;margin-top:12px}
+.steps p{font-size:14px;color:var(--dim);margin-top:4px}
+.tip{display:grid;grid-template-columns:1fr 1fr;gap:8px 32px;margin-top:32px;padding:16px 0;border-top:1px solid var(--ink);border-bottom:1px solid var(--grid);font-size:14px;color:var(--dim)}
+.tip b{color:var(--ink);font-weight:600}
+.crd{font-size:12px;color:var(--dim);margin-top:12px}
+section.sec{margin-top:32px}
+.fb{margin-top:56px;border-top:2px solid var(--ink);padding-top:24px;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:24px 32px}
+.fb h3{border:0;padding:0;font-size:24px;line-height:1.4}
+.fb p{max-width:44ch}.fb h3+p{margin-top:8px;font-size:16px}
+.fbn{margin-top:16px;font-size:14px;color:var(--dim)}.fbn b{display:block;font-family:var(--serif);font-weight:900;font-size:36px;line-height:1.3;color:var(--ink)}
+.fb form{display:grid;gap:16px}.fb label{font-size:14px;font-weight:500}
+.fb input:not([type=checkbox]),.fb textarea{display:block;width:100%;margin-top:4px;min-height:44px;border:1px solid var(--ink);background:transparent;padding:8px 12px;font:inherit;font-size:16px;font-weight:400;color:inherit;border-radius:0;resize:vertical}
+.fbr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:end}
+.fb .ck{display:flex;gap:12px;align-items:flex-start;min-height:44px}.fb .ck input{flex:none;width:20px;height:20px;margin-top:2px;accent-color:var(--ink)}.fb .ck small{display:block;font-size:13px;font-weight:400;color:var(--dim)}
+.fb .row,.fb .msg{margin-top:0}
+.shot{display:grid;grid-template-columns:minmax(0,480px) minmax(0,1fr);gap:24px 40px;margin-top:24px;align-items:start}
+.shot canvas{display:block;width:100%;height:auto;background:var(--land)}
+.side h2{margin-bottom:4px}
+.fld{margin-top:20px;font-size:14px}
+.fld>label,.fld>span{display:block;margin-bottom:4px}
+.fld input.rng{width:100%;max-width:320px;height:32px;border:0;padding:0;accent-color:var(--accent)}
+.shot canvas.mv{cursor:grab}
+.fld input:not(.rng){width:100%;max-width:320px;height:44px;border:1px solid var(--ink);background:transparent;padding:0 12px}
+.tog{display:flex;border:1px solid var(--ink);max-width:320px}
+.tog button{flex:1;min-height:44px;border:0;background:transparent;font-size:14px;color:var(--dim)}
+.tog button+button{border-left:1px solid var(--ink)}
+.tog button[aria-pressed="true"]{background:var(--ink);color:var(--paper);font-weight:600}
+.back2{display:inline-flex;align-items:center;min-height:44px;font-size:14px;color:inherit;text-underline-offset:3px}
+.leaflet-container .leaflet-control-attribution{font-size:11px}
+#chart,#hchart{margin-top:12px;overflow:hidden}
+#chart svg,#hchart svg{display:block;width:100%}
+.lead{font-size:16px;font-weight:600;margin-top:12px}.lead:empty{display:none}
+.bud{display:grid;grid-template-columns:104px minmax(0,1fr);gap:4px 16px;padding:12px 0;border-bottom:1px solid var(--grid);align-items:center}
+.bud b{font-weight:600;font-size:14px}.bud small{display:block;font-size:12px;font-weight:400;color:var(--dim)}
+.bud .bb{display:flex;height:24px;gap:2px}.bud .bb i{display:block;min-width:2px}
+.bud .bv{grid-column:2;display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px}.bud .bv span:not(.nb)::before{content:"";display:inline-block;width:12px;height:12px;margin-right:4px;vertical-align:-1px;background:var(--c)}
+.notes{list-style:none;margin-top:8px}.notes li{padding:8px 0;border-bottom:1px solid var(--grid);font-size:16px}.notes li b{font-weight:600;color:var(--accent)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px 28px;margin-top:32px}
+.hd{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center;justify-content:space-between;margin-top:12px;font-size:14px}.hd .tog{width:200px}
+.cmp{width:100%;border-collapse:collapse;margin-top:12px;font-size:14px}.cmp th,.cmp td{padding:8px 0 8px 12px;border-bottom:1px solid var(--grid);text-align:right;font-weight:600}
+.cmp th:first-child,.cmp td:first-child{text-align:left;padding-left:0;font-weight:400;color:var(--dim)}.cmp thead th{border-bottom-color:var(--ink)}.cmp thead small{display:block;font-size:12px;font-weight:400;color:var(--dim)}
+.zb{display:flex;gap:2px;height:28px;margin-top:16px}.zb i{display:block;min-width:2px}
+.zl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:8px;font-size:13px}.zl b{display:block;font-size:18px;font-weight:600}.zl span::before{content:"";display:block;width:12px;height:12px;background:var(--c);margin-bottom:4px}
+.tw{overflow-x:auto;margin-top:12px;max-height:520px;overflow-y:auto}.full{border-collapse:collapse;width:100%;min-width:720px;font-size:14px}
+.full th,.full td{padding:8px 0 8px 12px;text-align:right;border-bottom:1px solid var(--grid);white-space:nowrap}.full th{position:sticky;top:0;background:var(--paper);font-weight:500;font-size:13px;color:var(--dim);border-bottom-color:var(--ink)}
+.full th:first-child,.full td:first-child{padding-left:4px;text-align:left}.full tbody tr{cursor:pointer}.full tbody tr:hover{background:var(--land)}.full td.hi{font-weight:600;color:var(--accent)}
+.strip{list-style:none;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(70px,1fr);gap:8px;overflow-x:auto;margin-top:12px;padding:2px 2px 8px}
+.strip button{display:block;width:100%;padding:0;border:1px solid var(--grid);background:none}.strip button[aria-pressed="true"]{outline:2px solid var(--ink);outline-offset:-1px}
+.shot .strip canvas{width:100%;height:auto}.strip label{display:flex;gap:4px;align-items:center;min-height:44px;font-size:13px;line-height:1.3}.strip input{flex:none;width:20px;height:20px;accent-color:var(--ink)}
+#one .hr{border-top:1px solid var(--grid);margin:8px auto 0;padding-top:4px;max-width:420px}
+.leg{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12px;color:var(--dim);margin-top:4px}
+.leg i{display:inline-block;width:12px;height:12px;margin-right:4px;vertical-align:-1px}
+.cond{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));border-bottom:1px solid var(--grid)}
+.cond>div{padding:12px 12px 12px 0}
+.facts .dim{font-size:12px}
+.cond dt{font-size:13px;color:var(--dim)}.cond dd{font-size:18px;font-weight:600}
+.tune{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px 28px;margin-top:16px}
+.tune label{display:block;font-size:14px}
+.tune output{float:right;font-weight:600}
+.tune input[type=range]{width:100%;height:32px;accent-color:var(--accent)}
+.tune .ck{display:flex;gap:8px;align-items:center;min-height:44px}
+.tune .ck input{width:20px;height:20px;accent-color:var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.note{margin-top:32px;border-top:1px solid var(--ink);padding-top:12px;font-size:12px;color:var(--dim);max-width:80ch}
+@media(min-width:761px) and (max-width:960px){.steps{grid-template-columns:minmax(0,1fr)}.steps>div+div ol{grid-template-columns:repeat(3,minmax(0,1fr))}.hin{grid-template-columns:minmax(0,1fr) minmax(0,400px)}}
+@media(max-width:760px){.fb{grid-template-columns:minmax(0,1fr)}.two{grid-template-columns:minmax(0,1fr)}
+ .hin{grid-template-columns:minmax(0,1fr);gap:32px;padding:40px 0;min-height:0}
+ .see{grid-template-columns:minmax(0,1fr);padding-top:40px;padding-bottom:40px}.see{gap:28px}.see dl{grid-template-columns:minmax(0,1fr);gap:20px}
+ .hero::after{background:linear-gradient(180deg,var(--sh3),var(--sh4) 55%,var(--sh5))}
+ .hcd{gap:12px}
+ .htx .btn{flex:1 1 auto}
+ .howh .tog{width:100%;max-width:none}
+ .steps{grid-template-columns:minmax(0,1fr);gap:24px;margin-top:20px}.steps ol,.steps>div+div ol{grid-template-columns:minmax(0,1fr);gap:0;margin-top:0}
+ .steps li{display:grid;grid-template-columns:132px minmax(0,1fr);gap:16px;align-items:center;padding:16px 0;border-bottom:1px solid var(--grid)}
+ .steps h5{margin-top:0}
+ .tip{grid-template-columns:minmax(0,1fr);border-top:0;margin-top:0}
+ .mast h1{font-size:26px}.shot{grid-template-columns:minmax(0,1fr)}.cols{grid-template-columns:minmax(0,1fr)}
+ .sum{grid-template-columns:1fr 1fr}.sum{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-flow:row}.sum>div:first-child{grid-column:1/-1}
+ .sum>div{padding:8px 0;border:0}#map{height:340px}.waves{max-height:none}
+ .facts{grid-template-columns:minmax(0,1fr)}.facts>div{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;padding:8px 0!important}.facts>div+div{border-left:0;border-top:1px solid var(--grid);padding-left:0!important}.facts .dim{grid-column:1/-1}
+ .recs{grid-template-columns:minmax(0,1fr)}.recs button,.recs button+button{border-left:0;padding:12px 0}.recs button+button{border-top:1px solid var(--grid)}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="mast"><h1><a href="/rides">SWELLPRESS</a></h1><nav class="lk"><button class="back ub" id="unit"></button><a class="back" href="/mapgpx.html" lang="ko" hreflang="ko">한국어</a></nav></header>
+<main>
+<p class="msg" id="msg" role="status"></p>
+<div id="start">
+<section class="hero" id="drop">
+ <picture><source media="(max-width:760px)" srcset="/mapgpx-img/hero-m.webp"><img class="bg" src="/mapgpx-img/hero.webp" alt="" width="1600" height="992"></picture>
+ <div class="hin">
+  <div class="htx">
+   <h2>An hour in the water.<br>How long on a wave?</h2>
+   <p>Upload your watch file to see how many waves you rode, how far and how fast. You get a card to share, too.</p>
+   <input type="file" id="file" hidden>
+   <div class="row"><button class="btn main" id="pick">Upload watch file</button><button class="btn" id="demo">See an example</button></div>
+   <p class="sm">Reads FIT, GPX, TCX and ZIP. Analysis runs in your browser. Nothing is uploaded unless you choose to send it.</p>
+  </div>
+  <div class="hcd"><img src="/mapgpx-img/card-photo-en.webp?v=1" width="640" height="800" alt="Example card styled like a magazine cover with a surf photo"><img src="/mapgpx-img/card-map-en.webp?v=1" width="640" height="800" alt="Example card styled like a newspaper front page, headlined Jungmun Saekdal, 11 waves"></div>
+ </div>
+</section>
+<section class="see" aria-labelledby="seet">
+ <div class="seet">
+  <p>Time actually spent riding in a 1h 14m surf</p>
+  <h3 id="seet">2m 35s</h3>
+  <p class="q">What about yours?</p>
+  <div class="row"><button class="btn main" id="pick2">Check my session</button><button class="btn" id="demo2">Open the example</button></div>
+ </div>
+ <div class="fan"><svg viewBox="60 52 540 388" role="img" aria-label="Eleven example waves drawn from one starting point: 7 lefts, 4 rights, longest ride 127 m"><path class="ot" d="M322.1 430.0L322.2 425.4L322.3 420.8L322.6 416.3L323.1 411.8L323.8 407.4L324.6 403.0L325.8 398.8L327.0 394.5L328.5 390.3L330.3 386.2L332.4 382.1L334.7 378.1L337.4 374.0L340.4 370.1L343.6 366.2L347.2 362.4L351.0 358.7L355.0 355.0L359.3 351.4L363.8 347.8L368.4 344.3L373.1 340.8L377.9 337.4L382.8 334.0L387.7 330.5L392.6 327.1L397.5 323.7L402.3 320.3L407.1 316.9L411.9 313.6L416.6 310.2L421.2 306.9L425.8 303.6L430.4 300.3L434.9 297.1L439.4 293.8L443.9 290.6L448.4 287.4L453.0 284.2L457.6 281.1L462.3 277.9L467.2 274.9L472.2 271.8L477.3 268.8L482.7 265.8L488.3 262.9L494.1 260.0L500.2 257.2L506.6 254.5L513.3 251.8L520.3 249.2L527.5 246.7L535.1 244.2L542.9 241.7L551.0 239.2L559.2 236.7L567.6 234.3L576.2 231.7L584.7 228.7L584.7 228.7L575.8 230.1L567.1 231.9L558.4 233.9L550.0 236.0L541.9 238.2L533.9 240.6L526.3 243.1L519.0 245.8L512.0 248.6L505.3 251.4L498.9 254.3L492.8 257.2L486.9 260.2L481.3 263.2L475.9 266.3L470.7 269.4L465.7 272.5L460.8 275.7L456.1 278.8L451.4 282.0L446.8 285.2L442.3 288.4L437.8 291.7L433.3 294.9L428.8 298.1L424.2 301.4L419.7 304.7L415.0 308.0L410.3 311.3L405.5 314.7L400.7 318.1L395.9 321.5L391.0 324.9L386.1 328.3L381.2 331.8L376.4 335.2L371.5 338.7L366.8 342.2L362.2 345.8L357.7 349.4L353.4 353.1L349.3 356.9L345.5 360.8L341.9 364.7L338.6 368.7L335.6 372.8L332.9 376.9L330.5 381.1L328.4 385.3L326.7 389.6L325.2 394.0L324.0 398.3L323.3 402.8L322.8 407.3L322.4 411.7L322.2 416.3L322.1 420.8L322.0 425.4L321.9 430.0Z"/><path class="ot" d="M322.1 430.0L321.6 425.8L321.1 421.6L320.6 417.3L320.2 413.1L319.9 408.9L319.5 404.7L319.2 400.4L318.8 396.2L318.4 392.0L318.0 387.8L317.7 383.7L317.4 379.5L317.1 375.4L316.8 371.2L316.6 367.1L316.3 363.0L316.0 358.9L315.7 354.8L315.3 350.7L314.9 346.6L314.3 342.5L313.7 338.4L313.0 334.3L312.0 330.1L310.9 326.0L309.6 321.8L308.1 317.7L306.3 313.4L304.2 309.2L301.9 305.0L299.4 300.7L296.6 296.4L293.6 292.1L290.4 287.7L286.9 283.3L283.2 278.9L279.4 274.5L275.3 270.1L271.1 265.6L266.8 261.2L262.3 256.8L257.7 252.4L253.0 248.1L248.2 243.7L243.3 239.3L238.4 235.0L233.5 230.7L228.7 226.4L223.8 222.1L219.0 217.8L214.2 213.5L209.4 209.3L204.7 205.0L199.9 200.8L195.1 196.7L190.3 192.6L185.5 188.4L180.6 184.4L175.5 180.6L175.5 180.6L179.6 185.5L184.1 190.0L188.6 194.4L193.1 198.9L197.7 203.3L202.3 207.7L207.0 211.9L211.7 216.2L216.6 220.5L221.4 224.8L226.3 229.1L231.2 233.4L236.1 237.7L241.0 242.0L245.9 246.3L250.6 250.6L255.4 254.9L260.0 259.2L264.5 263.5L268.9 267.9L273.1 272.2L277.2 276.5L281.0 280.8L284.7 285.1L288.2 289.4L291.4 293.7L294.5 297.9L297.3 302.1L299.8 306.2L302.1 310.3L304.1 314.4L305.9 318.5L307.4 322.6L308.7 326.6L309.9 330.7L310.8 334.7L311.6 338.8L312.2 342.8L312.7 346.9L313.2 350.9L313.5 355.0L313.8 359.1L314.1 363.2L314.4 367.3L314.7 371.4L314.9 375.5L315.2 379.7L315.6 383.8L316.0 388.0L316.4 392.2L316.9 396.4L317.5 400.6L318.2 404.8L318.9 409.0L319.5 413.2L320.2 417.4L320.8 421.6L321.4 425.8L321.9 430.0Z"/><path class="ot" d="M322.1 430.0L322.4 426.2L322.6 422.3L323.0 418.5L323.5 414.8L324.3 411.1L325.2 407.5L326.3 403.9L327.4 400.4L328.8 397.0L330.4 393.6L332.2 390.3L334.3 387.0L336.4 383.8L338.8 380.7L341.4 377.6L344.2 374.5L347.1 371.4L350.1 368.4L353.3 365.5L356.6 362.5L360.0 359.6L363.3 356.6L366.8 353.7L370.2 350.8L373.7 348.0L377.1 345.1L380.6 342.3L384.0 339.5L387.4 336.6L390.8 333.9L394.1 331.1L397.4 328.3L400.8 325.5L404.1 322.8L407.5 320.1L410.8 317.4L414.2 314.7L417.7 312.0L421.3 309.4L424.9 306.8L428.6 304.2L432.5 301.7L436.6 299.3L440.8 296.9L445.2 294.6L449.9 292.3L454.7 290.1L459.8 287.9L465.2 285.8L470.7 283.6L476.3 281.4L482.1 279.1L488.1 276.9L494.1 274.5L500.0 271.6L500.0 271.6L493.6 273.0L487.4 274.7L481.2 276.6L475.3 278.6L469.5 280.6L464.0 282.8L458.6 285.0L453.5 287.3L448.5 289.6L443.9 292.0L439.4 294.4L435.2 296.9L431.1 299.4L427.1 302.0L423.4 304.7L419.7 307.3L416.2 310.0L412.7 312.7L409.2 315.4L405.9 318.1L402.5 320.9L399.2 323.6L395.8 326.4L392.5 329.1L389.2 331.9L385.8 334.7L382.4 337.5L379.0 340.4L375.6 343.2L372.1 346.1L368.7 348.9L365.2 351.9L361.7 354.8L358.4 357.7L355.0 360.7L351.7 363.7L348.5 366.7L345.4 369.8L342.5 372.9L339.7 376.1L337.1 379.3L334.7 382.6L332.5 385.9L330.5 389.3L328.7 392.7L327.1 396.2L325.8 399.8L324.7 403.5L323.9 407.2L323.3 410.9L322.8 414.7L322.5 418.5L322.3 422.3L322.2 426.2L321.9 430.0Z"/><path class="ot" d="M322.1 430.0L321.6 426.1L321.1 422.2L320.7 418.3L320.4 414.5L320.1 410.6L319.8 406.8L319.5 403.0L319.2 399.3L318.9 395.6L318.7 392.0L318.5 388.3L318.2 384.7L318.0 381.1L317.8 377.6L317.5 374.1L317.3 370.5L316.9 367.0L316.5 363.5L316.0 360.0L315.4 356.4L314.7 352.9L313.8 349.3L312.8 345.7L311.5 342.1L310.1 338.4L308.5 334.7L306.6 331.0L304.6 327.2L302.3 323.4L299.9 319.6L297.2 315.7L294.3 311.9L291.3 307.9L288.2 304.0L284.9 300.1L281.4 296.2L277.9 292.3L274.3 288.4L270.7 284.6L267.0 280.8L263.3 276.9L259.6 273.2L256.0 269.4L252.4 265.8L248.7 262.1L245.1 258.5L241.5 255.0L237.8 251.5L234.2 248.1L230.5 244.8L226.5 241.7L226.5 241.7L229.6 245.7L232.9 249.4L236.2 253.1L239.6 256.8L243.0 260.5L246.6 264.2L250.2 267.9L253.8 271.6L257.5 275.3L261.2 279.0L264.9 282.8L268.6 286.6L272.2 290.4L275.8 294.3L279.3 298.1L282.8 302.0L286.1 305.8L289.2 309.6L292.3 313.4L295.2 317.2L297.8 321.0L300.3 324.7L302.6 328.4L304.6 332.1L306.5 335.7L308.1 339.3L309.5 342.8L310.7 346.3L311.8 349.9L312.7 353.3L313.4 356.8L314.0 360.3L314.5 363.7L314.9 367.2L315.2 370.7L315.5 374.2L315.7 377.7L316.0 381.3L316.3 384.9L316.5 388.5L316.8 392.1L317.1 395.8L317.5 399.5L317.9 403.2L318.4 407.0L319.0 410.8L319.6 414.6L320.2 418.4L320.8 422.3L321.4 426.1L321.9 430.0Z"/><path class="ot" d="M322.1 430.0L322.5 426.2L322.9 422.4L323.4 418.6L324.2 414.9L325.1 411.2L326.1 407.6L327.2 404.0L328.5 400.5L330.0 397.1L331.7 393.7L333.6 390.4L335.7 387.1L338.0 383.9L340.4 380.6L343.0 377.5L345.8 374.3L348.6 371.2L351.4 368.1L354.4 365.1L357.4 362.1L360.5 359.1L363.5 356.2L366.4 353.3L369.4 350.4L372.4 347.6L375.4 344.8L378.3 342.0L381.2 339.2L384.1 336.4L387.1 333.6L390.1 330.9L393.1 328.2L396.2 325.5L399.4 322.8L402.8 320.2L406.3 317.7L409.9 315.2L413.8 312.7L417.8 310.2L422.1 307.9L426.6 305.5L431.2 303.2L435.9 300.8L440.8 298.4L445.9 296.0L451.0 293.5L455.9 290.5L455.9 290.5L450.4 292.1L445.1 294.1L439.8 296.1L434.7 298.3L429.9 300.6L425.2 303.0L420.7 305.4L416.4 307.9L412.3 310.4L408.5 313.0L404.8 315.6L401.3 318.3L397.9 320.9L394.6 323.6L391.5 326.4L388.5 329.1L385.5 331.9L382.5 334.7L379.5 337.5L376.6 340.3L373.7 343.1L370.8 345.9L367.8 348.7L364.8 351.6L361.8 354.5L358.8 357.5L355.8 360.4L352.7 363.5L349.8 366.5L346.9 369.7L344.0 372.8L341.3 376.0L338.6 379.3L336.2 382.6L333.9 385.9L331.8 389.3L329.9 392.8L328.3 396.3L326.8 399.9L325.6 403.5L324.7 407.2L323.9 410.9L323.3 414.7L322.9 418.5L322.6 422.3L322.3 426.2L321.9 430.0Z"/><path class="ot" d="M322.1 430.0L321.5 426.7L320.9 423.4L320.4 420.1L319.9 416.7L319.5 413.4L319.0 410.1L318.6 406.8L318.1 403.5L317.6 400.2L317.1 396.9L316.6 393.6L316.0 390.4L315.3 387.1L314.5 383.8L313.7 380.6L312.7 377.3L311.5 374.0L310.1 370.7L308.5 367.4L306.7 364.1L304.6 360.8L302.2 357.4L299.5 354.0L296.6 350.6L293.4 347.1L290.0 343.6L286.2 340.1L282.2 336.5L278.1 332.9L273.8 329.4L269.3 325.8L264.7 322.1L259.9 318.5L255.1 314.9L250.4 311.3L245.5 307.7L240.7 304.1L235.9 300.6L231.0 297.1L226.1 293.8L221.2 290.5L216.3 287.4L211.0 284.6L211.0 284.6L215.2 288.8L219.8 292.5L224.3 296.2L229.0 299.9L233.8 303.5L238.6 307.0L243.5 310.5L248.3 314.1L253.1 317.6L257.9 321.1L262.7 324.7L267.4 328.2L271.8 331.7L276.2 335.2L280.4 338.7L284.4 342.1L288.1 345.5L291.6 348.9L294.7 352.2L297.7 355.5L300.4 358.8L302.7 362.0L304.8 365.2L306.6 368.4L308.2 371.6L309.6 374.8L310.8 377.9L311.8 381.1L312.7 384.3L313.4 387.5L314.2 390.7L314.8 393.9L315.4 397.2L315.9 400.5L316.5 403.8L317.1 407.0L317.7 410.3L318.4 413.6L319.1 416.9L319.9 420.2L320.6 423.4L321.3 426.7L321.9 430.0Z"/><path class="ot" d="M322.1 430.0L321.9 426.0L321.8 421.9L321.8 417.9L321.9 413.9L321.9 409.9L321.9 406.0L321.9 402.1L321.9 398.2L321.9 394.4L321.9 390.6L321.9 386.8L321.8 383.0L321.7 379.2L321.4 375.4L321.1 371.7L320.6 367.9L319.9 364.1L319.0 360.3L317.9 356.5L316.5 352.7L315.0 348.9L313.1 345.0L311.0 341.2L308.7 337.3L306.1 333.4L303.5 329.6L300.6 325.7L297.6 321.8L294.6 317.9L291.4 314.0L288.4 310.2L285.2 306.4L282.0 302.6L278.9 298.8L275.8 295.1L272.6 291.5L269.3 288.0L266.0 284.5L262.4 281.3L262.4 281.3L264.9 285.4L267.8 289.3L270.7 293.1L273.6 296.9L276.7 300.6L279.9 304.4L283.1 308.2L286.2 312.0L289.3 315.8L292.4 319.6L295.6 323.4L298.6 327.3L301.4 331.1L304.0 334.9L306.6 338.6L308.9 342.4L311.0 346.1L312.8 349.8L314.4 353.5L315.7 357.2L316.8 360.9L317.7 364.6L318.4 368.2L318.9 371.9L319.2 375.6L319.5 379.3L319.7 383.1L319.8 386.8L319.9 390.6L320.0 394.4L320.1 398.2L320.2 402.1L320.4 406.0L320.5 410.0L320.8 413.9L321.2 417.9L321.5 421.9L321.7 426.0L321.9 430.0Z"/><path class="ot" d="M322.1 430.0L322.8 426.0L323.5 422.1L324.3 418.1L325.3 414.3L326.5 410.5L327.7 406.8L329.1 403.1L330.7 399.5L332.4 396.0L334.2 392.5L336.3 389.1L338.5 385.7L340.7 382.3L342.9 379.0L345.3 375.7L347.6 372.4L350.0 369.1L352.3 365.8L354.6 362.5L356.9 359.2L359.1 356.0L361.4 352.8L363.6 349.6L365.9 346.5L368.2 343.4L370.6 340.4L373.2 337.5L375.8 334.6L378.6 331.8L381.5 329.0L384.5 326.3L387.7 323.6L390.9 320.9L394.1 318.1L397.1 314.9L397.1 314.9L393.3 317.0L389.8 319.4L386.3 321.9L383.0 324.5L379.9 327.3L377.0 330.1L374.1 333.0L371.4 335.9L368.8 338.9L366.4 342.0L364.0 345.1L361.8 348.3L359.5 351.5L357.2 354.7L354.9 357.9L352.7 361.2L350.4 364.4L348.1 367.7L345.8 371.0L343.4 374.3L341.0 377.7L338.8 381.1L336.6 384.5L334.5 388.0L332.4 391.5L330.5 395.1L328.9 398.7L327.5 402.5L326.2 406.3L325.1 410.1L324.2 414.0L323.6 418.0L323.1 422.0L322.6 426.0L321.9 430.0Z"/><path class="ot" d="M322.1 430.0L322.3 426.3L322.6 422.6L323.0 418.8L323.3 415.1L323.7 411.4L324.0 407.8L324.4 404.1L324.8 400.4L325.1 396.8L325.3 393.1L325.6 389.5L325.8 385.9L325.9 382.2L325.8 378.6L325.5 375.0L325.2 371.4L324.7 367.9L324.0 364.3L323.2 360.8L322.2 357.2L321.0 353.8L319.9 350.3L318.7 346.8L317.3 343.4L316.0 340.0L314.6 336.6L313.3 333.2L312.0 329.8L310.6 326.5L309.0 323.3L307.2 320.1L307.2 320.1L307.9 323.7L309.0 327.1L310.1 330.6L311.3 334.0L312.7 337.4L314.0 340.8L315.4 344.2L316.7 347.6L317.9 351.0L319.0 354.4L320.1 357.9L321.1 361.3L322.0 364.7L322.6 368.2L323.1 371.7L323.5 375.2L323.7 378.7L323.8 382.3L323.8 385.8L323.6 389.4L323.4 393.0L323.2 396.6L323.0 400.3L322.8 404.0L322.6 407.6L322.3 411.4L322.2 415.1L322.1 418.8L322.1 422.5L322.1 426.3L321.9 430.0Z"/><path class="fa" d="M322.1 430.0L321.4 424.7L320.8 419.5L320.4 414.2L319.9 408.9L319.5 403.6L319.2 398.4L318.8 393.1L318.1 387.9L317.4 382.7L316.7 377.6L316.0 372.6L315.3 367.5L314.6 362.5L314.0 357.5L313.4 352.6L312.7 347.6L312.1 342.7L311.3 337.7L310.6 332.8L309.7 327.8L308.8 322.9L307.6 317.9L306.4 312.9L305.0 307.9L303.3 302.8L301.4 297.7L299.2 292.6L296.7 287.4L293.9 282.2L290.7 276.9L287.2 271.6L283.3 266.2L279.1 260.8L274.7 255.3L269.9 249.8L264.8 244.2L259.5 238.6L254.0 232.9L248.2 227.3L242.2 221.7L236.1 216.1L229.7 210.5L223.2 204.9L216.6 199.3L209.9 193.7L203.1 188.2L196.3 182.6L189.4 177.1L182.6 171.7L175.7 166.3L168.9 160.9L162.2 155.5L155.5 150.1L148.6 145.1L141.7 140.1L134.7 135.2L127.8 130.3L120.7 125.7L112.9 121.8L112.9 121.8L118.4 128.5L124.5 134.4L130.8 140.1L137.1 145.8L143.4 151.5L149.8 157.2L156.6 162.5L163.3 167.9L170.1 173.3L176.9 178.8L183.8 184.2L190.7 189.6L197.6 195.1L204.4 200.5L211.1 205.9L217.8 211.4L224.3 216.8L230.7 222.2L236.9 227.5L243.0 232.9L248.9 238.3L254.5 243.6L259.9 248.9L265.0 254.2L269.9 259.4L274.5 264.6L278.7 269.7L282.7 274.8L286.2 279.8L289.5 284.8L292.4 289.7L294.9 294.6L297.1 299.5L299.1 304.3L300.8 309.2L302.2 314.0L303.5 318.9L304.6 323.8L305.5 328.6L306.4 333.5L307.2 338.4L307.9 343.2L308.5 348.2L309.2 353.1L309.8 358.1L310.4 363.1L311.0 368.1L311.7 373.2L312.4 378.2L313.2 383.4L314.1 388.5L315.0 393.7L316.2 398.8L317.4 404.0L318.5 409.1L319.5 414.3L320.4 419.5L321.2 424.8L321.9 430.0Z"/><path class="lo" d="M322.1 430.0L321.3 423.6L320.5 417.3L319.9 410.9L319.4 404.5L319.0 398.2L318.5 391.9L318.1 385.6L317.4 379.5L316.7 373.4L316.0 367.4L315.3 361.5L314.7 355.6L314.0 349.7L313.3 343.8L312.6 338.0L311.9 332.2L311.1 326.4L310.3 320.6L309.5 314.8L308.6 309.0L307.5 303.3L306.4 297.4L305.0 291.6L303.4 285.6L301.5 279.6L299.2 273.5L296.6 267.3L293.7 261.1L290.3 254.7L286.5 248.3L282.3 241.8L277.7 235.2L272.6 228.5L267.1 221.9L261.2 215.2L254.9 208.5L248.3 201.9L241.4 195.3L234.2 188.8L226.8 182.2L219.2 175.6L211.4 169.0L203.5 162.4L195.4 155.7L187.2 149.0L179.0 142.3L170.7 135.6L162.4 129.0L154.2 122.4L146.1 115.9L138.0 109.5L130.1 103.1L122.3 96.8L114.3 90.7L106.4 84.8L98.4 78.9L90.3 73.1L82.1 67.4L73.4 62.6L73.4 62.6L80.0 70.1L87.2 76.9L94.5 83.6L101.9 90.2L109.3 96.9L116.8 103.5L124.6 109.9L132.5 116.4L140.5 122.9L148.5 129.4L156.8 136.0L165.1 142.7L173.4 149.3L181.7 155.9L189.9 162.5L198.0 169.0L206.0 175.5L213.9 181.9L221.6 188.3L229.1 194.6L236.3 200.9L243.3 207.2L250.0 213.5L256.3 219.8L262.3 226.1L267.9 232.4L273.0 238.7L277.7 245.0L282.0 251.2L285.9 257.3L289.4 263.3L292.4 269.3L295.1 275.2L297.3 281.1L299.3 286.9L301.0 292.6L302.4 298.3L303.6 304.0L304.6 309.7L305.5 315.4L306.4 321.1L307.2 326.9L307.9 332.7L308.6 338.5L309.3 344.3L309.9 350.1L310.5 356.0L311.2 361.9L311.8 367.9L312.5 373.9L313.2 380.0L314.1 386.1L315.2 392.3L316.4 398.5L317.7 404.7L318.9 411.0L320.0 417.3L321.0 423.7L321.9 430.0Z"/><circle class="st" cx="322" cy="430" r="4"/></svg></div>
+ <dl><div class="lo"><dt>Longest wave</dt><dd><b data-us="416 ft" data-si="127 m">127 m</b>Five 25-metre pools, end to end</dd></div><div class="fa"><dt>Top speed</dt><dd><b data-us="16.5 mph" data-si="26.6 km/h">26.6 km/h</b>The pace of a 13.5-second 100 metres</dd></div><div><dt>Lefts and rights</dt><dd><b>7 to 4</b>A habit you may not know you have</dd></div></dl>
+ <p class="ex">Numbers and drawing come from a simulated session in Jeju, Korea.</p>
+</section>
+<section class="how" aria-labelledby="howt">
+ <div class="howh"><h3 id="howt">Which watch do you use?</h3>
+  <div class="tog" role="tablist" aria-labelledby="howt"><button role="tab" id="t_gar" aria-controls="gar" aria-selected="true">Garmin</button><button role="tab" id="t_app" aria-controls="app" aria-selected="false" tabindex="-1">Apple Watch</button></div></div>
+<div class="steps" id="gar" role="tabpanel" aria-labelledby="t_gar">
+<div><h4 class="gt">On the watch</h4><ol>
+<li><div class="pic"><svg viewBox="0 0 160 128" aria-hidden="true"><path d="M56 0h48l3 128h-54z" fill="#3b352e"/><rect x="127" y="44" width="7" height="12" rx="3" fill="#3b352e"/><rect x="127" y="72" width="7" height="12" rx="3" fill="#3b352e"/><circle cx="80" cy="64" r="50" fill="#57504600"/><circle cx="80" cy="64" r="50" fill="#575046"/><circle cx="80" cy="64" r="43" fill="#141210"/><text x="80.0" y="46" font-size="10" fill="#a39b8d" font-weight="400" text-anchor="middle">Run</text><rect x="46" y="54" width="68" height="20" rx="6" fill="#c23b22"/><text x="80.0" y="68" font-size="11" fill="#f3efe6" font-weight="600" text-anchor="middle">Other</text><text x="80.0" y="90" font-size="10" fill="#a39b8d" font-weight="400" text-anchor="middle">Walk</text></svg></div><div><h5>Pick Surf or Other</h5><p>Choose Surf in the activity list. If your watch has no Surf activity, like the Forerunner 165, choose Other.</p></div></li>
+<li><div class="pic"><svg viewBox="0 0 160 128" aria-hidden="true"><path d="M56 0h48l3 128h-54z" fill="#3b352e"/><rect x="127" y="44" width="7" height="12" rx="3" fill="#3b352e"/><rect x="127" y="72" width="7" height="12" rx="3" fill="#3b352e"/><circle cx="80" cy="64" r="50" fill="#57504600"/><circle cx="80" cy="64" r="50" fill="#575046"/><circle cx="80" cy="64" r="43" fill="#141210"/><text x="80" y="48" font-size="10" fill="#a39b8d" font-weight="400" text-anchor="middle">Recording</text><rect x="46" y="56" width="68" height="22" rx="7" fill="#c23b22"/><text x="76" y="71" font-size="12" fill="#f3efe6" font-weight="600" text-anchor="middle">1 sec</text><path d="M95 66l3 4 6-7" fill="none" stroke="#f3efe6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><text x="80" y="95" font-size="9" fill="#a39b8d" font-weight="400" text-anchor="middle">Auto Pause off</text></svg></div><div><h5>Record every second</h5><p>In settings, change Data Recording to Every Second and turn Auto Pause off.</p></div></li>
+<li><div class="pic"><svg viewBox="0 0 160 128" aria-hidden="true"><path d="M56 0h48l3 128h-54z" fill="#3b352e"/><rect x="127" y="44" width="7" height="12" rx="3" fill="#3b352e"/><rect x="127" y="72" width="7" height="12" rx="3" fill="#3b352e"/><circle cx="80" cy="64" r="50" fill="#57504600"/><circle cx="80" cy="64" r="50" fill="#575046"/><circle cx="80" cy="64" r="43" fill="#141210"/><circle cx="80" cy="64" r="38" fill="none" stroke="#6fa368" stroke-width="4"/><text x="80" y="62" font-size="15" fill="#f3efe6" font-weight="600" text-anchor="middle">GPS</text><text x="80" y="79" font-size="11" fill="#9cc795" font-weight="500" text-anchor="middle">Ready</text></svg></div><div><h5>Wait for GPS, then start</h5><p>Get a GPS fix on the beach before you start. Stop and save when you are out of the water.</p></div></li>
+</ol></div>
+<div><h4 class="gt">On a computer</h4><ol>
+<li><div class="pic"><svg viewBox="0 0 160 128" aria-hidden="true"><g transform="translate(24 16) scale(.84)"><rect x="22" y="14" width="116" height="80" rx="6" fill="#575046"/><rect x="27" y="19" width="106" height="70" rx="2" fill="#f3efe6"/><path d="M10 98h140l-6 10H16z" fill="#575046"/><rect x="33" y="33" width="94" height="50" fill="#1f5a5c"/><g transform="translate(46 35) scale(0.9)" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M4 0l6 22 34 6-20 10 40-4" stroke="#f3efe6" stroke-opacity=".6" stroke-width="1.5"/><path d="M12 44q0-14 14-20M34 48q-2-16-12-26M58 44q-2-12-12-20" stroke="#ff6a4d" stroke-width="4"/></g><text x="33" y="29" font-size="7" fill="#5f594f" font-weight="600" text-anchor="start">Activities</text></g></svg></div><div><h5>Open the activity</h5><p>Sign in at connect.garmin.com and open the session you just saved.</p></div></li>
+<li><div class="pic"><svg viewBox="0 0 160 128" aria-hidden="true"><g transform="translate(24 16) scale(.84)"><rect x="22" y="14" width="116" height="80" rx="6" fill="#575046"/><rect x="27" y="19" width="106" height="70" rx="2" fill="#f3efe6"/><path d="M10 98h140l-6 10H16z" fill="#575046"/><rect x="33" y="25" width="44" height="58" fill="#1f5a5c"/><circle cx="121" cy="29" r="3.5" fill="none" stroke="#141210" stroke-width="2.2" stroke-dasharray="1.6 1.2"/><rect x="80" y="36" width="47" height="16" fill="#c23b22"/><text x="103.5" y="47" font-size="7" fill="#f3efe6" font-weight="600" text-anchor="middle">Export File</text><text x="103.5" y="62" font-size="6.5" fill="#5f594f" font-weight="400" text-anchor="middle">Export GPX</text><text x="103.5" y="74" font-size="6.5" fill="#5f594f" font-weight="400" text-anchor="middle">Delete</text><path d="M112 78h22l10 10v30H112z" fill="#f3efe6" stroke="#141210" stroke-width="1.5"/><path d="M134 78v10h10" fill="none" stroke="#141210" stroke-width="1.5"/><text x="128" y="108" font-size="10" fill="#c23b22" font-weight="600" text-anchor="middle">ZIP</text></g></svg></div><div><h5>Export and upload</h5><p>Open the gear menu and choose Export File. Upload the ZIP as it is, no need to unzip.</p></div></li>
+</ol></div>
+</div>
+<div class="steps" id="app" role="tabpanel" aria-labelledby="t_app" hidden>
+<div><h4 class="gt">On the watch</h4><ol>
+<li><div class="pic"><svg viewBox="0 0 160 128" aria-hidden="true"><path d="M54 0h52l3 128h-58z" fill="#3b352e"/><rect x="121" y="46" width="9" height="16" rx="4" fill="#575046"/><rect x="37" y="14" width="86" height="100" rx="24" fill="#575046"/><rect x="43" y="20" width="74" height="88" rx="18" fill="#141210"/><rect x="49" y="32" width="62" height="20" rx="6" fill="#c23b22"/><text x="80.0" y="46" font-size="11" fill="#f3efe6" font-weight="600" text-anchor="middle">Outdoor Walk</text><text x="80.0" y="68" font-size="10" fill="#a39b8d" font-weight="400" text-anchor="middle">Outdoor Run</text><text x="80.0" y="90" font-size="10" fill="#a39b8d" font-weight="400" text-anchor="middle">Surfing</text></svg></div><div><h5>Start an Outdoor Walk</h5><p>Pick it in the Workout app. The Surfing workout may not save your route.</p></div></li>
+<li><div class="pic"><svg viewBox="0 0 160 128" aria-hidden="true"><path d="M54 0h52l3 128h-58z" fill="#3b352e"/><rect x="121" y="46" width="9" height="16" rx="4" fill="#575046"/><rect x="37" y="14" width="86" height="100" rx="24" fill="#575046"/><rect x="43" y="20" width="74" height="88" rx="18" fill="#141210"/><circle cx="80" cy="56" r="22" fill="#2f7d8c"/><path d="M80 42q11 14 11 20a11 11 0 0 1-22 0q0-6 11-20z" fill="#f3efe6"/><text x="80" y="96" font-size="11" fill="#f3efe6" font-weight="500" text-anchor="middle">Water Lock</text></svg></div><div><h5>Turn on Water Lock</h5><p>Tap the water drop in Control Center so water cannot press the screen.</p></div></li>
+<li><div class="pic"><svg viewBox="0 0 160 128" aria-hidden="true"><path d="M54 0h52l3 128h-58z" fill="#3b352e"/><rect x="121" y="46" width="9" height="16" rx="4" fill="#c23b22"/><rect x="37" y="14" width="86" height="100" rx="24" fill="#575046"/><rect x="43" y="20" width="74" height="88" rx="18" fill="#141210"/><text x="80" y="58" font-size="11" fill="#f3efe6" font-weight="500" text-anchor="middle">Hold to</text><text x="80" y="74" font-size="11" fill="#f3efe6" font-weight="500" text-anchor="middle">unlock</text><path d="M154 54h-16m6-6l-6 6 6 6" fill="none" stroke="#c23b22" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div><h5>Hold the crown to unlock</h5><p>Back on the beach, hold the Digital Crown to unlock, then end the workout.</p></div></li>
+</ol></div>
+<div><h4 class="gt">On the iPhone</h4><ol>
+<li><div class="pic"><svg viewBox="0 0 160 128" aria-hidden="true"><rect x="48" y="6" width="64" height="116" rx="11" fill="#575046"/><rect x="52" y="10" width="56" height="108" rx="7" fill="#f3efe6"/><text x="58" y="24" font-size="8" fill="#141210" font-weight="600" text-anchor="start">Outdoor Walk</text><rect x="57" y="31" width="46" height="52" fill="#1f5a5c"/><g transform="translate(60 35) scale(0.62)" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M4 0l6 22 34 6-20 10 40-4" stroke="#f3efe6" stroke-opacity=".6" stroke-width="1.5"/><path d="M12 44q0-14 14-20M34 48q-2-16-12-26M58 44q-2-12-12-20" stroke="#ff6a4d" stroke-width="4"/></g><text x="58" y="96" font-size="7" fill="#5f594f" font-weight="400" text-anchor="start">Route</text><text x="58" y="108" font-size="9" fill="#141210" font-weight="600" text-anchor="start">Map saved</text></svg></div><div><h5>Check for a map</h5><p>The workout in the Fitness app should show a map. Without one there is nothing to analyse.</p></div></li>
+<li><div class="pic"><svg viewBox="0 0 160 128" aria-hidden="true"><rect x="48" y="6" width="64" height="116" rx="11" fill="#575046"/><rect x="52" y="10" width="56" height="108" rx="7" fill="#f3efe6"/><path d="M64 30h22l10 10v30H64z" fill="#f3efe6" stroke="#141210" stroke-width="1.5"/><path d="M86 30v10h10" fill="none" stroke="#141210" stroke-width="1.5"/><text x="80" y="60" font-size="10" fill="#c23b22" font-weight="600" text-anchor="middle">GPX</text><path d="M80 98V80m-7 7l7-7 7 7" fill="none" stroke="#c23b22" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><text x="80" y="111" font-size="8" fill="#141210" font-weight="600" text-anchor="middle">Export</text></svg></div><div><h5>Export GPX and upload</h5><p>Use an app that saves workout routes as GPX, such as WorkoutGPX on the App Store.</p></div></li>
+</ol></div>
+</div>
+ <div class="tip"><p><b>Count your waves as you go.</b> You can compare your count with ours.</p><p><b>Check the water rating first.</b> Not every watch is made for surf.</p></div>
+ <p class="crd">Watch and laptop pictures are illustrations, and menu names vary by model. Example cards show a simulated session. Photos by Silas Baisch and Arnaud Padallé (Unsplash). This is a beta. Not affiliated with Garmin or Apple.</p>
+</section>
+</div>
+
+<div id="card" class="shot" hidden>
+ <div><canvas id="cv" role="img"></canvas><canvas id="cs" role="img" hidden></canvas><ul class="strip" id="strip"></ul></div>
+ <div class="side">
+  <h2 id="ctitle"></h2><p class="dim" id="cwarn"></p>
+  <div class="row"><a class="btn main" id="godetail" href="#detail" style="display:inline-flex;align-items:center;text-decoration:none">See the full analysis</a></div>
+  <div class="fld"><span>Images for Instagram</span><p class="dim" id="pickn"></p>
+   <div class="row" style="margin-top:8px"><button class="btn" id="save">Save image</button><button class="btn" id="share" hidden>Share</button><button class="btn" id="addall">Add the stats images</button></div><p class="dim" id="saveh" style="margin-top:8px"></p></div>
+  <div class="fld"><span>Card background</span>
+   <input type="file" id="pfile" accept="image/*" hidden>
+   <div class="row" style="margin-top:0"><button class="btn" id="photo">Use my photo</button><button class="btn" id="unphoto" hidden>Back to the map</button></div>
+   <div id="pctl" hidden><label for="pzoom" style="display:block;margin-top:12px">Photo size</label><input type="range" id="pzoom" class="rng" min="1" max="3" step="0.02" value="1"><p class="dim">Drag the card to move the photo. Your photo is not uploaded.</p></div>
+  </div>
+  <div class="fld"><label for="place">Beach name on the card</label><input id="place" maxlength="24" placeholder="For example, Snapper Rocks"></div>
+  <div class="fld"><span id="fl">Image shape</span><div class="tog" role="group" aria-labelledby="fl"><button data-f="feed" aria-pressed="true">Post 4:5</button><button data-f="story" aria-pressed="false">Story 9:16</button></div></div>
+  <div class="row"><button class="btn" id="again">Open another file</button></div>
+ </div>
+</div>
+
+<div id="res" hidden>
+ <a class="back2" href="#card">Back to the card</a>
+ <section style="margin-top:8px">
+  <h2 id="title"></h2><p class="dim" id="meta"></p>
+  <dl class="sum" id="sum"></dl>
+  <div class="truth"><label for="truth">Waves you really rode</label><input id="truth" type="number" min="0" max="200" inputmode="numeric"><span id="truthmsg" class="dim">Enter it to compare with what we found.</span></div>
+  <p class="msg" id="warn"></p>
+ </section>
+<section class="sec" id="notesec"><h3>What stands out</h3><ul class="notes" id="notes"></ul></section>
+<section class="sec" id="recs"><h3>Session bests</h3><div class="recs" id="rec"></div><dl class="cond facts" id="facts"></dl></section>
+ <div class="cols">
+  <section><h3>Ride map</h3><div id="map"></div>
+   <div class="spd"><span id="lg0"></span><i></i><span id="lg1"></span></div>
+   <div class="view" id="view">
+    <button class="nav" id="prev" aria-label="Previous wave"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <div id="one" aria-live="polite"></div>
+    <button class="nav" id="next" aria-label="Next wave"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+   </div>
+  </section>
+  <section><h3>Compare waves</h3>
+   <div class="ctl"><div class="tog" role="group" aria-label="Compare by"><button data-m="dist" aria-pressed="true">Distance</button><button data-m="max" aria-pressed="false">Top speed</button><button data-m="dur" aria-pressed="false">Time</button></div><label class="ck"><input type="checkbox" id="sort">Largest first</label></div>
+   <ol class="waves" id="list"></ol></section>
+ </div>
+ <div class="two" id="prosec">
+  <section><h3>Lefts and rights</h3><div id="lr"></div></section>
+  <section><h3>Speed zones</h3><div id="zone"></div></section>
+ </div>
+ <section class="sec" id="halfsec"><h3>First and second half</h3><table class="cmp" id="half"></table></section>
+ <section class="sec" id="budsec"><h3>Where the time went</h3><p class="lead" id="budt"></p><div id="bud"></div><p class="dim" id="budn" style="margin-top:8px"></p></section>
+ <section class="sec"><h3>Speed</h3><div id="chart"></div>
+  <div class="leg"><span><i style="background:var(--accent)"></i>Counted as a wave</span><span><i style="background:var(--grid)"></i>Left out</span><span id="lgg"><i style="height:6px;border:2px solid var(--ink);border-top:0;vertical-align:2px"></i>Best 20 minutes</span><span><i style="background:repeating-linear-gradient(45deg,#cfc8ba 0 2px,transparent 2px 4px)"></i>No GPS</span></div></section>
+ <section class="sec"><h3>Heart rate</h3><dl class="cond facts" id="hfacts"></dl><div id="hchart"></div>
+  <div class="leg" id="hleg"><span><i style="background:var(--accent);opacity:.25"></i>Counted as a wave</span><span><i style="background:var(--accent);border-radius:50%"></i>Peak after the ride</span></div>
+  <p class="dim" id="hnote" style="margin-top:8px"></p></section>
+ <section class="sec"><h3>The sea at that time</h3><div id="cond"><p class="msg dim">Loading</p></div></section>
+ <section class="sec" id="fullsec"><h3>Every wave</h3><div class="tw" tabindex="0" role="region" aria-label="Table of every wave"><table class="full" id="full"></table></div><div class="row"><button class="btn" id="csv">Download CSV</button></div></section>
+ <section class="sec"><h3>Detection settings</h3>
+  <div class="tune">
+   <label>Minimum speed <output id="o_on"></output><input type="range" id="t_on" min="6" max="16" step="0.5"></label>
+   <label>Minimum time <output id="o_dur"></output><input type="range" id="t_dur" min="3" max="15" step="1"></label>
+   <label>Minimum distance <output id="o_dist"></output><input type="range" id="t_dist" min="10" max="80" step="5"></label>
+   <label>Direction of the beach <output id="o_sh"></output><input type="range" id="t_sh" min="0" max="355" step="5"></label>
+   <label class="ck"><input type="checkbox" id="t_dir">Leave out runs away from the beach</label>
+  </div>
+  <p class="dim" id="shsrc" style="margin-top:8px"></p>
+  <div class="row"><button class="btn" id="reset">Reset settings</button></div>
+ </section>
+ <p class="note">The wave count is an estimate from speed and direction. Fast paddling or a GPS jump can slip in, so remove or restore waves in the list. Sea conditions are Open-Meteo model values, not measurements, and we ask for them with your location rounded to about 1 km. For a beach we do not know, we also ask Open-Meteo for the height of nearby land, at about 100 m precision, to find which way the beach is. The satellite map asks Esri for the area on screen.</p>
+</div>
+<section id="fb" class="fb" aria-labelledby="fbt" hidden>
+ <div><h3 id="fbt">Did we get it right?</h3><p>Tell us how many waves you really rode. We use it to improve the detection.</p><p class="fbn">We found <b id="fbo"></b></p></div>
+ <form id="fbf">
+  <div class="fbr"><label>Waves you rode<input id="fa" type="number" min="0" max="300" inputmode="numeric" required></label><label>Your watch said (optional)<input id="fw" type="number" min="0" max="500" inputmode="numeric"></label></div>
+  <label>Watch model (optional)<input id="fd" maxlength="60" autocomplete="off" placeholder="For example, Instinct 2"></label>
+  <label>Anything else (optional)<textarea id="fc" maxlength="1000" rows="3"></textarea></label>
+  <label class="ck"><input type="checkbox" id="ft"><span>Also send the GPS track of this session<small>This is the whole route, including where you started and stopped. No date, heart rate or file details.</small></span></label>
+  <div class="row"><button class="btn main" id="fs">Send</button><button class="btn" type="button" id="fx" hidden>Delete what I sent</button></div>
+  <p class="msg" id="fm" role="status"></p>
+  <p class="dim">We delete everything when the beta ends. You can also delete what you sent from this browser at any time.</p>
+ </form>
+</section>
+</main>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="/score.js"></script>
+<script src="/spots.js"></script>
+<script id="core">
+
+(function(root){
+const R=6371000,rad=Math.PI/180,FIT0=631065600;
+const angDiff=(a,b)=>Math.abs(((a-b+540)%360)-180);
+
+function parseFIT(buf){
+  const dv=new DataView(buf),u8=new Uint8Array(buf),pts=[],hrs=[];let sport=null,base=0,found=false;
+  while(base+12<=u8.length){
+    const hs=u8[base];
+    if(hs<12||String.fromCharCode(...u8.subarray(base+8,base+12))!==".FIT")break;
+    found=true;
+    const end=Math.min(base+hs+dv.getUint32(base+4,true),u8.length);let p=base+hs,last=0;const defs={};
+    try{while(p<end){
+      const h=u8[p++];let local,cts=null;
+      if(h&0x80){local=(h>>5)&3;cts=h&31}
+      else{local=h&15;
+        if(h&0x40){
+          const le=u8[p+1]===0,g=dv.getUint16(p+2,le),n=u8[p+4];p+=5;const f=[];let size=0;
+          for(let i=0;i<n;i++,p+=3){f.push([u8[p],size,u8[p+1]]);size+=u8[p+1]}
+          if(h&0x20){const m=u8[p++];for(let i=0;i<m;i++,p+=3)size+=u8[p+1]}
+          defs[local]={le,g,f,size};continue;
+        }}
+      const d=defs[local];if(!d)throw new Error("The FIT file is damaged.");
+      if(p+d.size>end)break;
+      if(d.g===20||d.g===18){
+        const v={};
+        for(const[num,off,sz]of d.f){const q=p+off;
+          if(num===253&&sz===4)v.t=dv.getUint32(q,d.le);
+          else if(d.g===18){if(num===5)v.sport=u8[q]}
+          else if((num===0||num===1)&&sz===4){const s=dv.getInt32(q,d.le);if(s!==0x7fffffff)v[num?"lon":"lat"]=s*180/2147483648}
+          else if(num===6&&sz===2){const s=dv.getUint16(q,d.le);if(s!==0xffff&&v.v==null)v.v=s/1000}
+          else if(num===73&&sz===4){const s=dv.getUint32(q,d.le);if(s!==0xffffffff)v.v=s/1000}
+          else if(num===3&&sz===1&&u8[q]!==255)v.hr=u8[q];
+        }
+        if(d.g===18&&v.sport!=null)sport=v.sport;
+        if(d.g===20){
+          if(v.t==null&&cts!=null)v.t=last+((cts-(last&31))&31);
+          if(v.t!=null){last=v.t;if(v.hr)hrs.push([v.t+FIT0,v.hr]);if(v.lat!=null&&v.lon!=null)pts.push({t:v.t+FIT0,lat:v.lat,lon:v.lon,v:v.v})}
+        }
+      }else if(cts!=null)last+=(cts-(last&31))&31;
+      else{const tf=d.f.find(f=>f[0]===253&&f[2]===4);if(tf){const t=dv.getUint32(p+tf[1],d.le);if(t!==0xffffffff)last=t}}
+      p+=d.size;
+    }}catch(e){if(!pts.length)throw e}
+    base=end+2;
+  }
+  if(!found)throw new Error("This is not a FIT file.");
+  return{pts,hrs,kind:"FIT",sport};
+}
+function parseXML(s){
+  const pts=[],hrs=[];let m;const tcx=/<Trackpoint[\s>]/.test(s);
+  if(tcx){
+    const re=/<Trackpoint>([\s\S]*?)<\/Trackpoint>/g;
+    while(m=re.exec(s)){const g=k=>(m[1].match(new RegExp("<"+k+">\\s*([^<]+)"))||[])[1];
+      const t=Date.parse(g("Time")),lat=+g("LatitudeDegrees"),lon=+g("LongitudeDegrees"),hr=+(m[1].match(/<HeartRateBpm[^>]*>\s*<Value>\s*(\d+)/)||[])[1];
+      if(t&&hr)hrs.push([t/1000,hr]);
+      if(t&&isFinite(lat)&&isFinite(lon))pts.push({t:t/1000,lat,lon})}
+  }else{
+    const re=/<(?:\w+:)?trkpt\b([^>]*)>([\s\S]*?)<\/(?:\w+:)?trkpt>/g;
+    while(m=re.exec(s)){const a=k=>+(m[1].match(new RegExp("\\b"+k+"\\s*=\\s*[\"']([^\"']+)"))||[])[1];
+      const t=Date.parse((m[2].match(/<(?:\w+:)?time>\s*([^<]+)/)||[])[1]),lat=a("lat"),lon=a("lon"),hr=+(m[2].match(/<(?:\w+:)?hr>\s*(\d+)/)||[])[1];
+      if(t&&hr)hrs.push([t/1000,hr]);
+      if(t&&isFinite(lat)&&isFinite(lon))pts.push({t:t/1000,lat,lon})}
+  }
+  return{pts,hrs,kind:tcx?"TCX":"GPX"};
+}
+async function unzip(buf){
+  const dv=new DataView(buf),u8=new Uint8Array(buf);let e=u8.length-22;
+  while(e>=0&&dv.getUint32(e,true)!==0x06054b50)e--;
+  if(e<0)throw new Error("The ZIP file is damaged.");
+  let p=dv.getUint32(e+16,true);const n=dv.getUint16(e+10,true);
+  for(let i=0;i<n;i++){
+    const method=dv.getUint16(p+10,true),cs=dv.getUint32(p+20,true),nl=dv.getUint16(p+28,true),xl=dv.getUint16(p+30,true),cl=dv.getUint16(p+32,true),off=dv.getUint32(p+42,true);
+    const name=new TextDecoder().decode(u8.subarray(p+46,p+46+nl));p+=46+nl+xl+cl;
+    if(!/\.(fit|gpx|tcx)$/i.test(name)||/__MACOSX/.test(name))continue;
+    const st=off+30+dv.getUint16(off+26,true)+dv.getUint16(off+28,true),raw=u8.slice(st,st+cs);
+    if(method===0)return{name,buf:raw.buffer};
+    if(method===8){
+      if(typeof DecompressionStream==="undefined")throw new Error("This browser cannot open ZIP files. Please unzip it and upload the FIT file.");
+      return{name,buf:await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).arrayBuffer()};
+    }
+  }
+  throw new Error("There is no FIT, GPX or TCX file in this ZIP.");
+}
+async function parseFile(name,buf){
+  const u=new Uint8Array(buf);
+  if(u[0]===0x50&&u[1]===0x4b){const z=await unzip(buf);return parseFile(z.name,z.buf)}
+  const isFit=u.length>12&&String.fromCharCode(...u.subarray(8,12))===".FIT";
+  if(!isFit&&/\.fit$/i.test(name))throw new Error("This is not a FIT file. Please export it again.");
+  const s=isFit?"":new TextDecoder().decode(buf);if(!isFit&&!/<(?:\w+:)?(?:gpx|TrainingCenterDatabase)\b/.test(s))throw new Error("This is not a watch file. Please choose a FIT, GPX, TCX or ZIP file.");
+  const r=isFit?parseFIT(buf):parseXML(s);r.name=name;
+  const seen=new Map();for(const q of r.pts)if(Math.abs(q.lat)<=90&&!(q.lat===0&&q.lon===0)&&!seen.has(q.t))seen.set(q.t,q);
+  r.pts=[...seen.values()].sort((a,b)=>a.t-b.t);
+  if(r.pts.length<30)throw new Error("There is no GPS track, or it is too short. Please check that GPS was on.");
+  if(r.pts[r.pts.length-1].t-r.pts[0].t>86400)throw new Error("Recordings longer than 24 hours are not supported.");
+  return r;
+}
+
+const GAP=5,DEF={on:9,dur:5,dist:20,dir:true};
+
+function prepare(pts){
+  const t0=Math.ceil(pts[0].t),n=Math.floor(pts[pts.length-1].t)-t0+1,la0=pts[0].lat,lo0=pts[0].lon,kx=R*rad*Math.cos(la0*rad),ky=R*rad;
+  const x=new Float64Array(n),y=new Float64Array(n),ok=new Uint8Array(n);let j=0,gapSec=0,gaps=0;
+  for(let i=1;i<pts.length;i++){const d=pts[i].t-pts[i-1].t;if(d>GAP){gaps++;gapSec+=d}}
+  for(let i=0;i<n;i++){const t=t0+i;while(j<pts.length-2&&pts[j+1].t<=t)j++;
+    const a=pts[j],b=pts[j+1],d=b.t-a.t,f=Math.min(1,Math.max(0,(t-a.t)/d));
+    x[i]=(a.lon+(b.lon-a.lon)*f-lo0)*kx;y[i]=(a.lat+(b.lat-a.lat)*f-la0)*ky;ok[i]=d<=GAP?1:0}
+
+  const raw=new Float64Array(n);
+  for(let i=0;i<n;i++){const a=Math.max(0,i-1),b=Math.min(n-1,i+1);
+    if(!ok[i]||!ok[a]||!ok[b]){raw[i]=0;continue}
+    raw[i]=Math.hypot(x[b]-x[a],y[b]-y[a])/(b-a||1)}
+  for(let i=0;i<n;i++)if(raw[i]>14){raw[i]=0;ok[i]=0}
+  const v=new Float64Array(n);
+  for(let i=0;i<n;i++){const s=[raw[Math.max(0,i-1)],raw[i],raw[Math.min(n-1,i+1)]].sort((a,b)=>a-b);v[i]=ok[i]?s[1]:0}
+  const dts=pts.slice(1).map((p,i)=>p.t-pts[i].t).sort((a,b)=>a-b);
+  return{t0,n,x,y,v,ok,gaps,gapSec,med:dts[dts.length>>1],la0,lo0,kx,ky,ll:i=>[la0+y[i]/ky,lo0+x[i]/kx]};
+}
+function detect(S,o){
+  o=Object.assign({},DEF,o);const on=o.on/3.6,lo=on*.72,{v,x,y,ok,n}=S;let c=[];
+  for(let i=0;i<n;i++){
+    if(v[i]<on)continue;
+    let a=i,b=i;while(a>0&&ok[a-1]&&v[a-1]>=lo)a--;while(b<n-1&&ok[b+1]&&v[b+1]>=lo)b++;
+    const p=c[c.length-1];
+    if(p&&a-p.b<=3){let g=true;for(let k=p.b;k<=a;k++)if(!ok[k])g=false;if(g)p.b=Math.max(p.b,b);else c.push({a,b})}else c.push({a,b});
+    i=b;
+  }
+  c=c.map(w=>{let d=0,mx=0;for(let k=w.a;k<=w.b;k++){mx=Math.max(mx,v[k]);if(k>w.a)d+=Math.hypot(x[k]-x[k-1],y[k]-y[k-1])}
+    const dx=x[w.b]-x[w.a],dy=y[w.b]-y[w.a];
+    return{a:w.a,b:w.b,dur:w.b-w.a+1,dist:d,max:mx*3.6,hdg:(Math.atan2(dx,dy)/rad+360)%360,net:Math.hypot(dx,dy),why:null}})
+   .filter(w=>w.dur>=o.dur&&w.dist>=o.dist);
+
+  for(const w of c)if(w.net<w.dist*.4){let m=w.a,far=0;for(let k=w.a;k<=w.b;k++){const e=Math.hypot(x[k]-x[w.a],y[k]-y[w.a]);if(e>far){far=e;m=k}}
+    let d=0,mx=0;for(let k=w.a;k<=m;k++){mx=Math.max(mx,v[k]);if(k>w.a)d+=Math.hypot(x[k]-x[k-1],y[k]-y[k-1])}
+    if(m-w.a+1>=o.dur&&d>=o.dist&&far>=d*.4&&mx>=on){w.b=m;w.dur=m-w.a+1;w.dist=d;w.max=mx*3.6;w.net=far;w.hdg=(Math.atan2(x[m]-x[w.a],y[m]-y[w.a])/rad+360)%360}}
+  for(const w of c){if(w.net<w.dist*.4)w.why="Moved around one spot";else if(w.dur>90)w.why="Longer than 90 seconds"}
+
+  const g=c.filter(w=>!w.why);let shore=null;
+  if(g.length>=3){const tot=g.reduce((s,w)=>s+w.net,0);let best=0,bd=0;
+    for(let d=0;d<360;d+=5){const s=g.reduce((q,w)=>{const a=angDiff(w.hdg,d);return q+(a<90?w.net*Math.cos(a*rad):0)},0);if(s>best){best=s;bd=d}}
+    if(best/tot>=.6)shore=bd}
+  const ride=shore;if(o.shore!=null)shore=o.shore;
+  if(o.dir&&shore!=null)for(const w of g)if(angDiff(w.hdg,shore)>100)w.why="Away from the beach";
+  return{waves:c,shore,ride};
+}
+const vec=d=>[Math.sin(d*rad),Math.cos(d*rad)],deg=(x,y)=>(Math.atan2(x,y)/rad+360)%360;
+
+function shoreGPS(S,D){
+  const g=D.waves.filter(w=>!w.why);if(g.length<3)return null;
+  const cx=g.reduce((s,w)=>s+S.x[w.a],0)/g.length,cy=g.reduce((s,w)=>s+S.y[w.a],0)/g.length,v=[0,0];let n=0;
+  for(const i of[0,S.n-1]){const dx=S.x[i]-cx,dy=S.y[i]-cy,d=Math.hypot(dx,dy);if(d>40&&d<1500){v[0]+=dx/d;v[1]+=dy/d;n++}}
+  const e=n&&Math.hypot(...v)/n>.6?deg(...v):null;
+  if(e==null)return D.ride;if(D.ride==null)return e;if(angDiff(e,D.ride)>75)return null;
+  const a=vec(e),b=vec(D.ride);return deg(a[0]+b[0],a[1]+b[1]);
+}
+
+function gridPts(S,D,R0=900,n=10){
+  const g=D.waves.filter(w=>!w.why),ii=g.length?g.map(w=>w.a):[S.n>>1],cx=ii.reduce((s,i)=>s+S.x[i],0)/ii.length,cy=ii.reduce((s,i)=>s+S.y[i],0)/ii.length,o=[];
+  for(let i=0;i<n;i++)for(let j=0;j<n;j++){const x=-R0+2*R0*j/(n-1),y=-R0+2*R0*i/(n-1);o.push({x,y,in:Math.hypot(x,y)<=R0*1.02,lat:S.la0+(cy+y)/S.ky,lon:S.lo0+(cx+x)/S.kx})}
+  return o}
+function shoreGrid(pts,el){let X=0,Y=0,n=0,m=0;pts.forEach((p,i)=>{if(!p.in)return;m++;if(el[i]>0){n++;X+=p.x;Y+=p.y}});
+  if(!m||n/m<.06||n/m>.94||Math.hypot(X,Y)/n<120)return null;return deg(X,Y)}
+
+function extras(S,ws,shore){
+  if(!ws.length)return null;let wait=null;for(let i=1;i<ws.length;i++){const d=ws[i].a-ws[i-1].b;if(!wait||d>wait.d)wait={d,i}}
+
+  const u=shore==null?null:vec(shore),P=i=>u?S.x[i]*u[0]+S.y[i]*u[1]:0,lim=u?Math.max(...ws.map(w=>P(w.b)))+15:1e9,ride=new Uint8Array(S.n);ws.forEach(w=>ride.fill(1,w.a,w.b+1));
+  const from=u?0:ws[0].a,to=u?S.n-1:ws[ws.length-1].b;let pad=0;
+  for(let i=from;i+10<=to;i+=10){let ok=true;for(let k=i;k<=i+10;k++)if(!S.ok[k]||ride[k]){ok=false;break}if(!ok||P(i)>lim)continue;
+    const d=Math.hypot(S.x[i+10]-S.x[i],S.y[i+10]-S.y[i]);if(d>=4&&d<=25)pad+=d}
+  return{wait,first:ws[0].a,pad}}
+
+function budget(S,ws,th=2){
+  if(ws.length<2)return{err:"few"};
+  const a=Math.max(0,ws[0].a-120),b=Math.min(S.n-1,ws[ws.length-1].b+120),ride=new Uint8Array(S.n);ws.forEach(w=>ride.fill(1,w.a,w.b+1));
+  const k=new Uint8Array(S.n);
+  for(let i=a;i<=b;i++){if(ride[i]){k[i]=3;continue}if(!S.ok[i])continue;let p=i,q=i;while(p>a&&i-p<5&&S.ok[p-1]&&!ride[p-1])p--;while(q<b&&q-i<5&&S.ok[q+1]&&!ride[q+1])q++;
+    if(q-p>=4)k[i]=Math.hypot(S.x[q]-S.x[p],S.y[q]-S.y[p])/(q-p)*3.6>=th?1:2}
+  const sum=(s,e)=>{const c=[0,0,0,0];for(let i=s;i<=e;i++)c[k[i]]++;const T=c[1]+c[2]+c[3];return{a:s,b:e,cover:T/(e-s+1),pad:c[1]/T,rest:c[2]/T,ride:c[3]/T,sec:e-s+1,n:ws.filter(w=>w.a>=s&&w.a<=e).length}};
+  const all=sum(a,b);if(all.cover<.7)return{err:"gap",all};
+  const m=(a+b)>>1,h=[sum(a,m),sum(m+1,b)];return{all,half:h[0].sec>=600&&h.every(x=>x.cover>=.6)?h:null}}
+
+const BAND=[12,18,24];
+function pro(S,ws,shore){
+  if(!ws.length)return null;
+  const avg=(a,f)=>a.length?a.reduce((s,w)=>s+f(w),0)/a.length:null,med=a=>{if(!a.length)return null;a=a.slice().sort((x,y)=>x-y);const m=a.length>>1;return a.length%2?a[m]:(a[m-1]+a[m])/2};
+  const band=[0,0,0,0];let fast=0;
+  ws.forEach((w,i)=>{w.wait=i?w.a-ws[i-1].b:null;w.fast=0;for(let k=w.a;k<=w.b;k++){const v=S.v[k]*3.6;band[v<BAND[0]?0:v<BAND[1]?1:v<BAND[2]?2:3]++;if(k>w.a&&v>=BAND[1])w.fast+=Math.hypot(S.x[k]-S.x[k-1],S.y[k]-S.y[k-1])}fast+=w.fast});
+  const grp=a=>({ws:a,n:a.length,dist:avg(a,w=>w.dist),max:avg(a,w=>w.max),dur:avg(a,w=>w.dur),top:a.length?Math.max(...a.map(w=>w.dist)):null,wait:med(a.filter(w=>w.wait!=null).map(w=>w.wait))});
+  const f=ws[0],l=ws[ws.length-1],span=l.b-f.a,m=(Math.max(0,f.a-120)+Math.min(S.n-1,l.b+120))>>1;
+  const dir=w=>((w.hdg-shore+900)%360)-180,sd=k=>grp(ws.filter(w=>k<0?dir(w)<=-10:dir(w)>=10));
+  return{band:band.map(b=>b/band.reduce((a,b)=>a+b)),fast,rate:ws.length>=4&&span>=900?ws.length/(span/3600):null,wait:med(ws.filter(w=>w.wait!=null).map(w=>w.wait)),
+    half:span>=1200&&ws.length>=4?[grp(ws.filter(w=>w.a<=m)),grp(ws.filter(w=>w.a>m))]:null,side:shore==null?null:{l:sd(-1),r:sd(1)}}}
+
+function differ(a,b,f){
+  if(a.length<4||b.length<4)return 0;const st=q=>{const v=q.map(f),m=v.reduce((s,x)=>s+x,0)/v.length;return[m,v.reduce((s,x)=>s+(x-m)**2,0)/(v.length-1)/v.length]},[ma,sa]=st(a),[mb,sb]=st(b);
+  return Math.abs(mb-ma)>=2.2*Math.sqrt(sa+sb)&&Math.abs(mb-ma)>=.2*Math.min(ma,mb)?mb/ma-1:0}
+
+function heart(hrs,S){
+  const n=S.n,h=new Float64Array(n).fill(NaN),jump=new Uint8Array(n),q=(hrs||[]).filter(a=>a[1]>=30&&a[1]<=230).sort((a,b)=>a[0]-b[0]);
+  for(let k=0;k<q.length;k++){const[t,b]=q[k],nx=q[k+1],i=Math.round(t-S.t0);if(i>=0&&i<n)h[i]=b;
+    if(nx&&nx[0]-t<=10)for(let j=Math.max(0,i+1);j<Math.min(n,Math.round(nx[0]-S.t0));j++)h[j]=b+(nx[1]-b)*(j+S.t0-t)/(nx[0]-t)}
+  let c=0,s=0,max=0,at=0;for(let i=0;i<n;i++)if(h[i]===h[i]){c++;s+=h[i];if(h[i]>max){max=h[i];at=i}if(i>=5&&Math.abs(h[i]-h[i-5])>=20)jump.fill(1,i-5,i+1)}
+  return c<60||c<n*.1?null:{h,jump,avg:s/c,max:Math.round(max),at,cover:c/n}}
+
+function heartWave(H,ws,i){
+  const{h,jump}=H,w=ws[i],end=i+1<ws.length?ws[i+1].a-1:h.length-1,top=(a,b)=>{let m=null,at=0,c=0;for(let k=a;k<=b;k++)if(h[k]===h[k]){c++;if(m==null||h[k]>m){m=h[k];at=k}}return m==null?null:{v:Math.round(m),at,c}};
+  const ride=top(w.a,w.b),aft=top(w.b+1,Math.min(w.b+90,end)),after=aft&&aft.c>=20?aft:null;if(!ride&&!after)return null;
+  const pk=!after||(ride&&ride.v>=after.v)?ride:after,e=pk.at+60;let drop=null;
+  if(after&&e+2<=end){const z=[];for(let k=e-2;k<=e+2;k++)if(h[k]===h[k])z.push(h[k]);if(z.length)drop=pk.v-Math.round(z.reduce((a,b)=>a+b)/z.length)}
+  let bad=false;for(let k=w.a;k<=Math.min(e,end);k++)if(jump[k])bad=true;
+  return{ride:ride&&ride.v,after:after&&after.v,lag:after?after.at-w.b:null,peak:pk.v,at:pk.at,drop,bad}}
+
+function demo(now){
+  let s=7;const rnd=()=>(s=(s*16807)%2147483647)/2147483647-.5;
+  const spot={lat:33.2447,lon:126.4108,facing:190},ky=R*rad,kx=ky*Math.cos(spot.lat*rad),fs=Math.sin(spot.facing*rad),fc=Math.cos(spot.facing*rad);
+  const pts=[],hrs=[];let u=0,w=0,nx=0,ny=0,hr=92,s2=11,rode=0;const rn2=()=>(s2=(s2*16807)%2147483647)/2147483647-.5;
+  const d=new Date((now||Date.now())+9*36e5-864e5);d.setUTCHours(7,0,0,0);let t=d.getTime()/1000-9*3600;
+
+  const go=(du,dw,sec,skip)=>{const sp=Math.hypot(du,dw)/sec;for(let i=0;i<sec;i++){if(sp>2)rode=t;const tg=t-rode<40?158:rode?106:sp>.4?138:100;hr+=(tg-hr)/(tg>hr?32:60)+rn2()*1.6;hrs.push([t,Math.round(hr)]);u+=du/sec;w+=dw/sec;nx=nx*.9+rnd()*.35;ny=ny*.9+rnd()*.35;
+    if(!skip)pts.push({t,lat:spot.lat+(u*fc-w*fs+ny)/ky,lon:spot.lon+(u*fs+w*fc+nx)/kx});t++}};
+  go(0,20,40);go(150,10,210);
+  const L=[[12,58,22],[8,38,-10],[17,92,-41],[10,50,24],[7,31,6],[23,121,55],[13,66,-27],[9,44,15],[19,101,46],[11,54,-20],[15,79,33]];
+
+  L.forEach(([sec,dist,side],i)=>{
+    const spotW=[-70,35,40,-20,95,-45,20,-90,72,55,-60][i],spotU=[158,150,176,152,140,190,162,146,180,155,170][i];
+    go(spotU-u,spotW-w,130+(i*53)%170);
+    const sd=side*1.5,fwd=Math.sqrt(dist*dist-sd*sd)*.97;let pf=0,ps=0;
+    for(let k=1;k<=sec;k++){const q=k/sec,f=fwd*(q*1.12-.12*q*q),g=sd*q*q+Math.sin(q*9)*dist*.025;go(-(f-pf),g-ps,1);pf=f;ps=g}
+    go(-2,0,10);
+    if(i===2||i===5)go(33,0,9);
+    go((spotU-u)*.8,(spotW-w)*.3,Math.round(dist*1.35)+20);
+    if(i===7)go(5,4,45,true)});
+  go(rnd()*8,6,160);go(-u+4,-w*.6,190);go(0,-15,30);
+  return{pts,hrs,kind:"Demo",name:"Simulated session",demo:true,truth:L.length};
+}
+root.RIDE={shoreGPS,gridPts,shoreGrid,extras,budget,pro,differ,heart,heartWave,parseFile,parseFIT,parseXML,prepare,detect,demo,DEF,angDiff};
+})(typeof globalThis!=="undefined"?globalThis:window);
+</script>
+<script>
+(function(){
+const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+const LONG="#ff5a3c",FAST="#ffd23f",INK="#141210",ACC="#c23b22",GRID="#cfc8ba",COMP=["N","NE","E","SE","S","SW","W","NW"];
+const comp=d=>COMP[Math.round(d/45)%8];
+let SH=null,EL=null,SEA=null,PH=null,C=null,fmt="feed",drawId=0,F=null,S=null,D=null,opt={...RIDE.DEF},manual=new Map(),tz=-new Date().getTimezoneOffset()*60,sel=-1,map=null,layer=null,runId=0;
+const hhmm=(t,sec)=>new Date((t+tz)*1000).toISOString().slice(11,sec?19:16);
+const ymd=t=>new Date((t+tz)*1000).toISOString().slice(0,10);
+
+/*KO-KEYS*/const ENS={"아야진":"Ayajin","봉포":"Bongpo","속초해변":"Sokcho","외옹치":"Oeongchi","설악(물치)":"Seorak","낙산":"Naksan","하조대":"Hajodae","기사문":"Gisamun","죽도":"Jukdo","인구":"Ingu","동산항":"Dongsan","남애":"Namae","사천":"Sacheon","경포":"Gyeongpo","안목":"Anmok","남항진":"Namhangjin","정동진":"Jeongdongjin","금진":"Geumjin","망상":"Mangsang","맹방":"Maengbang","장사":"Jangsa","월포":"Wolpo","용한리":"Yonghan-ri","신항만":"Sinhangman","송정":"Songjeong","해운대":"Haeundae","광안리":"Gwangalli","다대포":"Dadaepo","을왕리":"Eurwangni","학암포":"Hagampo","만리포":"Mallipo","몽산포":"Mongsanpo","대천":"Daecheon","이호테우":"Iho Tewoo","삼양":"Samyang","함덕":"Hamdeok","월정리":"Woljeong-ri","중문색달":"Jungmun Saekdal","사계":"Sagye","표선":"Pyoseon","오프쇼어":"offshore","사이드":"side-shore","온쇼어":"onshore","아주 좋음":"very good","좋음":"good","탈 만함":"rideable","아쉬움":"poor","플랫에 가까움":"nearly flat","자료 없음":"no data"},toEn=s=>ENS[s]||s;/*KO-KEYS*/
+/*UNIT*/let KS,KD,GS,IM=(()=>{try{const v=localStorage.getItem("sp.unit");if(v)return v==="us"}catch(e){}return/^en-US$/i.test(navigator.language)})();
+const setU=()=>{KS=IM?.621371:1;KD=IM?3.28084:1;GS=IM?5/KS:10};setU();
+const uS=(k,d=1)=>(k*KS).toFixed(d)+(IM?" mph":" km/h"),uD=m=>Math.round(m*KD)+(IM?" ft":" m"),km=m=>IM?(m*KD>=5280?(m*KD/5280).toFixed(1)+" mi":uD(m)):m>=1000?(m/1000).toFixed(1)+" km":uD(m),uW=m=>(m*KD).toFixed(1)+(IM?" ft":" m"),uV=v=>(v*3.6*KS).toFixed(0)+(IM?" mph ":" km/h "),
+  zone=i=>{const e=IM?["7.5","11","15"]:["12","18","24"];return i===0?"Under "+e[0]:i===3?"Over "+e[2]:e[i-1]+" to "+e[i]},uH=()=>IM?"mph":"km/h",u18=()=>IM?"11 mph":"18 km/h",pl=(n,w)=>n+" "+w+(n===1?"":"s");/*UNIT*/
+const dur=s=>s>=3600?Math.floor(Math.round(s/60)/60)+"h "+Math.round(s/60)%60+"m":s>=60?Math.round(s/60)+" min":Math.round(s)+"s";
+const key=w=>Math.round((w.a+w.b)/2/6);
+const on=w=>{for(const k of[key(w),key(w)-1,key(w)+1])if(manual.has(k))return manual.get(k);return!w.why};
+const say=(m,err)=>{$("msg").textContent=m||"";$("msg").className="msg"+(err?" err":"");if(err)$("msg").scrollIntoView({block:"center"})};
+
+function spot(){
+  if(!window.WAVESPOTS)return null;const mid=S.ll(S.n>>1);let b=null;
+  for(const s of WAVESPOTS){const d=Math.hypot((s.lat-mid[0])*111,(s.lon-mid[1])*111*Math.cos(mid[0]*Math.PI/180));if(!b||d<b.d)b={...s,d,name:toEn(s.name),region:"Korea"}}
+  return b&&b.d<=3?b:null;
+}
+function show(f){
+  S=RIDE.prepare(f.pts);HB=RIDE.heart(f.hrs,S);F=f;manual.clear();sel=-1;tz=f.demo?32400:-new Date().getTimezoneOffset()*60;$("truth").value=f.truth??"";["fa","fw","fc"].forEach(k=>$(k).value="");$("ft").checked=false;
+  C=null;SH=EL=SEA=null;setPhoto(null);cur="card";PICKED.clear();PICKED.add("card");const sp=spot();$("place").value=sp?sp.name:"";
+  if(location.hash!=="#card")location.hash="#card";setShore();syncOpt();update(true);view();cond(++runId);land(runId);
+}
+
+function view(){
+  const h=S?location.hash:"",d=h==="#detail",c=h==="#card";
+  $("start").hidden=d||c;$("card").hidden=!c;$("res").hidden=!d;
+  if(d){chart();draw(true)}if(c)shot();fbView();
+}
+
+const SRC={user:"set by you.",spot:"known for this beach.",land:"found from the height of nearby land.",gps:"estimated from where you started, where you stopped and which way you rode. Adjust it if it looks off."};
+function setShore(user){
+  const sp=spot(),D0=RIDE.detect(S,opt),g=RIDE.shoreGPS(S,D0);
+  if(user!=null)SH={deg:user,src:"user"};
+  else if(sp)SH={deg:(sp.facing+180)%360,src:"spot"};
+  else if(EL!=null&&(D0.ride==null||RIDE.angDiff(EL,D0.ride)<=80))SH={deg:EL,src:"land"};
+  else SH=g==null?null:{deg:g,src:"gps"};
+}
+async function land(id){
+  if(spot())return;const p=RIDE.gridPts(S,RIDE.detect(S,opt));
+  try{const q=await fetch("https://api.open-meteo.com/v1/elevation?latitude="+p.map(a=>a.lat.toFixed(3)).join()+"&longitude="+p.map(a=>a.lon.toFixed(3)).join());if(!q.ok)return;const j=await q.json();
+    if(id!==runId)return;EL=RIDE.shoreGrid(p,j.elevation);if(EL==null||(SH&&SH.src==="user"))return;setShore();syncOpt();update();seaDraw()}catch(e){}
+}
+function update(fit){
+  requestAnimationFrame(fbView);
+  D=RIDE.detect(S,{...opt,shore:SH?SH.deg:null});const W=D.waves,on_=W.filter(on);let k=0;W.forEach(w=>w.no=on(w)?++k:null);
+  const sp=spot(),T=S.n,ride=on_.reduce((s,w)=>s+w.dur,0);
+  $("title").textContent=(sp?sp.name+", ":"")+dateK(1)+", "+hhmm(S.t0);
+  $("meta").textContent=[F.name,F.demo?"":F.kind+" file","one point every "+(Math.round(S.med*10)/10)+"s","speed worked out from position"].filter(Boolean).join(" · ");
+  REC=records(on_);const lr=sides(on_);
+  $("sum").innerHTML=[["Waves",on_.length,1],["Time riding",ms(ride)],["Distance ridden",km(on_.reduce((a,w)=>a+w.dist,0))],...(lr?[["Left / right",lr.l+" / "+lr.r]]:[]),["Session",dur(T)]]
+    .map(a=>`<div><dt>${a[0]}</dt><dd${a[2]?' class="big"':""}>${a[1]}</dd></div>`).join("");
+  const w=[];
+  if(S.med>2)w.push("Your watch saved a point only every "+S.med+" seconds, so short waves may be missed. Set Data Recording to Every Second.");
+  if(S.gapSec>T*.03)w.push("GPS dropped out "+pl(S.gaps,"time")+", "+dur(S.gapSec)+" in all. Waves in those gaps are not counted.");
+  if(opt.dir&&D.shore==null&&W.length>=3)w.push("Your rides went in too many directions to tell where the beach is, so nothing was filtered by direction. Please check the list.");
+  $("warn").textContent=$("cwarn").textContent=w.join(" ");
+  $("ctitle").textContent=on_.length?"We found "+pl(on_.length,"wave"):"No waves found";
+  PR=RIDE.pro(S,on_,SH?SH.deg:null);heartUp();bud();proUp();truth();rec();facts();one();list();if(!$("res").hidden){chart();draw(fit)}else if(!$("card").hidden)shot();
+}
+
+
+let REC={},metric="dist",sorted=false;
+const MET={dist:{k:"Longest ride",b:"Longest",f:w=>uD(w.dist)},max:{k:"Fastest ride",b:"Fastest",f:w=>uS(w.max)},dur:{k:"Longest time on a wave",b:"Longest time",f:w=>w.dur+"s"}};
+const records=ws=>Object.fromEntries(Object.keys(MET).map(k=>[k,ws.reduce((a,w)=>!a||w[k]>a[k]?w:a,null)]));
+const HI=["dist","max"],badges=w=>HI.filter(k=>REC[k]===w).map(k=>`<span class="bdg b_${k}">${MET[k].b}</span>`).join("");
+
+const side=w=>{if(!SH)return null;const d=((w.hdg-SH.deg+900)%360)-180;return Math.abs(d)<10?"Straight":d<0?"Left":"Right"};
+const sides=ws=>{if(!ws.length||!SH)return null;const o={l:0,r:0,c:0};ws.forEach(w=>{const k=side(w);o[k==="Left"?"l":k==="Right"?"r":"c"]++});return o};
+
+const GOLD=1200;
+function golden(ws){if(ws.length<4||S.n<GOLD*2)return null;let b=null;for(const w of ws){const n=ws.filter(q=>q.a>=w.a&&q.b<=w.a+GOLD).length;if(!b||n>b.n)b={a:w.a,n}}
+  b.a=Math.max(0,Math.min(b.a,S.n-GOLD));b.ws=ws.filter(q=>q.a>=b.a&&q.b<=b.a+GOLD);b.n=b.ws.length;return b}
+const wname=w=>on(w)?"Wave "+w.no:"Left out";
+
+const topv=()=>Math.max(opt.on+3,...D.waves.filter(on).map(w=>w.max));
+function hue(v){const lo=opt.on*.72,q=Math.min(1,Math.max(0,(v-lo)/(topv()-lo))),c=[[246,227,191],[255,178,94],[255,75,46]],i=q<.5?0:1,f=(q-i*.5)*2;return"rgb("+c[i].map((a,k)=>Math.round(a+(c[i+1][k]-a)*f)).join()+")"}
+function mini(w){let a=1e9,b=-1e9,c=1e9,d=-1e9;for(let k=w.a;k<=w.b;k++){a=Math.min(a,S.x[k]);b=Math.max(b,S.x[k]);c=Math.min(c,S.y[k]);d=Math.max(d,S.y[k])}
+  const z=60/Math.max(b-a,d-c,1),X=k=>(44+(S.x[k]-(a+b)/2)*z).toFixed(1),Y=k=>(44-(S.y[k]-(c+d)/2)*z).toFixed(1);let o="";
+  for(let k=w.a;k<w.b;k++)o+=`<line x1="${X(k)}" y1="${Y(k)}" x2="${X(k+1)}" y2="${Y(k+1)}" stroke="${hue(S.v[k]*3.6)}"/>`;
+  return`<svg viewBox="0 0 88 88" aria-hidden="true"><g stroke-width="5" stroke-linecap="round">${o}</g><circle cx="${X(w.a)}" cy="${Y(w.a)}" r="4" fill="#fff"/></svg>`}
+const ms=s=>(s=Math.round(s))>=60?Math.floor(s/60)+"m "+String(s%60).padStart(2,"0")+"s":s+"s";
+function facts(){
+  const ws=D.waves.filter(on),x=RIDE.extras(S,ws,SH?SH.deg:null);$("facts").hidden=!x;if(!x)return;
+  $("facts").innerHTML=[["Time to first wave",ms(x.first),"from the start at "+hhmm(S.t0)],...(x.wait?[["Longest wait",ms(x.wait.d),"between waves "+x.wait.i+" and "+(x.wait.i+1)]]:[]),["Distance paddled","About "+km(Math.round(x.pad/10)*10),"rough figure, without rides or walking"]].map(a=>`<div><dt>${a[0]}</dt><dd>${a[1]}</dd><p class="dim">${a[2]}</p></div>`).join("");
+}
+function bud(){
+  const B=RIDE.budget(S,D.waves.filter(on)),p=x=>Math.round(x*100);
+  if(B.err){$("budt").textContent="";$("bud").innerHTML="";$("budn").textContent=B.err==="few"?"This needs at least two waves.":"GPS dropped out too often to work this out. Your position is unknown for "+(100-p(B.all.cover))+"% of the time.";return}
+  const row=(t,x)=>{const v=[["Paddling",x.pad,"#17494b"],["Waiting",x.rest,"#bdb4a3",100-p(x.pad)-p(x.ride)],["Riding",x.ride,ACC]];
+    return`<div class="bud"><b>${t}<small>${hhmm(S.t0+x.a)}~${hhmm(S.t0+x.b)}</small></b><div class="bb" aria-hidden="true">${v.map(a=>`<i style="width:${(a[1]*100).toFixed(1)}%;background:${a[2]}"></i>`).join("")}</div><div class="bv">${v.map(a=>`<span style="--c:${a[2]}">${a[0]} <b>${a[3]??p(a[1])}%</b></span>`).join("")}<span class="nb">Waves <b>${x.n}</b></span></div></div>`};
+  $("bud").innerHTML=row("All",B.all)+(B.half?row("First half",B.half[0])+row("Second half",B.half[1]):"");
+
+  if(B.half){const d=p(B.half[1].pad)-p(B.half[0].pad);$("budt").textContent=Math.abs(d)<10?"You paddled about as much in both halves":`You paddled ${Math.abs(d)} points ${d<0?"less":"more"} in the second half`}else $("budt").textContent="";
+  $("budn").textContent="A rough split at "+uS(2)+", from 2 minutes before the first wave to 2 minutes after the last. Drifting in a current can look like paddling."+(B.all.cover<.97?" The "+(100-p(B.all.cover))+"% without a position is left out.":"")+(B.half?"":" The session was too short, or GPS dropped out, so it is not split into halves.");
+}
+
+let PR=null,stance=null;try{stance=localStorage.getItem("sp.stance")}catch(e){}
+const mean=a=>a.length?a.reduce((s,x)=>s+x,0)/a.length:null,M0=v=>v==null?"None":uD(v),K1=v=>v==null?"None":uS(v),MS=v=>v==null?"None":ms(v);
+const ZC=["#ddd3bf","#c23b22","#8f2413","#4a120a"],ZN={get 0(){return zone(0)},get 1(){return zone(1)},get 2(){return zone(2)},get 3(){return zone(3)}};
+const face=k=>stance?((stance==="regular")===(k==="r")?"frontside":"backside"):"";
+const aft=g=>{const v=g.ws.filter(w=>w.hb&&!w.hb.bad&&w.hb.after!=null).map(w=>w.hb.after);return v.length?String(Math.round(mean(v))):"None"};
+const pct=z=>{const v=z.map(x=>Math.floor(x*100));let k=100-v.reduce((a,b)=>a+b);z.map((x,i)=>[x*100-v[i],i]).sort((a,b)=>b[0]-a[0]).slice(0,k).forEach(q=>v[q[1]]++);return v};
+const halfRows=hr=>{const[a,b]=PR.half;return[["Waves",a.n,b.n],["Average distance",M0(a.dist),M0(b.dist)],["Average top speed",K1(a.max),K1(b.max)],["Gap between waves",MS(a.wait),MS(b.wait)],...(HB&&hr?[["Peak heart rate after",aft(a),aft(b)]]:[])]};
+const lrRows=()=>{const{l,r}=PR.side;return[["Waves",l.n,r.n],["Average distance",M0(l.dist),M0(r.dist)],["Longest ride",M0(l.top),M0(r.top)],["Average top speed",K1(l.max),K1(r.max)],["Average time",l.dur==null?"None":l.dur.toFixed(0)+"s",r.dur==null?"None":r.dur.toFixed(0)+"s"]]};
+const tbl=(a,b,R)=>`<thead><tr><th></th><th scope="col">${a}</th><th scope="col">${b}</th></tr></thead><tbody>${R.map(q=>`<tr>${q.map(x=>`<td>${x}</td>`).join("")}</tr>`).join("")}</tbody>`;
+function noteList(){
+  const o=[];if(PR.rate)o.push(`You caught <b>${PR.rate.toFixed(1)}</b> waves an hour, with a typical gap of <b>${ms(PR.wait)}</b>.`);
+  let hit=0;
+  if(PR.half){const[a,b]=PR.half.map(g=>g.ws),d=RIDE.differ(a,b,w=>w.dist),v=RIDE.differ(a,b,w=>w.max);
+    if(d){hit++;o.push(`Your rides were <b>${Math.round(Math.abs(d)*100)}%</b> ${d>0?"longer":"shorter"} on average in the second half.`)}
+    if(v){hit++;o.push(`Your top speed was <b>${Math.round(Math.abs(v)*100)}%</b> ${v>0?"higher":"lower"} on average in the second half.`)}}
+  if(PR.side){const{l,r}=PR.side,d=RIDE.differ(l.ws,r.ws,w=>w.dist);
+    if(d){hit++;const R=d>0,x=Math.max(l.dist,r.dist)/Math.min(l.dist,r.dist)-1;o.push(`Your ${R?"rights":"lefts"}${face(R?"r":"l")?" ("+face(R?"r":"l")+")":""} were <b>${Math.round(x*100)}%</b> longer on average.`)}
+    else if(l.n+r.n>=8&&Math.min(l.n,r.n)<=(l.n+r.n)*.2){hit++;const L=l.n>r.n;o.push(`You mostly went ${L?"left":"right"}: <b>${Math.max(l.n,r.n)}</b> of the ${l.n+r.n} waves with a clear direction.`)}}
+  if(!hit&&D.waves.filter(on).length>=8)o.push("No difference between halves, or between lefts and rights, was big enough to rule out chance.");
+  return o}
+function proUp(){
+  const ok=!!PR;["notesec","prosec","halfsec","fullsec"].forEach(k=>$(k).hidden=!ok);if(!ok)return;
+  const nt=noteList();$("notesec").hidden=!nt.length;$("notes").innerHTML=nt.map(t=>`<li>${t}</li>`).join("");
+  $("lr").innerHTML=PR.side?`<div class="hd"><span id="stl">Stance</span><div class="tog" role="group" aria-labelledby="stl"><button data-st="regular" aria-pressed="${stance==="regular"}">Regular</button><button data-st="goofy" aria-pressed="${stance==="goofy"}">Goofy</button></div></div><table class="cmp">${tbl("Left"+(face("l")?`<small>${face("l")}</small>`:""),"Right"+(face("r")?`<small>${face("r")}</small>`:""),lrRows())}</table>${(k=>k?`<p class="dim" style="margin-top:8px">${pl(k,"wave")} that went almost straight ${k===1?"is":"are"} left out.</p>`:"")(D.waves.filter(on).length-PR.side.l.n-PR.side.r.n)}`:'<p class="msg dim">We could not tell which way the beach is. Set the direction in Detection settings below.</p>';
+  const z=pct(PR.band);
+  $("zone").innerHTML=`<div class="zb" aria-hidden="true">${PR.band.map((v,i)=>`<i style="width:${(v*100).toFixed(1)}%;background:${ZC[i]}"></i>`).join("")}</div><div class="zl">${z.map((v,i)=>`<span style="--c:${ZC[i]}"><b>${v}%</b>${ZN[i]}</span>`).join("")}</div><p class="dim" style="margin-top:12px">Share of riding time at each speed (${uH()}). You covered ${km(PR.fast)} at ${u18()} or faster.</p>`;
+  $("halfsec").hidden=!PR.half;if(PR.half)$("half").innerHTML=tbl("First half","Second half",halfRows(1));
+  const ws=D.waves.filter(on),T1=k=>Math.max(...ws.map(k)),hd=T1(w=>w.dist),hm=T1(w=>w.max),hu=T1(w=>w.dur);
+  $("full").innerHTML=`<thead><tr>${["Wave","Start","Gap","Distance","Time","Average "+uH(),"Top "+uH(),"At "+u18()+" or faster",...(SH?["Direction"]:[]),...(HB?["Heart rate after","1 min recovery"]:[])].map(x=>`<th scope="col">${x}</th>`).join("")}</tr></thead><tbody>${ws.map(w=>`<tr data-i="${D.waves.indexOf(w)}">${[[w.no],[hhmm(S.t0+w.a,1)],[w.wait==null?"":ms(w.wait)],[uD(w.dist),w.dist===hd],[w.dur+"s",w.dur===hu],[(w.dist/w.dur*3.6*KS).toFixed(1)],[(w.max*KS).toFixed(1),w.max===hm],[uD(w.fast)],...(SH?[[side(w)]]:[]),...(HB?[[w.hb&&!w.hb.bad&&w.hb.after!=null?w.hb.after:""],[w.hb&&!w.hb.bad&&w.hb.drop!=null?minus(w.hb.drop):""]]:[])].map(c=>`<td${c[1]?' class="hi"':""}>${c[0]}</td>`).join("")}</tr>`).join("")}</tbody>`;
+}
+$("lr").onclick=e=>{const b=e.target.closest("[data-st]");if(!b)return;stance=stance===b.dataset.st?null:b.dataset.st;try{stance?localStorage.setItem("sp.stance",stance):localStorage.removeItem("sp.stance")}catch(x){}const k=b.dataset.st;proUp();$("lr").querySelector(`[data-st="${k}"]`).focus()};
+$("full").onclick=e=>{const t=e.target.closest("tr[data-i]");if(t){pick(+t.dataset.i,1);$("map").scrollIntoView({block:"center"})}};
+
+let HB=null;const minus=d=>d>0?"−"+d:d<0?"+"+-d:"0";
+function heartUp(){
+  const ws=D.waves.filter(on),mean=a=>Math.round(a.reduce((s,x)=>s+x,0)/a.length);D.waves.forEach(w=>w.hb=null);if(HB)ws.forEach((w,i)=>w.hb=RIDE.heartWave(HB,ws,i));
+  $("hfacts").hidden=$("hchart").hidden=$("hleg").hidden=!HB;
+  if(!HB){$("hnote").textContent="This file has no heart rate. Turn on wrist heart rate, and for Garmin upload the ZIP as you received it.";return}
+  const g=ws.filter(w=>w.hb&&!w.hb.bad),af=g.filter(w=>w.hb.after!=null).map(w=>w.hb.after),dr=g.filter(w=>w.hb.drop!=null).map(w=>w.hb.drop),bad=ws.filter(w=>w.hb&&w.hb.bad).length;
+  const near=ws.filter(w=>HB.at>=w.a&&HB.at<=w.b+90).pop();
+  $("hfacts").innerHTML=[["Average",Math.round(HB.avg),"whole session, beats per minute"],["Highest",HB.max,near?(HB.at>near.b?(HB.at-near.b)+"s after wave ":"during wave ")+near.no:hhmm(S.t0+HB.at)+", between waves"],
+    ["Average peak after a ride",af.length?mean(af):"None",af.length?pl(af.length,"wave")+", within 90 seconds":"no waves to measure"],["Average drop after 1 minute",dr.length?minus(mean(dr)):"None",dr.length?pl(dr.length,"wave")+", 1 minute from the peak":"the next wave came within a minute"]]
+    .map(a=>`<div><dt>${a[0]}</dt><dd>${a[1]}</dd><p class="dim">${a[2]}</p></div>`).join("");
+  $("hnote").textContent=(bad?pl(bad,"wave")+" with a sudden jump in heart rate left out of the averages. ":"")+"The drop is measured while you paddle back, not at rest, so conditions differ from wave to wave. Wrist heart rate can be wrong in water and is not for medical use."+(F.demo?" This heart rate is simulated.":"");
+}
+function hchart(){
+  if(!HB)return;const w=$("hchart").clientWidth||800,h=160,l=36,b=24,t=16,iw=w-l,ih=h-b-t,n=S.n,H=HB.h;let lo=1e9;for(const v of H)if(v<lo)lo=v;lo=Math.floor(lo/20)*20;const top=Math.ceil((HB.max+1)/20)*20;
+  const X=i=>l+i/n*iw,Y=v=>t+ih-(v-lo)/(top-lo)*ih,ws=D.waves.filter(on);let s="";
+  for(let v=lo;v<=top;v+=top-lo>100?40:20)s+=`<line x1="${l}" x2="${w}" y1="${Y(v)}" y2="${Y(v)}" stroke="${v===lo?INK:GRID}"/><text x="${l-8}" y="${Y(v)+4}" text-anchor="end">${v}</text>`;
+  const st=[300,600,900,1200,1800,3600,7200].find(q=>n/q<=w/90)||14400;for(let q=Math.ceil((S.t0+tz)/st)*st-tz;q<S.t0+n;q+=st){const px=X(q-S.t0);if(px<w-20&&px>l+8)s+=`<text x="${px}" y="${h-6}" text-anchor="middle">${hhmm(q)}</text>`}
+  D.waves.forEach((q,i)=>{if(on(q))s+=`<rect data-i="${i}" x="${X(q.a)-1}" y="${t}" width="${Math.max(4,X(q.b)-X(q.a)+2)}" height="${ih}" fill="${ACC}" opacity="${i===sel?.55:.25}" style="cursor:pointer"/>`});
+  let d="",pen=0;const k=Math.max(1,Math.floor(n/iw));for(let i=0;i<n;i+=k){if(H[i]!==H[i]){pen=0;continue}d+=(pen?"L":"M")+X(i).toFixed(1)+" "+Y(H[i]).toFixed(1);pen=1}
+  s+=`<path d="${d}" fill="none" stroke="${INK}" stroke-width="1.4" pointer-events="none"/>`;
+  D.waves.forEach((q,i)=>{if(on(q)&&q.hb&&!q.hb.bad)s+=`<circle data-i="${i}" cx="${X(q.hb.at)}" cy="${Y(q.hb.peak)}" r="${i===sel?6:4}" fill="${ACC}" stroke="#f3efe6" stroke-width="1.5" style="cursor:pointer"/>`});
+  $("hchart").innerHTML=`<svg height="${h}" viewBox="0 0 ${w} ${h}" role="img" aria-label="Heart rate over time in beats per minute" style="font-size:11px;fill:#5f594f">${s}</svg>`;
+}
+function gtile(g){
+  const X=i=>(8+i/S.n*72).toFixed(1),t=D.waves.filter(on).map(w=>`<line x1="${X(w.a)}" x2="${X(w.a)}" y1="${g.ws.includes(w)?28:38}" y2="${g.ws.includes(w)?60:50}" stroke="${g.ws.includes(w)?"#fff":"#9fb9b7"}"/>`).join("");
+  return`<button data-g="1"><svg viewBox="0 0 88 88" aria-hidden="true"><rect x="${X(g.a)}" y="20" width="${(GOLD/S.n*72).toFixed(1)}" height="48" fill="#fff" fill-opacity=".18"/><g stroke-width="2.5" stroke-linecap="round">${t}</g><path d="M8 68h72" stroke="#9fb9b7"/></svg><span class="k">Best 20 minutes</span><span class="who">${hhmm(S.t0+g.a)} to ${hhmm(S.t0+g.a+GOLD)}</span><span class="val"><b>${pl(g.n,"wave")}</b> of ${D.waves.filter(on).length}</span></button>`}
+function rec(){
+  $("recs").hidden=!REC.dist;if(!REC.dist)return;
+  const gd=golden(D.waves.filter(on));
+  $("rec").innerHTML=(gd?HI:Object.keys(MET)).map(k=>{const w=REC[k],e={dist:w.dur+"s heading "+comp(w.hdg),max:"on a "+uD(w.dist)+" ride",dur:"covering "+uD(w.dist)}[k];
+    return`<button data-r="${D.waves.indexOf(w)}">${mini(w)}<span class="k"><i class="sw b_${k}"></i>${MET[k].k}</span><span class="who">Wave ${w.no}</span><span class="val"><b>${MET[k].f(w)}</b> ${e}, ${hhmm(S.t0+w.a)}</span></button>`}).join("")+(gd?gtile(gd):"");
+}
+function one(){
+  const w=D.waves[sel],n=D.waves.filter(on).length;$("prev").disabled=$("next").disabled=!n;
+  $("lg0").textContent="Slow";$("lg1").textContent="Fast, "+uS(topv(),0);
+  if(!w){$("one").innerHTML=n?`<p class="t">${pl(n,"wave")}</p><p class="dim">Use the arrows, or pick a line on the map, to see one at a time.</p>`:'<p class="dim">No waves to show.</p>';return}
+  $("one").innerHTML=`<p class="t">${wname(w)} ${on(w)?`<small>/ ${n}</small>`:""}${badges(w)}</p><dl>${[["Start",hhmm(S.t0+w.a,1)],["Time",w.dur+"s"],["Distance",uD(w.dist)],["Top",uS(w.max)],["Average",uS(w.dist/w.dur*3.6)],...(side(w)?[["Direction",side(w)]]:[])].map(a=>`<div><dt>${a[0]}</dt><dd>${a[1]}</dd></div>`).join("")}</dl>${hrow(w)}<button class="all" id="all">Show all</button>`;
+}
+function hrow(w){const b=on(w)&&w.hb;if(!b)return"";
+  return`<dl class="hr">${[["Peak while riding",b.ride??"None"],["Peak after",b.after==null?"None":b.after+` <small>${b.lag}s later</small>`],["Drop after 1 min",b.drop==null?"None":minus(b.drop)]].map(a=>`<div><dt>${a[0]}</dt><dd>${a[1]}</dd></div>`).join("")}</dl>${b.bad?'<p class="dim">Heart rate jumped suddenly here, so this may be off.</p>':b.drop==null?'<p class="dim">The next wave or the end of the session came within a minute, so there is no drop to measure.</p>':""}`}
+function step(d){const L_=D.waves.map((w,i)=>i).filter(i=>on(D.waves[i]));if(!L_.length)return;let p=L_.indexOf(sel);p=p<0?(d>0?0:L_.length-1):(p+d+L_.length)%L_.length;pick(L_[p],1)}
+function truth(){
+  const v=$("truth").value,n=D.waves.filter(on).length,m=$("truthmsg");
+  if(v==="")return m.textContent="Enter it to compare with what we found.";
+  const d=n-+v;m.textContent=d===0?"Same as what we found.":d>0?`We found ${d} too many. Try raising the minimum speed or time.`:`We missed ${-d}. Try lowering the minimum speed or time.`;
+}
+function list(){
+  const top=Math.max(1,...D.waves.filter(on).map(w=>w[metric])),ord=D.waves.map((w,i)=>i);
+  if(sorted)ord.sort((a,b)=>on(D.waves[b])-on(D.waves[a])||D.waves[b][metric]-D.waves[a][metric]);
+  const f=document.activeElement&&document.activeElement.closest?document.activeElement.closest("#list button"):null,fk=f&&(f.dataset.i!=null?`[data-i="${f.dataset.i}"]`:`[data-t="${f.dataset.t}"]`);
+  $("list").innerHTML=ord.map(i=>{const w=D.waves[i],o=on(w);
+    return`<li class="${o?"":"off"}${i===sel?" sel":""}${REC[metric]===w?" top":""}" data-li="${i}"><span class="n">${o?w.no:""}</span><button class="go" data-i="${i}"><span class="ln"><small>${hhmm(S.t0+w.a,1)}${o?badges(w):" "+(w.why||"Removed by you")}</small><b>${MET[metric].f(w)}</b></span>${o?`<span class="bar"><i style="width:${(w[metric]/top*100).toFixed(1)}%"></i></span>`:""}</button><button class="tg" data-t="${i}" aria-label="${o?"Remove":"Restore"} the ride at ${hhmm(S.t0+w.a,1)}">${o?"Remove":"Restore"}</button></li>`}).join("")||'<li style="display:block;padding:16px 0" class="dim">Nothing matches. Try lowering the detection settings below.</li>';
+  if(fk){const e=$("list").querySelector(fk);e&&e.focus({preventScroll:true})}
+}
+function pick(i,scroll){
+  sel=i;one();list();chart();draw(i<0);const w=D.waves[i];if(!w)return;
+  if(map)map.fitBounds(L.latLngBounds([...Array(w.dur)].map((_,k)=>S.ll(w.a+k))).pad(.6),{maxZoom:18.5});
+  if(scroll){const u=$("list"),e=u.querySelector(`[data-li="${i}"]`);if(e&&u.scrollHeight>u.clientHeight+4)u.scrollTop=e.offsetTop-u.offsetTop-80}
+}
+function draw(fit){
+  if(!window.L){$("map").innerHTML='<p class="msg" style="padding:16px">The map did not load. Please check your connection.</p>';return}
+  if(!map){map=L.map("map",{zoomSnap:.5});map.attributionControl.setPrefix(false);L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",{maxZoom:20,maxNativeZoom:17,attribution:"Imagery Esri, Maxar"}).addTo(map);layer=L.layerGroup().addTo(map);map.setView(S.ll(0),16)}
+  layer.clearLayers();const segs=[];let c=[];
+  for(let i=0;i<S.n;i++){if(S.ok[i])c.push(S.ll(i));else if(c.length){segs.push(c);c=[]}}if(c.length)segs.push(c);
+  L.polyline(segs,{color:"#f3efe6",weight:1.5,opacity:.65,interactive:false}).addTo(layer);
+
+  const many=D.waves.filter(on).length>20,ids=D.waves.map((w,i)=>i).sort((a,b)=>(a===sel)-(b===sel));
+  for(const i of ids){const w=D.waves[i],o=on(w),me=i===sel,dimd=sel>=0&&!me,p=[];for(let k=w.a;k<=w.b;k++)p.push(S.ll(k));
+    if(dimd||(!o&&!me))L.polyline(p,{color:"#f3efe6",weight:3,opacity:o?.4:.55,dashArray:o?null:"4 6",interactive:false}).addTo(layer);
+    else{L.polyline(p,{color:INK,weight:me?11:8,opacity:.55,interactive:false}).addTo(layer);
+      for(let k=0;k<p.length-1;k++)L.polyline([p[k],p[k+1]],{color:hue(S.v[w.a+k]*3.6),weight:me?7:5,interactive:false}).addTo(layer)}
+    L.polyline(p,{color:"#000",opacity:0,weight:22}).on("click",()=>pick(i,1)).addTo(layer);
+    const star=w===REC.dist||w===REC.max;
+    if(o&&(me||(sel<0&&(!many||star))))L.marker(p[0],{icon:L.divIcon({className:"num"+(w===REC.dist?" b_dist":w===REC.max?" b_max":""),html:w.no,iconSize:[22,22]}),title:"Wave "+w.no,zIndexOffset:star?500:0}).on("click",()=>pick(i,1)).addTo(layer);
+    else if(!dimd&&o)L.circleMarker(p[0],{radius:3,color:"#fff",fillColor:"#fff",fillOpacity:1,weight:1,interactive:false}).addTo(layer)}
+  if(fit){map.invalidateSize();const b=segs.flat();if(b.length)map.fitBounds(L.latLngBounds(b).pad(.08))}
+}
+function chart(){
+  const w=$("chart").clientWidth||800,h=200,l=36,b=24,t=16,iw=w-l,ih=h-b-t,n=S.n;
+  let top=15;for(const q of D.waves)top=Math.max(top,q.max);top=Math.ceil(top/GS)*GS;
+  const X=i=>l+i/n*iw,Y=v=>t+ih-Math.min(v,top)/top*ih;let s="";
+  for(let i=0;i<n;){if(S.ok[i]){i++;continue}let j=i;while(j<n&&!S.ok[j])j++;if(j-i>4)s+=`<rect x="${X(i)}" y="${t}" width="${Math.max(1,X(j)-X(i))}" height="${ih}" fill="url(#hh)"/>`;i=j}
+  for(let v=0;v<=top+.01;v+=GS)s+=`<line x1="${l}" x2="${w}" y1="${Y(v)}" y2="${Y(v)}" stroke="${v?GRID:INK}"/><text x="${l-8}" y="${Y(v)+4}" text-anchor="end">${Math.round(v*KS)}</text>`;
+  const st=[300,600,900,1200,1800,3600,7200].find(q=>n/q<=w/90)||14400;
+  for(let q=Math.ceil((S.t0+tz)/st)*st-tz;q<S.t0+n;q+=st){const px=X(q-S.t0);if(px<w-20&&px>l+8)s+=`<text x="${px}" y="${h-6}" text-anchor="middle">${hhmm(q)}</text>`}
+  D.waves.forEach((q,i)=>{const o=on(q);s+=`<rect data-i="${i}" x="${X(q.a)-1}" y="${t}" width="${Math.max(4,X(q.b)-X(q.a)+2)}" height="${ih}" fill="${o?ACC:GRID}" opacity="${i===sel?.55:o?.25:.6}" style="cursor:pointer"/>`;if(o)s+=`<text x="${X((q.a+q.b)/2)}" y="11" text-anchor="middle" style="fill:${ACC};font-weight:600">${q.no}</text>`});
+  const gd=golden(D.waves.filter(on));if(gd){const a=X(gd.a),b=X(gd.a+GOLD);s+=`<path d="M${a} ${t+ih}v5H${b}v-5" fill="none" stroke="${INK}" stroke-width="2"/>`}
+  let d="";const cols=Math.max(1,Math.floor(iw));for(let c=0;c<cols;c++){let m=0;for(let i=Math.floor(c/cols*n),e=Math.max(i+1,Math.floor((c+1)/cols*n));i<e&&i<n;i++)m=Math.max(m,S.v[i]*3.6);d+=(c?"L":"M")+(l+c)+" "+Y(m).toFixed(1)}
+  $("lgg").hidden=!gd;hchart();
+  $("chart").innerHTML=`<svg height="${h}" viewBox="0 0 ${w} ${h}" role="img" aria-label="Speed over time in ${uH()}" style="font-size:11px;fill:#5f594f"><defs><pattern id="hh" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="2" height="4" fill="${GRID}"/></pattern></defs>${s}<path d="${d}" fill="none" stroke="${INK}" stroke-width="1.2" pointer-events="none"/></svg>`;
+}
+async function cond(id){
+  const box=$("cond");box.innerHTML='<p class="msg dim">Loading</p>';
+  const mid=S.ll(S.n>>1),la=mid[0].toFixed(2),lo=mid[1].toFixed(2),tm=S.t0+S.n/2,utc=q=>new Date(q*1000).toISOString().slice(0,10),day=utc(tm),old=(Date.now()/1000-tm)/86400>80;
+  const q=`latitude=${la}&longitude=${lo}&start_date=${day}&end_date=${day}&timeformat=unixtime&timezone=GMT`;
+  const get=async u=>{const r=await fetch(u);if(!r.ok)throw new Error(r.status);return r.json()};
+  const near=h=>h.time.reduce((b,t,i)=>Math.abs(t-tm)<Math.abs(h.time[b]-tm)?i:b,0);
+  const M="https://marine-api.open-meteo.com/v1/marine?"+q+"&cell_selection=sea&hourly=wave_height,wave_direction,wave_period,swell_wave_height,swell_wave_direction,wind_wave_height";
+  try{
+    let[m,w]=await Promise.all([get(M).catch(()=>null),get((old?"https://archive-api.open-meteo.com/v1/archive?":"https://api.open-meteo.com/v1/forecast?")+q+"&hourly=wind_speed_10m,wind_direction_10m&wind_speed_unit=ms").catch(()=>null)]);
+    if(!m||m.hourly.wave_height[near(m.hourly)]==null)m=await get(M+"&models=era5_ocean").catch(()=>null);
+    if(id!==runId)return;
+    const H=(o,k)=>o&&o.hourly[k]?o.hourly[k][near(o.hourly)]:null;
+    const h=H(m,"wave_height"),p=H(m,"wave_period"),dir=H(m,"wave_direction"),sw=H(m,"swell_wave_height"),sd=H(m,"swell_wave_direction"),ww=H(m,"wind_wave_height"),ws=H(w,"wind_speed_10m"),wd=H(w,"wind_direction_10m");
+    if(h==null&&ws==null)throw new Error("no data");
+    SEA={h,p,dir,sw,sd,ww,ws,wd,tm};seaDraw();
+  }catch(e){if(id===runId)box.innerHTML='<p class="msg dim">Sea conditions for this date did not load. Your ride analysis is not affected.</p>'}
+}
+function seaDraw(){
+    if(!SEA)return;const{h,p,dir,sw,sd,ww,ws,wd,tm}=SEA,box=$("cond"),facing=SH?(SH.deg+180)%360:null;let sc=null;
+    if(window.WAVESCORE&&facing!=null&&h!=null)sc=WAVESCORE.scoreHour({h,p,ws,wd,swD:sd,waveDir:dir,swH:sw,wwH:ww,facing});
+    C={h,p,ws,wind:sc?toEn(sc.rel.label):wd==null?"":comp(wd),s:sc?sc.s:null,v:sc&&sc.s!=null?toEn(WAVESCORE.verdict(sc.s)):""};if(!$("card").hidden)shot();
+    const c=[["Wave height",h==null?"None":uW(h)],["Period",p==null?"None":p.toFixed(1)+"s"],["Waves from",dir==null?"None":comp(dir)],["Wind",ws==null?"None":uV(ws)+comp(wd)+(sc?" ("+toEn(sc.rel.label)+")":"")]];
+    if(sc&&sc.s!=null)c.push(["SWELLPRESS score",sc.s.toFixed(1)+" "+toEn(WAVESCORE.verdict(sc.s))]);
+    box.innerHTML='<dl class="cond">'+c.map(a=>`<div><dt>${a[0]}</dt><dd>${esc(a[1])}</dd></div>`).join("")+`</dl><p class="msg dim">Model values around ${hhmm(tm)}.${sc&&SH.src!=="spot"?" The beach direction used for the score is an estimate.":""}${F.demo?" The session is simulated, so it has no link to these waves.":""}</p>`;
+}
+
+const tiles=new Map();
+function tile(z,x,y){const k=z+"/"+y+"/"+x;if(!tiles.has(k))tiles.set(k,new Promise(ok=>{const m=new Image();m.crossOrigin="anonymous";const to=setTimeout(()=>ok(null),12000);m.onload=()=>{clearTimeout(to);ok(m)};m.onerror=()=>{clearTimeout(to);tiles.delete(k);ok(null)};m.src="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/"+k}));return tiles.get(k)}
+
+function curve(p){
+  const s=p.map((a,i)=>i&&i<p.length-1?[(p[i-1][0]+2*a[0]+p[i+1][0])/4,(p[i-1][1]+2*a[1]+p[i+1][1])/4]:a),o=[];
+  for(let i=0;i<s.length-1;i++){const a=s[i-1]||s[i],b=s[i],d=s[i+1],e=s[i+2]||d;for(let k=0;k<6;k++){const t=k/6,f=n=>.5*(2*b[n]+(d[n]-a[n])*t+(2*a[n]-5*b[n]+4*d[n]-e[n])*t*t+(3*b[n]-a[n]-3*d[n]+e[n])*t*t*t);o.push([f(0),f(1)])}}
+  o.push(s[s.length-1]);return o.filter((a,i)=>!i||Math.hypot(a[0]-o[i-1][0],a[1]-o[i-1][1])>.05)}
+function ribbon(c,p,w0,w1){
+  const n=p.length;if(n<2)return;const L=[],R=[];let ang=0;
+  for(let i=0;i<n;i++){const a=p[Math.max(0,i-1)],b=p[Math.min(n-1,i+1)];ang=Math.atan2(b[1]-a[1],b[0]-a[0]);const h=(w0+(w1-w0)*Math.min(1,i/(n-1)*1.5))/2,x=Math.sin(ang)*h,y=-Math.cos(ang)*h;L.push([p[i][0]+x,p[i][1]+y]);R.push([p[i][0]-x,p[i][1]-y])}
+  c.beginPath();L.forEach((q,i)=>i?c.lineTo(...q):c.moveTo(...q));c.arc(p[n-1][0],p[n-1][1],w1/2,ang-Math.PI/2,ang+Math.PI/2);for(let i=n-1;i>=0;i--)c.lineTo(...R[i]);c.closePath();c.fill("nonzero")}
+
+const SF="'Noto Serif KR',serif",SS="'IBM Plex Sans KR',sans-serif",PAPER="#f3efe6",TEAL="#12393c",SAND="#b9b09e",DIM="#5f594f",RULE="#cfc8ba";
+const dateK=y=>new Date((S.t0+tz)*1000).toLocaleDateString("en-US",{timeZone:"UTC",month:y===2?"long":"short",day:"numeric",...(y?{year:"numeric"}:{}),...(y===2?{weekday:"long"}:{})});
+const place=()=>$("place").value.trim();
+
+async function pen(draw){
+  const need={},mk=(c,dry)=>{
+    const T=(t,x,y,f,col,al)=>{t=String(t);if(dry)need[f]=(need[f]||"")+t;c.font=f;c.fillStyle=col||INK;c.textAlign=al||"left";c.fillText(t,x,y)};
+    const R=(x,y,w,q,col)=>{c.fillStyle=col;c.fillRect(x,y,w,q)};
+
+    const fit=(t,w,fs,wt,fam)=>{do{c.font=`${wt} ${fs}px ${fam}`;if(dry)need[c.font]=(need[c.font]||"")+t;if(c.measureText(t).width<=w)break;fs-=2}while(fs>20);return fs};
+    draw(c,T,R,fit)};
+  const t=document.createElement("canvas");t.width=t.height=1;mk(t.getContext("2d"),1);
+  if(document.fonts)await Promise.all(Object.entries(need).map(([f,q])=>document.fonts.load(f,q).catch(()=>0)));
+  return c=>mk(c,0)}
+const merc=lo=>(lo+180)/360,mercY=la=>{const q=Math.sin(la*Math.PI/180);return .5-Math.log((1+q)/(1-q))/(4*Math.PI)};
+
+function rides(c,waves,XY,m=1){
+  const best=REC.dist,fast=REC.max,rk=w=>w===best?2:w===fast?1:0,many=waves.length>20;
+  for(const w of[...waves].sort((a,b)=>rk(a)-rk(b))){const hi=rk(w)>0,q=[];for(let k=w.a;k<=w.b;k++)if(S.ok[k])q.push(XY(k));
+    if(q.length<2)continue;const u=curve(q);c.save();c.shadowColor=`rgba(8,20,24,${hi?.6:.4})`;c.shadowBlur=hi?12:6;
+    c.fillStyle=w===best?LONG:w===fast?FAST:many?"rgba(255,255,255,.6)":"rgba(255,255,255,.85)";ribbon(c,u,(hi?3:1.5)*m,(hi?9:many?3:4)*m);c.restore();
+    if(w===best&&w===fast){c.fillStyle=FAST;ribbon(c,u,1*m,3*m)}
+    c.beginPath();c.arc(q[0][0],q[0][1],(hi?6:many?2.5:3.5)*m,0,7);c.fillStyle="#fff";c.fill()}}
+const legend=(T,R,x,y,items,col,f=26)=>{for(const[c0,t,w]of items){R(x,y-f*.8,f*.85,f*.85,c0);T(t,x+f*1.15,y,`400 ${f}px ${SS}`,col);x+=w}};
+async function shot(){
+  const id=++drawId,W=1080,H=fmt==="story"?1920:1350,waves=D.waves.filter(on),n=waves.length,sp=spot(),cv=$("cv"),st=H>1400,name=place();
+
+  const top=st?150:0,PX=64,PW=952,PY=top+546,PHt=st?830:470;
+  let im=[],ox=0,oy=0,sc=1,ts=1;
+  if(!PH){
+
+    let x0=1,x1=0,y0=1,y1=0;const use=[];if(n)for(const w of waves)for(let i=w.a;i<=w.b;i++)use.push(i);else for(let i=0;i<S.n;i+=3)if(S.ok[i])use.push(i);
+    for(const i of use){const[a,b]=S.ll(i),x=merc(b),y=mercY(a);x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}
+    const perM=1/(40075016.7*Math.cos(S.la0*Math.PI/180)),pad=st?70:48;
+    sc=Math.min((PW-pad*2)/Math.max(x1-x0,1e-9),(PHt-pad*2)/Math.max(y1-y0,1e-9),PW/(560*perM));
+    let cx=(x0+x1)/2,cy=(y0+y1)/2;const fx=Math.max(0,(PW-pad*2)/sc-(x1-x0))/2,fy=Math.max(0,(PHt-pad*2)/sc-(y1-y0))/2;
+    if(SH){const a=SH.deg*Math.PI/180;cx+=Math.max(-fx,Math.min(fx,Math.sin(a)*110*perM));cy-=Math.max(-fy,Math.min(fy,Math.cos(a)*160*perM))}
+    ox=PX+PW/2-cx*sc;oy=PY+PHt/2-cy*sc;const z=Math.max(3,Math.min(18,Math.round(Math.log2(sc/256)))),N=2**z;ts=sc/N;
+    const jobs=[];for(let x=Math.floor((PX-ox)/ts);x*ts+ox<PX+PW;x++)for(let y=Math.floor((PY-oy)/ts);y*ts+oy<PY+PHt;y++)jobs.push(tile(z,((x%N)+N)%N,y).then(m=>({m,x,y})));
+    im=await Promise.all(jobs)}
+  const got=im.filter(t=>t.m).length,best=REC.dist,fast=REC.max;
+  const front=(c,T,R,fit)=>{
+    c.fillStyle=PAPER;c.fillRect(0,0,W,H);const y=top;
+    T("SWELLPRESS",64,y+172,`900 ${fit("SWELLPRESS",952,150,900,SF)}px ${SF}`);R(64,y+202,952,6,INK);
+    T(dateK(2),64,y+248,`500 28px ${SS}`);T(F.demo?"Simulated":hhmm(S.t0)+" to "+hhmm(S.t0+S.n)+(sp&&sp.name===name?", "+sp.region:""),1016,y+248,`500 28px ${SS}`,null,"right");R(64,y+270,952,2,INK);
+    const a=name||"Surf session",b=n?n+(n>1?" waves":" wave"):"No waves",fs=Math.min(fit(a,952,104,900,SF),fit(b,952,104,900,SF));
+    T(a,64,y+384,`900 ${fs}px ${SF}`);T(b,64,y+384+Math.round(fs*1.12),`900 ${fs}px ${SF}`);
+    c.save();c.beginPath();c.rect(PX,PY,PW,PHt);c.clip();R(PX,PY,PW,PHt,"#1d4f52");
+    for(const t of im)if(t.m){const l=Math.round(t.x*ts+ox),u=Math.round(t.y*ts+oy);c.drawImage(t.m,l,u,Math.round((t.x+1)*ts+ox)-l,Math.round((t.y+1)*ts+oy)-u)}
+    R(PX,PY,PW,PHt,"rgba(6,28,32,.12)");const XY=i=>{const[q,r]=S.ll(i);return[merc(r)*sc+ox,mercY(q)*sc+oy]};
+    if(!n){c.strokeStyle="rgba(255,255,255,.7)";c.lineWidth=2;c.beginPath();let p=0;for(let i=0;i<S.n;i++){if(!S.ok[i]){p=0;continue}p?c.lineTo(...XY(i)):c.moveTo(...XY(i));p=1}c.stroke()}
+    rides(c,waves,XY,st?1.1:1);c.restore();
+    let q=PY+PHt;if(best){const L="Longest ride "+uD(best.dist),V="Fastest ride "+uS(fast.max);legend(T,R,64,q+42,[[LONG,L,390],[FAST,V,0]],DIM);q+=62}else q+=24;
+    R(64,q,952,2,INK);const lr=sides(waves),cols=[...(n?[["Time riding",ms(waves.reduce((s,w)=>s+w.dur,0))]]:[]),...(n&&lr?[["Left to right",lr.l+" to "+lr.r]]:[]),["Session",dur(S.n)],...(C&&C.h!=null?[["Waves and wind",uW(C.h)+(C.wind?" "+C.wind:"")]]:[])],
+      L=cols.length>3?cols.filter(a=>a[0]!=="Session"):cols,cw=952/L.length;
+    L.forEach((a,i)=>{const x=64+cw*i+(i?24:0);if(i)R(64+cw*i,q+16,1.5,88,RULE);T(a[0],x,q+46,`400 26px ${SS}`,DIM);T(a[1],x,q+96,`600 ${fit(a[1],cw-(i?36:20),42,600,SS)}px ${SS}`)});
+    T((got?"Imagery Esri, Maxar":"The map did not load")+(C?". Sea: Open-Meteo model":""),64,H-(st?150:38),`400 20px ${SS}`,DIM)};
+  const cover=(c,T,R,fit)=>{
+    const k=Math.max(W/PH.w,H/PH.h)*PH.z,w=PH.w*k,hh=PH.h*k;PH.ex=w-W;PH.ey=hh-H;c.fillStyle="#0b2226";c.fillRect(0,0,W,H);c.drawImage(PH.im,-PH.ex*PH.x,-PH.ey*PH.y,w,hh);cv.style.touchAction=PH.ey>2?"none":"pan-y";
+    const g=(y,q,a,b)=>{const l=c.createLinearGradient(0,y,0,y+q);l.addColorStop(0,`rgba(0,0,0,${a})`);l.addColorStop(1,`rgba(0,0,0,${b})`);c.fillStyle=l;c.fillRect(0,y,W,q)};
+    g(0,top+360,.5,0);g(H-620-top,620+top,0,.75);const B=H-(st?210:64);
+    T("SWELLPRESS",540,top+166,`900 ${fit("SWELLPRESS",996,170,900,SF)}px ${SF}`,"#fff","center");
+    T(n?pl(n,"wave"):"No waves",64,B-62,`900 124px ${SF}`,"#fff");const d=[name,dateK(1),F.demo?"simulated":""].filter(Boolean).join(", ");T(d,64,B,`500 ${fit(d,n?560:952,36,500,SS)}px ${SS}`,"#fff");
+    if(!n)return;let a=1,b=0,e=1,f=0;for(const v of waves)for(let i=v.a;i<=v.b;i++){const q=S.ll(i),x=merc(q[1]),y=mercY(q[0]);a=Math.min(a,x);b=Math.max(b,x);e=Math.min(e,y);f=Math.max(f,y)}
+    const s=Math.min(330/Math.max(b-a,1e-9),190/Math.max(f-e,1e-9)),X=1016-b*s,Y=B-74-f*s;rides(c,waves,i=>{const q=S.ll(i);return[merc(q[1])*s+X,mercY(q[0])*s+Y]},.8);
+    const t1=uD(best.dist),t2=uS(fast.max);T(t2,1016,B,`600 32px ${SS}`,"#fff","right");const w2=c.measureText(t2).width;R(1016-w2-34,B-25,26,26,FAST);T(t1,1016-w2-60,B,`600 32px ${SS}`,"#fff","right");R(1016-w2-60-c.measureText(t1).width-34,B-25,26,26,LONG)};
+  const go=await pen(PH?cover:front);if(id!==drawId)return;
+  cv.width=W;cv.height=H;go(cv.getContext("2d"));
+  cv.setAttribute("aria-label",`${name} ${ymd(S.t0)}, ${pl(n,"wave")}${best?`, longest ${uD(best.dist)}, top speed ${uS(fast.max)}`:""}`);cv.dataset.ready=got;queue();
+}
+
+const SLIDES={best:{t:"All waves",ok:()=>!!REC.dist,d:sAll,dark:1},waves:{t:"Distance by wave",ok:()=>!!PR,d:sWaves},ride:{t:"Speed and direction",ok:()=>!!PR,d:sRide},time:{t:"First and second half",ok:()=>!!(PR&&PR.half),d:sTime},hr:{t:"Heart rate",ok:()=>!!HB,d:sHeart}};
+const SHORT={card:"Cover",best:"All",waves:"Length",ride:"Speed",time:"Halves",hr:"Heart"},PICKED=new Set(["card"]),CV={};let cur="card",FILES=null,prepId=0;
+async function slide(k){
+  const s=SLIDES[k],W=1080,H=fmt==="story"?1920:1350,cv=CV[k]=CV[k]||document.createElement("canvas"),ink=s.dark?PAPER:INK,sub=s.dark?"#a9c4c2":DIM;
+  const go=await pen((c,T,R,fit)=>{
+    c.setTransform(1,0,0,1,0,0);c.fillStyle=s.dark?TEAL:PAPER;c.fillRect(0,0,W,H);c.translate(0,(H-1350)/2);
+    T("SWELLPRESS",64,98,`900 44px ${SF}`,ink);const d=[place(),dateK()].filter(Boolean).join(", ");T(d,1016,98,`500 ${fit(d,560,28,500,SS)}px ${SS}`,ink,"right");R(64,118,952,6,ink);
+
+    const head=(a,b,fs=104)=>{fs=Math.min(fit(a,952,fs,900,SF),b?fit(b,952,fs,900,SF):fs);T(a,64,124+fs*1.08,`900 ${fs}px ${SF}`,ink);if(b)T(b,64,124+fs*2.2,`900 ${fs}px ${SF}`,ink);return 124+fs*(b?2.2:1.08)+fs*.25};
+    s.d(c,T,R,head,fit);
+    T((k==="best"?"Real tracks at one scale. White dot is the start":"Estimated from watch GPS")+(F.demo?", simulated session":""),64,1310,`400 22px ${SS}`,sub)});
+  return()=>{cv.width=W;cv.height=H;go(cv.getContext("2d"))}}
+
+function sAll(c,T,R,head){
+  const ws=D.waves.filter(on),n=ws.length,y0=head("One session,",pl(n,"wave"),112)+30,h0=1236-y0,B=ws.map(w=>{let a=1e9,b=-1e9,d=1e9,e=-1e9;for(let k=w.a;k<=w.b;k++){a=Math.min(a,S.x[k]);b=Math.max(b,S.x[k]);d=Math.min(d,S.y[k]);e=Math.max(e,S.y[k])}return[a,b,d,e]});
+  let g=null;for(let q=Math.min(n,2);q<=Math.min(n,10);q++){const r=Math.ceil(n/q),cw=952/q,ch=Math.min(h0/r,420),lb=q>6?34:54,z=Math.min(...B.map(v=>Math.min((cw-30)/Math.max(v[1]-v[0],8),(ch-lb-24)/Math.max(v[3]-v[2],8))));if(!g||z>g.z*1.04)g={q,cw,ch,lb,z}}
+  const f=g.q>6?22:g.q>4?26:32,lw=Math.max(5,Math.min(12,g.cw/24));
+  ws.forEach((w,i)=>{const X=64+g.cw*(i%g.q),Y=y0+g.ch*Math.floor(i/g.q),v=B[i],cx=X+(g.cw-20)/2,cy=Y+(g.ch-g.lb)/2,p=[];for(let k=w.a;k<=w.b;k++)p.push([cx+(S.x[k]-(v[0]+v[1])/2)*g.z,cy-(S.y[k]-(v[2]+v[3])/2)*g.z]);
+    c.fillStyle=w===REC.dist?LONG:w===REC.max?FAST:PAPER;const u=curve(p);ribbon(c,u,lw*.32,lw);if(w===REC.dist&&w===REC.max){c.fillStyle=FAST;ribbon(c,u,1,lw*.35)}c.beginPath();c.arc(p[0][0],p[0][1],lw*.7,0,7);c.fillStyle="#fff";c.fill();
+    const t=uD(w.dist);T(t,X,Y+g.ch-16,`600 ${f}px ${SS}`,PAPER);const tw=c.measureText(t).width;if(g.cw>tw+110)T(hhmm(S.t0+w.a),X+tw+16,Y+g.ch-16,`400 ${Math.round(f*.8)}px ${SS}`,"#a9c4c2")});
+  legend(T,R,744,1310,[[LONG,"Longest",130],[FAST,"Fastest",0]],PAPER,24)}
+function trio(T,R,y,a){R(64,y,952,2,INK);const w=952/a.length;a.forEach((q,i)=>{if(i)R(64+w*i,y+16,1.5,100,RULE);T(q[0],64+w*i+(i?24:0),y+52,`400 28px ${SS}`,DIM);T(q[1],64+w*i+(i?24:0),y+110,`600 46px ${SS}`)})}
+function sWaves(c,T,R,head){
+  const ws=D.waves.filter(on),n=ws.length,L=REC.dist,V=REC.max,e0=head("Longest wave",uD(L.dist)),y1=1050,h0=y1-e0-74,g=Math.min(150,952/n),bw=Math.max(4,g*.76),off=64,Y=v=>y1-v/L.dist*h0,tags=[];
+  ws.forEach((w,i)=>{const x=off+g*i+(g-bw)/2;R(x,Y(w.dist),bw,y1-Y(w.dist),w===L?LONG:w===V?FAST:SAND);if(w===L&&w===V)R(x,Y(w.dist),bw,18,FAST);if(n<=16||w===L||w===V)tags.push([w,x])});
+  tags.sort((a,b)=>(a[0]===L)-(b[0]===L)).forEach(([w,x])=>{const t=String(Math.round(w.dist*KD)),cx=Math.max(90,Math.min(990,x+bw/2));if(n>16)R(cx-30,Y(w.dist)-44,60,38,PAPER);T(t,cx,Y(w.dist)-16,`600 27px ${SS}`,null,"center")});
+  R(64,y1,952,3,INK);T(hhmm(S.t0+ws[0].a),64,y1+44,`400 26px ${SS}`,DIM);if(n>1)T(hhmm(S.t0+ws[n-1].a),Math.min(1016,off+g*n),y1+44,`400 26px ${SS}`,DIM,"right");
+  const tot=ws.reduce((a,w)=>a+w.dist,0),f=`400 32px ${SS}`;
+  T(n>1?`${n} waves, ${km(tot)} in all, ${uD(tot/n)} on average`:`${L.dur} seconds of riding`,64,1154,f);
+  T(L===V?`Also the fastest, at ${uS(V.max)}`:`Yellow is the fastest ride, at ${uS(V.max)}`,64,1204,f)}
+function table2(T,R,y,A,B,rows,dy=62){T(A[0],760,y,`600 30px ${SS}`,null,"right");T(B[0],1016,y,`600 30px ${SS}`,null,"right");let q=y;if(A[1]){q+=34;T(A[1],760,q,`400 24px ${SS}`,DIM,"right");T(B[1],1016,q,`400 24px ${SS}`,DIM,"right")}q+=18;R(64,q,952,2,INK);
+  rows.forEach((r_,i)=>{const t=q+dy*(i+1)-18;T(r_[0],64,t,`400 30px ${SS}`,DIM);T(r_[1],760,t,`600 34px ${SS}`,null,"right");T(r_[2],1016,t,`600 34px ${SS}`,null,"right");R(64,q+dy*(i+1),952,1.5,RULE)});return q+dy*rows.length}
+function sRide(c,T,R,head){
+  const z=pct(PR.band),m=PR.band.indexOf(Math.max(...PR.band)),how=zone(m)+" "+uH();
+  let y=head("Mostly riding at",how.replace(/^[UO]/,c=>c.toLowerCase()))+24,x=64;
+  PR.band.forEach((q,i)=>{const w=952*q;R(x,y,Math.max(0,w-(i<3?2:0)),120,ZC[i]);x+=w});y+=120;
+  z.forEach((q,i)=>{const X=64+238*i;R(X,y+30,24,24,ZC[i]);T(ZN[i],X+36,y+51,`400 26px ${SS}`,DIM);T(q+"%",X,y+108,`600 46px ${SS}`)});
+  T("Share of riding time by speed ("+uH()+"). "+km(PR.fast)+" at "+u18()+" or faster",64,y+158,`400 26px ${SS}`,DIM);y+=250;
+  if(PR.side&&PR.side.l.n+PR.side.r.n>=4){const{l,r}=PR.side;T(`${pl(l.n,"left")}, ${pl(r.n,"right")}`,64,y,`900 48px ${SF}`);table2(T,R,y+62,["Left",face("l")],["Right",face("r")],lrRows(),stance?58:62)}
+  else{const ws=D.waves.filter(on);trio(T,R,y,[["Average top speed",uS(mean(ws.map(w=>w.max)))],["Average time",Math.round(mean(ws.map(w=>w.dur)))+"s"],["Average distance",uD(mean(ws.map(w=>w.dist)))]])}}
+function sTime(c,T,R,head){
+  const B=RIDE.budget(S,D.waves.filter(on)),[a,b]=PR.half;let y=head(`First half ${a.n}`,`Second half ${b.n}`)+36;
+  if(!B.err&&B.half){const col=[TEAL,SAND,ACC];let X=64;["Paddling","Waiting","Riding"].forEach((t,i)=>{R(X,y,24,24,col[i]);T(t,X+36,y+21,`400 26px ${SS}`,DIM);X+=[168,134,0][i]});y+=48;
+    B.half.forEach((q,i)=>{const p1=Math.round(q.pad*100),p3=Math.round(q.ride*100),v=[p1,100-p1-p3,p3];T(i?"2nd":"1st",64,y+62,`600 32px ${SS}`);let x=164;[q.pad,q.rest,q.ride].forEach((u,k)=>{const w=852*u;R(x,y,Math.max(0,w-(k<2?2:0)),100,col[k]);if(w>110)T(v[k]+"%",x+w/2,y+62,`600 34px ${SS}`,k===0?"#fff":INK,"center");x+=w});y+=120});y+=90}
+  else y+=30;
+  T("Average per wave",64,y,`900 48px ${SF}`);table2(T,R,y+62,["First half"],["Second half"],halfRows().slice(1),66)}
+function sHeart(c,T,R,head){
+  const ws=D.waves.filter(on),near=ws.some(w=>HB.at>w.b&&HB.at<=w.b+90),y0=head(near?"Right after a ride":"Peak heart rate",HB.max+" bpm")+30,g=ws.filter(w=>w.hb&&!w.hb.bad),af=g.filter(w=>w.hb.after!=null).map(w=>w.hb.after),dr=g.filter(w=>w.hb.drop!=null).map(w=>w.hb.drop);
+  let lo=1e9;for(const v of HB.h)if(v<lo)lo=v;lo=Math.floor(lo/20)*20;const top=Math.ceil((HB.max+1)/20)*20,x0=124,w0=892,h0=930-y0,n=S.n,X=i=>x0+i/n*w0,Y=v=>y0+h0-(v-lo)/(top-lo)*h0;
+  for(let v=lo;v<=top;v+=top-lo>100?40:20){R(x0,Y(v),w0,v===lo?3:1.5,v===lo?INK:RULE);T(v,x0-16,Y(v)+9,`400 26px ${SS}`,DIM,"right")}
+  for(const w of ws)R(X(w.a)-2,y0,Math.max(6,X(w.b)-X(w.a)+4),h0,"rgba(194,59,34,.25)");
+  c.strokeStyle=INK;c.lineWidth=4;c.lineJoin="round";c.beginPath();let pn=0;const k=Math.max(1,Math.floor(n/900));for(let i=0;i<n;i+=k){const v=HB.h[i];if(v!==v){pn=0;continue}pn?c.lineTo(X(i),Y(v)):c.moveTo(X(i),Y(v));pn=1}c.stroke();
+  for(const w of g){c.beginPath();c.arc(X(w.hb.at),Y(w.hb.peak),10,0,7);c.fillStyle=ACC;c.fill();c.strokeStyle=PAPER;c.lineWidth=3;c.stroke()}
+  const b=y0+h0;T(hhmm(S.t0),x0,b+44,`400 26px ${SS}`,DIM);T(hhmm(S.t0+n),1016,b+44,`400 26px ${SS}`,DIM,"right");
+  if(ws.length){R(64,b+74,24,24,"rgba(194,59,34,.3)");T("Riding a wave",100,b+95,`400 26px ${SS}`);c.beginPath();c.arc(342,b+86,10,0,7);c.fillStyle=ACC;c.fill();T("Peak after the ride",366,b+95,`400 26px ${SS}`)}
+  trio(T,R,1096,[["Average",String(Math.round(HB.avg))],["Average peak",af.length?String(Math.round(mean(af))):"None"],["After 1 minute",dr.length?minus(Math.round(mean(dr))):"None"]])}
+
+let qt;function queue(){clearTimeout(qt);FILES=null;qt=setTimeout(()=>{building=build(++prepId)},180)}
+let building=null;const canv=k=>k==="card"?$("cv"):CV[k],order=()=>["card",...Object.keys(SLIDES).filter(k=>SLIDES[k].ok())];
+async function build(id){
+  const ks=order(),jobs=await Promise.all(ks.slice(1).map(slide));if(id!==prepId)return;jobs.forEach(f=>f());
+  if(!ks.includes(cur))cur="card";strip(ks);await pack(id)}
+function strip(ks){
+  if(!$("strip").children.length||$("strip").dataset.k!==ks.join()){$("strip").dataset.k=ks.join();
+    $("strip").innerHTML=ks.map(k=>`<li><button data-v="${k}" aria-label="Show larger: ${k==="card"?"cover":SLIDES[k].t}"><canvas width="160"></canvas></button><label><input type="checkbox" data-p="${k}">${SHORT[k]}</label></li>`).join("")}
+  for(const li of $("strip").children){const b=li.querySelector("button"),k=b.dataset.v,t=b.firstChild,q=canv(k);t.height=Math.round(160*q.height/q.width);const x=t.getContext("2d");x.imageSmoothingQuality="high";x.drawImage(q,0,0,160,t.height);b.setAttribute("aria-pressed",k===cur);li.querySelector("input").checked=PICKED.has(k)}
+  big()}
+function big(){const c=cur!=="card";$("cv").hidden=c;$("cs").hidden=!c;if(c){const q=CV[cur],t=$("cs");t.width=q.width;t.height=q.height;t.getContext("2d").drawImage(q,0,0);t.setAttribute("aria-label",SLIDES[cur].t+" image")}}
+const picks=()=>order().filter(k=>PICKED.has(k)),toBlob=c=>new Promise((ok,no)=>{try{c.toBlob(b=>b?ok(b):no(new Error("blob")),"image/jpeg",.92)}catch(e){no(e)}});
+async function pack(id){
+  FILES=null;const ks=picks(),n=ks.length;$("pickn").textContent=n?`${pl(n,"image")} selected. Tick the small pictures under the card to add or remove.`:"Choose at least one image to save.";
+  $("save").textContent=n>1?`Save ${n} images`:"Save image";$("save").disabled=$("share").disabled=!n;
+  const all=order().filter(k=>k!=="hr"&&k!=="card");$("addall").hidden=!all.length;$("addall").textContent=all.every(k=>PICKED.has(k))?"Keep only the cover":"Add the stats images";
+  const bs=[];for(const k of ks)bs.push(await toBlob(canv(k)));if(id!==prepId)return;
+  FILES=bs.map((b,i)=>new File([b],`swellpress_${ymd(S.t0)}${fmt==="story"?"_story":""}${n>1?"_"+(i+1):""}.jpg`,{type:"image/jpeg"}))}
+const repack=()=>{building=pack(++prepId)};
+$("strip").onclick=e=>{const b=e.target.closest("[data-v]");if(!b)return;cur=b.dataset.v;$("strip").querySelectorAll("[data-v]").forEach(q=>q.setAttribute("aria-pressed",q===b));big()};
+$("strip").onchange=e=>{const k=e.target.dataset.p;if(!k)return;e.target.checked?PICKED.add(k):PICKED.delete(k);repack()};
+$("addall").onclick=()=>{const a=order().filter(k=>k!=="hr"&&k!=="card"),full=a.every(k=>PICKED.has(k));if(full)PICKED.delete("hr");else PICKED.add("card");a.forEach(k=>full?PICKED.delete(k):PICKED.add(k));if(full)PICKED.add("card");$("strip").querySelectorAll("[data-p]").forEach(q=>q.checked=PICKED.has(q.dataset.p));repack()};
+
+function setPhoto(p){PH=p;const v=!!p;$("unphoto").hidden=$("pctl").hidden=!v;$("photo").textContent=v?"Choose another photo":"Use my photo";$("cv").classList.toggle("mv",v);if(!v)$("cv").style.touchAction="";$("pzoom").value=1}
+$("photo").onclick=()=>$("pfile").click();
+$("unphoto").onclick=()=>{setPhoto(null);shot()};
+$("pfile").onchange=async e=>{
+  const f=e.target.files[0];e.target.value="";if(!f)return;const u=URL.createObjectURL(f);
+  try{const m=new Image();m.src=u;await m.decode();
+    const k=Math.min(1,2600/Math.max(m.naturalWidth,m.naturalHeight)),q=document.createElement("canvas");q.width=Math.round(m.naturalWidth*k);q.height=Math.round(m.naturalHeight*k);q.getContext("2d").drawImage(m,0,0,q.width,q.height);
+    say("");setPhoto({im:q,w:q.width,h:q.height,x:.5,y:.5,z:1});shot()}
+  catch(x){say("That photo would not open. Please choose a JPG or PNG.",1)}finally{URL.revokeObjectURL(u)}};
+$("pzoom").oninput=e=>{if(PH){PH.z=+e.target.value;shot()}};
+let dg=null;
+$("cv").onpointerdown=e=>{if(!PH)return;dg={x:e.clientX,y:e.clientY,px:PH.x,py:PH.y};try{$("cv").setPointerCapture(e.pointerId)}catch(x){}};
+$("cv").onpointermove=e=>{if(!dg||!PH)return;const k=1080/$("cv").clientWidth,lim=v=>Math.min(1,Math.max(0,v));
+  if(PH.ex>2)PH.x=lim(dg.px-(e.clientX-dg.x)*k/PH.ex);if(PH.ey>2)PH.y=lim(dg.py-(e.clientY-dg.y)*k/PH.ey);shot()};
+$("cv").onpointerup=$("cv").onpointercancel=()=>{dg=null};
+function syncOpt(){$("t_sh").value=SH?Math.round(SH.deg/5)*5%360:0;$("o_sh").textContent=SH?comp(SH.deg)+", "+Math.round(SH.deg)+"°":"Unknown";$("shsrc").textContent="Direction of the beach: "+(SH?SRC[SH.src]:"unknown. Set it yourself to count lefts and rights.");$("t_on").value=opt.on;$("t_dur").value=opt.dur;$("t_dist").value=opt.dist;$("t_dir").checked=opt.dir;$("o_on").textContent=uS(opt.on);$("o_dur").textContent=opt.dur+"s";$("o_dist").textContent=uD(opt.dist)}
+async function load(file){
+  if(!file)return;say("Reading your file");
+  try{if(file.size>40e6)throw new Error("Files over 40 MB are not supported.");const f=await RIDE.parseFile(file.name,await file.arrayBuffer());show(f);say("")}
+  catch(e){say("We could not read the file. "+(/^(This|The|There|Rec|Files)\b.*\.$/.test(e.message)?e.message:"It may be damaged."),1)}
+}
+addEventListener("hashchange",()=>{view();scrollTo(0,0);if(!S||!location.hash)say("")});
+
+const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Mac/.test(navigator.platform)&&navigator.maxTouchPoints>1);
+let canS=false;try{canS=!!(navigator.canShare&&navigator.canShare({files:[new File(["x"],"x.jpg",{type:"image/jpeg"})]}))}catch(e){}
+$("share").hidden=!canS||IOS;$("saveh").textContent=IOS&&canS?"Tap Save Image in the sheet that opens to put them in Photos. Then pick them in order in Instagram.":"Images are saved in numbered order, ready for a multi-photo Instagram post.";
+const ready=async()=>{for(let i=0;!FILES&&i<40;i++){await(building||0);if(!FILES)await new Promise(r=>setTimeout(r,100))}if(!FILES)throw new Error("not ready");return FILES};
+const doShare=async()=>{const f=FILES||await ready();await navigator.share({files:f})};
+const oops=e=>{if(!e||e.name!=="AbortError")say(e&&e.name==="NotAllowedError"?"Your images are ready. Please tap once more.":"The images could not be made. Please try again in a moment.",1)};
+$("save").onclick=async()=>{try{if(IOS&&canS)return await doShare();const f=FILES||await ready();for(let i=0;i<f.length;i++){const a=document.createElement("a");a.href=URL.createObjectURL(f[i]);a.download=f[i].name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2e4);if(i<f.length-1)await new Promise(r=>setTimeout(r,350))}}catch(e){oops(e)}};
+$("share").onclick=()=>doShare().catch(oops);
+document.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{fmt=b.dataset.f;document.querySelectorAll("[data-f]").forEach(q=>q.setAttribute("aria-pressed",q===b));shot()});
+let pt;$("place").oninput=()=>{clearTimeout(pt);pt=setTimeout(shot,200)};
+$("again").onclick=()=>{location.hash=""};
+if(location.hash)history.replaceState(null,"",location.pathname+location.search);
+const uView=()=>{$("unit").textContent=IM?"Use km/h":"Use mph";document.querySelectorAll("[data-us]").forEach(b=>b.textContent=IM?b.dataset.us:b.dataset.si)};uView();$("unit").onclick=()=>{IM=!IM;try{localStorage.setItem("sp.unit",IM?"us":"si")}catch(e){}setU();uView();if(S){syncOpt();update();seaDraw();view()}};$("pick2").onclick=$("pick").onclick=()=>$("file").click();
+const tabs=["gar","app"],tab=(k,f)=>tabs.forEach(t=>{const on=t===k,b=$("t_"+t);$(t).hidden=!on;b.setAttribute("aria-selected",on);b.tabIndex=on?0:-1;if(on&&f)b.focus()});
+tabs.forEach((k,i)=>{$("t_"+k).onclick=()=>tab(k);$("t_"+k).onkeydown=e=>{if(e.key==="ArrowRight"||e.key==="ArrowLeft"){e.preventDefault();tab(tabs[1-i],1)}}});
+$("file").onchange=e=>{load(e.target.files[0]);e.target.value=""};
+const demo=()=>{show(RIDE.demo());say("A simulated session at Jungmun Saekdal in Jeju, Korea. The right answer is 11 waves. We mixed in two fast runs away from the beach and one GPS gap.")};$("demo").onclick=demo;
+$("demo2").onclick=()=>{demo();location.hash="#detail"};
+const dz=$("drop");["dragover","dragleave","drop"].forEach(t=>document.addEventListener(t,e=>{e.preventDefault();dz.classList.toggle("over",t==="dragover");if(t==="drop")load(e.dataTransfer.files[0])}));
+$("list").onclick=e=>{const g=e.target.closest("[data-i]"),t=e.target.closest("[data-t]");if(g)pick(+g.dataset.i===sel?-1:+g.dataset.i);if(t){const w=D.waves[+t.dataset.t],v=!on(w);[-1,1].forEach(k=>manual.delete(key(w)+k));manual.set(key(w),v);sel=-1;update()}};
+$("rec").onclick=e=>{if(e.target.closest("[data-g]"))return $("chart").scrollIntoView({block:"center"});const g=e.target.closest("[data-r]");if(g){pick(+g.dataset.r,1);$("map").scrollIntoView({block:"center"})}};
+$("prev").onclick=()=>step(-1);$("next").onclick=()=>step(1);
+$("one").onclick=e=>{if(e.target.id==="all")pick(-1)};
+let sx=null;$("view").onpointerdown=e=>{sx=e.clientX};$("view").onpointerup=e=>{if(sx!=null&&Math.abs(e.clientX-sx)>40)step(e.clientX<sx?1:-1);sx=null};
+document.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{metric=b.dataset.m;document.querySelectorAll("[data-m]").forEach(q=>q.setAttribute("aria-pressed",q===b));list()});
+$("sort").onchange=e=>{sorted=e.target.checked;list()};
+$("chart").onclick=$("hchart").onclick=e=>{const g=e.target.closest("[data-i]");if(g)pick(+g.dataset.i,1)};
+[["t_on","on"],["t_dur","dur"],["t_dist","dist"]].forEach(([id,k])=>$(id).oninput=e=>{opt[k]=+e.target.value;sel=-1;if(!SH||SH.src==="gps")setShore();syncOpt();update()});
+$("t_sh").oninput=e=>{setShore(+e.target.value);sel=-1;syncOpt();update();seaDraw()};
+$("t_dir").onchange=e=>{opt.dir=e.target.checked;sel=-1;update()};
+$("reset").onclick=()=>{opt={...RIDE.DEF};manual.clear();sel=-1;setShore();syncOpt();update(true);seaDraw()};
+$("truth").oninput=()=>{$("fa").value=$("truth").value;truth()};
+$("csv").onclick=()=>{
+  const r=[["Wave","Counted","Start","Time (s)","Distance (m)","Top speed (km/h)","Heading (deg)","Peak HR riding","Peak HR after","Seconds to peak","Drop after 1 min","HR jump","Why left out"],...D.waves.map(w=>[w.no||"",on(w)?"Y":"N",ymd(S.t0+w.a)+" "+hhmm(S.t0+w.a,1),w.dur,w.dist.toFixed(1),w.max.toFixed(1),Math.round(w.hdg),...(w.hb?[w.hb.ride??"",w.hb.after??"",w.hb.lag??"",w.hb.drop??"",w.hb.bad?"Y":""]:["","","","",""]),on(w)?"":w.why||"Removed by you"])];
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+r.map(q=>q.join(",")).join("\r\n")],{type:"text/csv"}));a.download="waves_"+ymd(S.t0)+".csv";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1e4)};
+
+let fbOn=false;const FBK="sp.fb",fbId=v=>{try{if(v===undefined)return localStorage.getItem(FBK);v?localStorage.setItem(FBK,v):localStorage.removeItem(FBK)}catch(e){}return null};
+function fbView(){$("fb").hidden=!(fbOn&&S&&!F.demo&&location.hash);if(D)$("fbo").textContent=pl(D.waves.filter(on).length,"wave")}
+fetch("/api/ride-feedback").then(r=>r.json()).then(j=>{fbOn=!!j.ready;fbView()}).catch(()=>{});
+const fmsg=(t,e)=>{$("fm").textContent=t;$("fm").className="msg"+(e?" err":"")};
+
+const fbTrack=p=>{const o={s:[],a:[],o:[]};let q=[p[0].t,0,0];for(const v of p){const c=[Math.round(v.t),Math.round(v.lat*1e6),Math.round(v.lon*1e6)];o.s.push(Math.round(c[0]-q[0]));o.a.push(c[1]-q[1]);o.o.push(c[2]-q[2]);q=c}return o};
+$("fx").hidden=!fbId();
+$("fbf").onsubmit=async e=>{e.preventDefault();const N=i=>$(i).value===""?null:Math.round(+$(i).value);$("fs").disabled=true;fmsg("Sending");
+  try{const r=await fetch("/api/ride-feedback",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({lang:document.documentElement.lang,actual:N("fa"),watch:N("fw"),ours:D.waves.filter(on).length,device:$("fd").value,note:$("fc").value,params:{...opt,step:S.med,kind:F.kind},track:$("ft").checked?fbTrack(F.pts):null})}),j=await r.json();
+    if(!j.ok)throw 0;fbId([fbId(),j.id].filter(Boolean).join());$("fx").hidden=false;$("fc").value="";fmsg("Got it. Thank you.")}
+  catch(x){fmsg("That did not send. Please try again in a moment.",1)}$("fs").disabled=false};
+$("fx").onclick=async()=>{try{for(const i of(fbId()||"").split(",")){const j=await(await fetch("/api/ride-feedback?id="+i,{method:"DELETE"})).json();if(!j.ok)throw 0}fbId("");$("fx").hidden=true;fmsg("Everything sent from this browser is deleted.")}catch(x){fmsg("That could not be deleted. Please try again in a moment.",1)}};
+$("fa").oninput=()=>{$("truth").value=$("fa").value;truth()};
+let rz;addEventListener("resize",()=>{clearTimeout(rz);rz=setTimeout(()=>S&&!$("res").hidden&&chart(),150)});
+})();
+</script>
+</body>
+</html>

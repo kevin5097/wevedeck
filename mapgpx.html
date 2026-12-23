@@ -26,7 +26,8 @@ button{cursor:pointer}
 .mast{display:flex;align-items:center;gap:12px;border-top:2px solid var(--ink);border-bottom:1px solid var(--ink);padding:4px 0}
 .mast h1{font-family:var(--serif);font-weight:900;font-size:32px;line-height:1}
 .mast h1 a{color:inherit;text-decoration:none;display:flex;align-items:center;min-height:44px}
-.mast .back{margin-left:auto;font-size:13px;color:inherit;min-height:44px;display:flex;align-items:center;white-space:nowrap}
+.lk{margin-left:auto;display:flex;gap:16px}
+.mast .back{font-size:13px;color:inherit;min-height:44px;display:flex;align-items:center;white-space:nowrap}
 h2{font-family:var(--serif);font-weight:900;font-size:24px;line-height:1.4;text-wrap:balance}
 h3{font-family:var(--serif);font-weight:900;font-size:20px;border-bottom:2px solid var(--ink);padding-bottom:8px}
 .dim{color:var(--dim);font-size:13px}
@@ -145,6 +146,15 @@ a.btn.main{color:var(--paper)}
 .tip b{color:var(--ink);font-weight:600}
 .crd{font-size:12px;color:var(--dim);margin-top:12px}
 section.sec{margin-top:32px}
+.fb{margin-top:56px;border-top:2px solid var(--ink);padding-top:24px;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:24px 32px}
+.fb h3{border:0;padding:0;font-size:24px;line-height:1.4}
+.fb p{max-width:44ch}.fb h3+p{margin-top:8px;font-size:16px}
+.fbn{margin-top:16px;font-size:14px;color:var(--dim)}.fbn b{display:block;font-family:var(--serif);font-weight:900;font-size:36px;line-height:1.3;color:var(--ink)}
+.fb form{display:grid;gap:16px}.fb label{font-size:14px;font-weight:500}
+.fb input:not([type=checkbox]),.fb textarea{display:block;width:100%;margin-top:4px;min-height:44px;border:1px solid var(--ink);background:transparent;padding:8px 12px;font:inherit;font-size:16px;font-weight:400;color:inherit;border-radius:0;resize:vertical}
+.fbr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:end}
+.fb .ck{display:flex;gap:12px;align-items:flex-start;min-height:44px}.fb .ck input{flex:none;width:20px;height:20px;margin-top:2px;accent-color:var(--ink)}.fb .ck small{display:block;font-size:13px;font-weight:400;color:var(--dim)}
+.fb .row,.fb .msg{margin-top:0}
 .shot{display:grid;grid-template-columns:minmax(0,480px) minmax(0,1fr);gap:24px 40px;margin-top:24px;align-items:start}
 .shot canvas{display:block;width:100%;height:auto;background:var(--land)}
 .side h2{margin-bottom:4px}
@@ -195,7 +205,7 @@ section.sec{margin-top:32px}
 .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
 .note{margin-top:32px;border-top:1px solid var(--ink);padding-top:12px;font-size:12px;color:var(--dim);max-width:80ch}
 @media(min-width:761px) and (max-width:960px){.steps{grid-template-columns:minmax(0,1fr)}.steps>div+div ol{grid-template-columns:repeat(3,minmax(0,1fr))}.hin{grid-template-columns:minmax(0,1fr) minmax(0,400px)}}
-@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}
+@media(max-width:760px){.fb{grid-template-columns:minmax(0,1fr)}.two{grid-template-columns:minmax(0,1fr)}
  .hin{grid-template-columns:minmax(0,1fr);gap:32px;padding:40px 0;min-height:0}
  .see{grid-template-columns:minmax(0,1fr);padding-top:40px;padding-bottom:40px}.see{gap:28px}.see dl{grid-template-columns:minmax(0,1fr);gap:20px}
  .hero::after{background:linear-gradient(180deg,var(--sh3),var(--sh4) 55%,var(--sh5))}
@@ -216,7 +226,7 @@ section.sec{margin-top:32px}
 </head>
 <body>
 <div class="wrap">
-<header class="mast"><h1><a href="/">SWELLPRESS</a></h1><a class="back" href="/">파도 예보 보기</a></header>
+<header class="mast"><h1><a href="/">SWELLPRESS</a></h1><nav class="lk"><a class="back" href="/">파도 예보 보기</a><a class="back" href="/rides" lang="en" hreflang="en">English</a></nav></header>
 <main>
 <p class="msg" id="msg" role="status"></p>
 <div id="start">
@@ -228,7 +238,7 @@ section.sec{margin-top:32px}
    <p>시계 기록을 올리면 몇 번, 얼마나 멀리, 얼마나 빠르게 탔는지 바로 나옵니다. 자랑할 카드도 함께요.</p>
    <input type="file" id="file" hidden><!-- accept를 걸면 아이폰이 GPX·FIT를 흐리게 막는다. 형식은 parseFile이 내용으로 가린다 -->
    <div class="row"><button class="btn main" id="pick">시계 기록 올리기</button><button class="btn" id="demo">제주 예시로 먼저 보기</button></div>
-   <p class="sm">FIT, GPX, TCX, ZIP 파일을 읽습니다. 파일은 브라우저 안에서만 분석하고 서버에 올리지 않습니다.</p>
+   <p class="sm">FIT, GPX, TCX, ZIP 파일을 읽습니다. 파일은 브라우저 안에서만 분석하고, 직접 보내기를 고르지 않는 한 서버에 올리지 않습니다.</p>
   </div>
   <div class="hcd"><img src="/mapgpx-img/card-photo.webp?v=4" width="640" height="800" alt="내 서핑 사진을 잡지 표지처럼 꾸민 예시"><img src="/mapgpx-img/card-map.webp?v=4" width="640" height="800" alt="중문색달 11 waves라는 제목의 신문 1면 예시"></div>
  </div>
@@ -341,6 +351,18 @@ section.sec{margin-top:32px}
  </section>
  <p class="note">파도 수는 속도와 방향으로 추정한 값입니다. 빠른 패들링이나 GPS 튐이 섞일 수 있으니 목록에서 직접 빼거나 다시 넣어 주세요. 바다 정보는 Open-Meteo 모델값이며 관측값이 아닙니다. 바다 정보는 위치를 약 1km 단위로 줄여 Open-Meteo에서 받습니다. 등록되지 않은 해변이면 방향을 찾으려고 주변 고도를 약 100m 단위 좌표로 같은 곳에 묻습니다. 위성 지도는 보고 있는 영역을 Esri에 요청합니다.</p>
 </div>
+<section id="fb" class="fb" aria-labelledby="fbt" hidden>
+ <div><h3 id="fbt">개수가 맞나요?</h3><p>실제로 탄 개수를 알려 주시면 파도를 찾는 기준을 고치는 데 씁니다.</p><p class="fbn">찾은 파도 <b id="fbo"></b></p></div>
+ <form id="fbf">
+  <div class="fbr"><label>실제로 탄 개수<input id="fa" type="number" min="0" max="300" inputmode="numeric" required></label><label>시계가 센 개수 (선택)<input id="fw" type="number" min="0" max="500" inputmode="numeric"></label></div>
+  <label>시계 기종 (선택)<input id="fd" maxlength="60" autocomplete="off" placeholder="예: 포러너 165"></label>
+  <label>하고 싶은 말 (선택)<textarea id="fc" maxlength="1000" rows="3"></textarea></label>
+  <label class="ck"><input type="checkbox" id="ft"><span>이 세션의 위치 기록도 함께 보내기<small>출발하고 끝낸 곳까지 경로 전체가 담깁니다. 날짜, 심박, 파일 정보는 보내지 않습니다.</small></span></label>
+  <div class="row"><button class="btn main" id="fs">보내기</button><button class="btn" type="button" id="fx" hidden>보낸 것 지우기</button></div>
+  <p class="msg" id="fm" role="status"></p>
+  <p class="dim">테스트가 끝나면 모두 지웁니다. 보낸 뒤에도 이 브라우저에서 바로 지울 수 있습니다.</p>
+ </form>
+</section>
 </main>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
@@ -596,6 +618,9 @@ const comp=d=>COMP[Math.round(d/45)%8];
 let SH=null,EL=null,SEA=null,PH=null,C=null,fmt="feed",drawId=0,F=null,S=null,D=null,opt={...RIDE.DEF},manual=new Map(),tz=-new Date().getTimezoneOffset()*60,sel=-1,map=null,layer=null,runId=0;
 const hhmm=(t,sec)=>new Date((t+tz)*1000).toISOString().slice(11,sec?19:16);
 const ymd=t=>new Date((t+tz)*1000).toISOString().slice(0,10);
+/* 단위는 여기서만 정한다. 영문판(tools/build-en.py)은 이 블록을 바꿔 mph·ft를 넣는다 */
+/*UNIT*/const KS=1,KD=1,GS=10;
+const uS=(k,d=1)=>k.toFixed(d)+"km/h",uD=m=>Math.round(m)+"m",km=m=>m>=1000?(m/1000).toFixed(1)+"km":Math.round(m)+"m",uW=m=>m.toFixed(1)+"m",uV=v=>v.toFixed(1)+"m/s ";/*UNIT*/
 const dur=s=>s>=3600?Math.floor(s/3600)+"시간 "+Math.round(s%3600/60)+"분":s>=60?Math.round(s/60)+"분":Math.round(s)+"초";
 const key=w=>Math.round((w.a+w.b)/2/6);
 const on=w=>{for(const k of[key(w),key(w)-1,key(w)+1])if(manual.has(k))return manual.get(k);return!w.why};
@@ -607,7 +632,7 @@ function spot(){
   return b&&b.d<=3?b:null;
 }
 function show(f){
-  S=RIDE.prepare(f.pts);HB=RIDE.heart(f.hrs,S);F=f;manual.clear();sel=-1;tz=f.demo?32400:-new Date().getTimezoneOffset()*60;$("truth").value=f.truth??"";
+  S=RIDE.prepare(f.pts);HB=RIDE.heart(f.hrs,S);F=f;manual.clear();sel=-1;tz=f.demo?32400:-new Date().getTimezoneOffset()*60;$("truth").value=f.truth??"";["fa","fw","fc"].forEach(k=>$(k).value="");$("ft").checked=false;
   C=null;SH=EL=SEA=null;setPhoto(null);cur="card";PICKED.clear();PICKED.add("card");const sp=spot();$("place").value=sp?sp.name:"";
   if(location.hash!=="#card")location.hash="#card";setShore();syncOpt();update(true);view();cond(++runId);land(runId);
 }
@@ -615,7 +640,7 @@ function show(f){
 function view(){
   const h=S?location.hash:"",d=h==="#detail",c=h==="#card";
   $("start").hidden=d||c;$("card").hidden=!c;$("res").hidden=!d;
-  if(d){chart();draw(true)}if(c)shot();
+  if(d){chart();draw(true)}if(c)shot();fbView();
 }
 /* 해변 쪽 방향을 정하는 순서: 직접 맞춘 값 > 등록 해변 > 고도 자료 > GPS 추정 */
 const SRC={user:"직접 맞춘 방향입니다.",spot:"등록된 해변의 방향입니다.",land:"주변 고도 자료로 바다와 땅을 갈라 찾은 방향입니다.",gps:"기록을 시작하고 끝낸 곳과 라이딩 방향으로 추정했습니다. 어긋나 보이면 맞춰 주세요."};
@@ -632,6 +657,7 @@ async function land(id){
     if(id!==runId)return;EL=RIDE.shoreGrid(p,j.elevation);if(EL==null||(SH&&SH.src==="user"))return;setShore();syncOpt();update();seaDraw()}catch(e){}
 }
 function update(fit){
+  requestAnimationFrame(fbView);
   D=RIDE.detect(S,{...opt,shore:SH?SH.deg:null});const W=D.waves,on_=W.filter(on);let k=0;W.forEach(w=>w.no=on(w)?++k:null);
   const sp=spot(),T=S.n,ride=on_.reduce((s,w)=>s+w.dur,0);
   $("title").textContent=(sp?sp.name+", ":"")+ymd(S.t0).replace(/-/g,".")+" "+hhmm(S.t0)+" 세션";
@@ -647,10 +673,10 @@ function update(fit){
   $("ctitle").textContent=on_.length?"파도 "+on_.length+"개를 찾았습니다":"파도를 찾지 못했습니다";
   PR=RIDE.pro(S,on_,SH?SH.deg:null);heartUp();bud();proUp();truth();rec();facts();one();list();if(!$("res").hidden){chart();draw(fit)}else if(!$("card").hidden)shot();
 }
-const km=m=>m>=1000?(m/1000).toFixed(1)+"km":Math.round(m)+"m";
+
 /* 오늘의 기록: 거리, 속도, 시간에서 1등인 파도. 카드와 상세 화면이 같이 쓴다 */
 let REC={},metric="dist",sorted=false;
-const MET={dist:{k:"가장 긴 라이딩",b:"최장 거리",f:w=>Math.round(w.dist)+"m"},max:{k:"가장 빠른 라이딩",b:"최고 속도",f:w=>w.max.toFixed(1)+"km/h"},dur:{k:"가장 오래 탄 파도",b:"최장 시간",f:w=>w.dur+"초"}};
+const MET={dist:{k:"가장 긴 라이딩",b:"최장 거리",f:w=>uD(w.dist)},max:{k:"가장 빠른 라이딩",b:"최고 속도",f:w=>uS(w.max)},dur:{k:"가장 오래 탄 파도",b:"최장 시간",f:w=>w.dur+"초"}};
 const records=ws=>Object.fromEntries(Object.keys(MET).map(k=>[k,ws.reduce((a,w)=>!a||w[k]>a[k]?w:a,null)]));
 const HI=["dist","max"],badges=w=>HI.filter(k=>REC[k]===w).map(k=>`<span class="bdg b_${k}">${MET[k].b}</span>`).join("");
 /* 레프트/라이트: 해변을 바라보고 섰을 때 왼쪽/오른쪽으로 탄 것. 방향이 거의 똑바르면 어느 쪽에도 넣지 않는다 */
@@ -685,7 +711,7 @@ function bud(){
 }
 /* 훈련용 수치: PR는 RIDE.pro 결과 */
 let PR=null,stance=null;try{stance=localStorage.getItem("sp.stance")}catch(e){}
-const mean=a=>a.length?a.reduce((s,x)=>s+x,0)/a.length:null,M0=v=>v==null?"없음":Math.round(v)+"m",K1=v=>v==null?"없음":v.toFixed(1)+"km/h",MS=v=>v==null?"없음":ms(v);
+const mean=a=>a.length?a.reduce((s,x)=>s+x,0)/a.length:null,M0=v=>v==null?"없음":uD(v),K1=v=>v==null?"없음":uS(v),MS=v=>v==null?"없음":ms(v);
 const ZC=["#ddd3bf","#c23b22","#8f2413","#4a120a"],ZN=["12 미만","12~18","18~24","24 이상"];
 const face=k=>stance?((stance==="regular")===(k==="r")?"프런트사이드":"백사이드"):"";
 const aft=g=>{const v=g.ws.filter(w=>w.hb&&!w.hb.bad&&w.hb.after!=null).map(w=>w.hb.after);return v.length?String(Math.round(mean(v))):"없음"};
@@ -712,7 +738,7 @@ function proUp(){
   $("zone").innerHTML=`<div class="zb" aria-hidden="true">${PR.band.map((v,i)=>`<i style="width:${(v*100).toFixed(1)}%;background:${ZC[i]}"></i>`).join("")}</div><div class="zl">${z.map((v,i)=>`<span style="--c:${ZC[i]}"><b>${v}%</b>${ZN[i]}</span>`).join("")}</div><p class="dim" style="margin-top:12px">라이딩 시간을 속도(km/h)로 나눈 비율입니다. 18km/h 이상으로 달린 거리는 모두 ${km(PR.fast)}입니다.</p>`;
   $("halfsec").hidden=!PR.half;if(PR.half)$("half").innerHTML=tbl("전반","후반",halfRows(1));
   const ws=D.waves.filter(on),T1=k=>Math.max(...ws.map(k)),hd=T1(w=>w.dist),hm=T1(w=>w.max),hu=T1(w=>w.dur);
-  $("full").innerHTML=`<thead><tr>${["번호","시작","간격","거리","시간","평균","최고","18km/h 이상",...(SH?["방향"]:[]),...(HB?["탄 뒤 심박","1분 회복"]:[])].map(x=>`<th scope="col">${x}</th>`).join("")}</tr></thead><tbody>${ws.map(w=>`<tr data-i="${D.waves.indexOf(w)}">${[[w.no],[hhmm(S.t0+w.a,1)],[w.wait==null?"":ms(w.wait)],[Math.round(w.dist)+"m",w.dist===hd],[w.dur+"초",w.dur===hu],[(w.dist/w.dur*3.6).toFixed(1)],[w.max.toFixed(1),w.max===hm],[Math.round(w.fast)+"m"],...(SH?[[side(w)]]:[]),...(HB?[[w.hb&&!w.hb.bad&&w.hb.after!=null?w.hb.after:""],[w.hb&&!w.hb.bad&&w.hb.drop!=null?minus(w.hb.drop):""]]:[])].map(c=>`<td${c[1]?' class="hi"':""}>${c[0]}</td>`).join("")}</tr>`).join("")}</tbody>`;
+  $("full").innerHTML=`<thead><tr>${["번호","시작","간격","거리","시간","평균","최고","18km/h 이상",...(SH?["방향"]:[]),...(HB?["탄 뒤 심박","1분 회복"]:[])].map(x=>`<th scope="col">${x}</th>`).join("")}</tr></thead><tbody>${ws.map(w=>`<tr data-i="${D.waves.indexOf(w)}">${[[w.no],[hhmm(S.t0+w.a,1)],[w.wait==null?"":ms(w.wait)],[uD(w.dist),w.dist===hd],[w.dur+"초",w.dur===hu],[(w.dist/w.dur*3.6*KS).toFixed(1)],[(w.max*KS).toFixed(1),w.max===hm],[uD(w.fast)],...(SH?[[side(w)]]:[]),...(HB?[[w.hb&&!w.hb.bad&&w.hb.after!=null?w.hb.after:""],[w.hb&&!w.hb.bad&&w.hb.drop!=null?minus(w.hb.drop):""]]:[])].map(c=>`<td${c[1]?' class="hi"':""}>${c[0]}</td>`).join("")}</tr>`).join("")}</tbody>`;
 }
 $("lr").onclick=e=>{const b=e.target.closest("[data-st]");if(!b)return;stance=stance===b.dataset.st?null:b.dataset.st;try{stance?localStorage.setItem("sp.stance",stance):localStorage.removeItem("sp.stance")}catch(x){}const k=b.dataset.st;proUp();$("lr").querySelector(`[data-st="${k}"]`).focus()};
 $("full").onclick=e=>{const t=e.target.closest("tr[data-i]");if(t){pick(+t.dataset.i,1);$("map").scrollIntoView({block:"center"})}};
@@ -751,9 +777,9 @@ function rec(){
 }
 function one(){
   const w=D.waves[sel],n=D.waves.filter(on).length;$("prev").disabled=$("next").disabled=!n;
-  $("lg0").textContent="느림";$("lg1").textContent="빠름 "+topv().toFixed(0)+"km/h";
+  $("lg0").textContent="느림";$("lg1").textContent="빠름 "+uS(topv(),0);
   if(!w){$("one").innerHTML=n?`<p class="t">전체 ${n}개</p><p class="dim">화살표를 누르거나 지도에서 선을 고르면 한 개씩 볼 수 있습니다.</p>`:'<p class="dim">보여 줄 파도가 없습니다.</p>';return}
-  $("one").innerHTML=`<p class="t">${wname(w)} ${on(w)?`<small>/ ${n}</small>`:""}${badges(w)}</p><dl>${[["시작",hhmm(S.t0+w.a,1)],["시간",w.dur+"초"],["거리",Math.round(w.dist)+"m"],["최고",w.max.toFixed(1)+"km/h"],["평균",(w.dist/w.dur*3.6).toFixed(1)+"km/h"],...(side(w)?[["방향",side(w)]]:[])].map(a=>`<div><dt>${a[0]}</dt><dd>${a[1]}</dd></div>`).join("")}</dl>${hrow(w)}<button class="all" id="all">전체 보기</button>`;
+  $("one").innerHTML=`<p class="t">${wname(w)} ${on(w)?`<small>/ ${n}</small>`:""}${badges(w)}</p><dl>${[["시작",hhmm(S.t0+w.a,1)],["시간",w.dur+"초"],["거리",uD(w.dist)],["최고",uS(w.max)],["평균",uS(w.dist/w.dur*3.6)],...(side(w)?[["방향",side(w)]]:[])].map(a=>`<div><dt>${a[0]}</dt><dd>${a[1]}</dd></div>`).join("")}</dl>${hrow(w)}<button class="all" id="all">전체 보기</button>`;
 }
 function hrow(w){const b=on(w)&&w.hb;if(!b)return"";
   return`<dl class="hr">${[["탈 때 최고 심박",b.ride??"없음"],["탄 뒤 최고",b.after==null?"없음":b.after+` <small>${b.lag}초 뒤</small>`],["1분 뒤 회복",b.drop==null?"없음":minus(b.drop)]].map(a=>`<div><dt>${a[0]}</dt><dd>${a[1]}</dd></div>`).join("")}</dl>${b.bad?'<p class="dim">심박이 갑자기 튄 구간이라 정확하지 않을 수 있습니다.</p>':b.drop==null?'<p class="dim">1분이 지나기 전에 다음 파도를 탔거나 기록이 끝나 회복은 재지 못했습니다.</p>':""}`}
@@ -796,10 +822,10 @@ function draw(fit){
 }
 function chart(){
   const w=$("chart").clientWidth||800,h=200,l=36,b=24,t=16,iw=w-l,ih=h-b-t,n=S.n;
-  let top=15;for(const q of D.waves)top=Math.max(top,q.max);top=Math.ceil(top/10)*10;
+  let top=15;for(const q of D.waves)top=Math.max(top,q.max);top=Math.ceil(top/GS)*GS;
   const X=i=>l+i/n*iw,Y=v=>t+ih-Math.min(v,top)/top*ih;let s="";
   for(let i=0;i<n;){if(S.ok[i]){i++;continue}let j=i;while(j<n&&!S.ok[j])j++;if(j-i>4)s+=`<rect x="${X(i)}" y="${t}" width="${Math.max(1,X(j)-X(i))}" height="${ih}" fill="url(#hh)"/>`;i=j}
-  for(let v=0;v<=top;v+=10)s+=`<line x1="${l}" x2="${w}" y1="${Y(v)}" y2="${Y(v)}" stroke="${v?GRID:INK}"/><text x="${l-8}" y="${Y(v)+4}" text-anchor="end">${v}</text>`;
+  for(let v=0;v<=top+.01;v+=GS)s+=`<line x1="${l}" x2="${w}" y1="${Y(v)}" y2="${Y(v)}" stroke="${v?GRID:INK}"/><text x="${l-8}" y="${Y(v)+4}" text-anchor="end">${Math.round(v*KS)}</text>`;
   const st=[300,600,900,1200,1800,3600,7200].find(q=>n/q<=w/90)||14400;
   for(let q=Math.ceil((S.t0+tz)/st)*st-tz;q<S.t0+n;q+=st){const px=X(q-S.t0);if(px<w-20&&px>l+8)s+=`<text x="${px}" y="${h-6}" text-anchor="middle">${hhmm(q)}</text>`}
   D.waves.forEach((q,i)=>{const o=on(q);s+=`<rect data-i="${i}" x="${X(q.a)-1}" y="${t}" width="${Math.max(4,X(q.b)-X(q.a)+2)}" height="${ih}" fill="${o?ACC:GRID}" opacity="${i===sel?.55:o?.25:.6}" style="cursor:pointer"/>`;if(o)s+=`<text x="${X((q.a+q.b)/2)}" y="11" text-anchor="middle" style="fill:${ACC};font-weight:600">${q.no}</text>`});
@@ -829,7 +855,7 @@ function seaDraw(){
     if(!SEA)return;const{h,p,dir,sw,sd,ww,ws,wd,tm}=SEA,box=$("cond"),facing=SH?(SH.deg+180)%360:null;let sc=null;
     if(window.WAVESCORE&&facing!=null&&h!=null)sc=WAVESCORE.scoreHour({h,p,ws,wd,swD:sd,waveDir:dir,swH:sw,wwH:ww,facing});
     C={h,p,ws,wind:sc?sc.rel.label:wd==null?"":comp(wd),s:sc?sc.s:null,v:sc&&sc.s!=null?WAVESCORE.verdict(sc.s):""};if(!$("card").hidden)shot();
-    const c=[["파고",h==null?"없음":h.toFixed(1)+"m"],["주기",p==null?"없음":p.toFixed(1)+"초"],["파도 방향",dir==null?"없음":comp(dir)+"에서"],["바람",ws==null?"없음":ws.toFixed(1)+"m/s "+comp(wd)+(sc?" ("+sc.rel.label+")":"")]];
+    const c=[["파고",h==null?"없음":uW(h)],["주기",p==null?"없음":p.toFixed(1)+"초"],["파도 방향",dir==null?"없음":comp(dir)+"에서"],["바람",ws==null?"없음":uV(ws)+comp(wd)+(sc?" ("+sc.rel.label+")":"")]];
     if(sc&&sc.s!=null)c.push(["SWELLPRESS 점수",sc.s.toFixed(1)+" "+WAVESCORE.verdict(sc.s)]);
     box.innerHTML='<dl class="cond">'+c.map(a=>`<div><dt>${a[0]}</dt><dd>${esc(a[1])}</dd></div>`).join("")+`</dl><p class="msg dim">${hhmm(tm)} 무렵 모델값${sc&&SH.src!=="spot"?". 점수에 쓴 해변 방향은 추정값입니다.":""}${F.demo?". 가상 세션이라 이 파도와 실제 관계는 없습니다.":""}</p>`;
 }
@@ -898,8 +924,8 @@ async function shot(){
     R(PX,PY,PW,PHt,"rgba(6,28,32,.12)");const XY=i=>{const[q,r]=S.ll(i);return[merc(r)*sc+ox,mercY(q)*sc+oy]};
     if(!n){c.strokeStyle="rgba(255,255,255,.7)";c.lineWidth=2;c.beginPath();let p=0;for(let i=0;i<S.n;i++){if(!S.ok[i]){p=0;continue}p?c.lineTo(...XY(i)):c.moveTo(...XY(i));p=1}c.stroke()}
     rides(c,waves,XY,st?1.1:1);c.restore();
-    let q=PY+PHt;if(best){const L="가장 긴 라이딩 "+Math.round(best.dist)+"m",V="가장 빠른 라이딩 "+fast.max.toFixed(1)+"km/h";legend(T,R,64,q+42,[[LONG,L,390],[FAST,V,0]],DIM);q+=62}else q+=24;
-    R(64,q,952,2,INK);const lr=sides(waves),cols=[...(n?[["파도 위 시간",ms(waves.reduce((s,w)=>s+w.dur,0))]]:[]),...(n&&lr?[["레프트와 라이트",lr.l+"대 "+lr.r]]:[]),["전체 시간",dur(S.n)],...(C&&C.h!=null?[["파고와 바람",C.h.toFixed(1)+"m"+(C.wind?" "+C.wind:"")]]:[])],
+    let q=PY+PHt;if(best){const L="가장 긴 라이딩 "+uD(best.dist),V="가장 빠른 라이딩 "+uS(fast.max);legend(T,R,64,q+42,[[LONG,L,390],[FAST,V,0]],DIM);q+=62}else q+=24;
+    R(64,q,952,2,INK);const lr=sides(waves),cols=[...(n?[["파도 위 시간",ms(waves.reduce((s,w)=>s+w.dur,0))]]:[]),...(n&&lr?[["레프트와 라이트",lr.l+"대 "+lr.r]]:[]),["전체 시간",dur(S.n)],...(C&&C.h!=null?[["파고와 바람",uW(C.h)+(C.wind?" "+C.wind:"")]]:[])],
       L=cols.length>3?cols.filter(a=>a[0]!=="전체 시간"):cols,cw=952/L.length;
     L.forEach((a,i)=>{const x=64+cw*i+(i?24:0);if(i)R(64+cw*i,q+16,1.5,88,RULE);T(a[0],x,q+46,`400 26px ${SS}`,DIM);T(a[1],x,q+96,`600 ${fit(a[1],cw-(i?36:20),42,600,SS)}px ${SS}`)});
     T((got?"위성사진 Esri, Maxar":"지도를 불러오지 못했습니다")+(C?". 바다 Open-Meteo 모델값":""),64,H-(st?150:38),`400 20px ${SS}`,DIM)};
@@ -911,10 +937,10 @@ async function shot(){
     T(n?"파도 "+n+"개":"파도 없음",64,B-62,`900 124px ${SF}`,"#fff");const d=[name,dateK(1),F.demo?"가상 세션":""].filter(Boolean).join(", ");T(d,64,B,`500 ${fit(d,n?560:952,36,500,SS)}px ${SS}`,"#fff");
     if(!n)return;let a=1,b=0,e=1,f=0;for(const v of waves)for(let i=v.a;i<=v.b;i++){const q=S.ll(i),x=merc(q[1]),y=mercY(q[0]);a=Math.min(a,x);b=Math.max(b,x);e=Math.min(e,y);f=Math.max(f,y)}
     const s=Math.min(330/Math.max(b-a,1e-9),190/Math.max(f-e,1e-9)),X=1016-b*s,Y=B-74-f*s;rides(c,waves,i=>{const q=S.ll(i);return[merc(q[1])*s+X,mercY(q[0])*s+Y]},.8);
-    const t1=Math.round(best.dist)+"m",t2=fast.max.toFixed(1)+"km/h";T(t2,1016,B,`600 32px ${SS}`,"#fff","right");const w2=c.measureText(t2).width;R(1016-w2-34,B-25,26,26,FAST);T(t1,1016-w2-60,B,`600 32px ${SS}`,"#fff","right");R(1016-w2-60-c.measureText(t1).width-34,B-25,26,26,LONG)};
+    const t1=uD(best.dist),t2=uS(fast.max);T(t2,1016,B,`600 32px ${SS}`,"#fff","right");const w2=c.measureText(t2).width;R(1016-w2-34,B-25,26,26,FAST);T(t1,1016-w2-60,B,`600 32px ${SS}`,"#fff","right");R(1016-w2-60-c.measureText(t1).width-34,B-25,26,26,LONG)};
   const go=await pen(PH?cover:front);if(id!==drawId)return;
   cv.width=W;cv.height=H;go(cv.getContext("2d"));
-  cv.setAttribute("aria-label",`${name} ${ymd(S.t0)} 파도 ${n}개${best?`, 최장 ${Math.round(best.dist)}m, 최고 속도 ${fast.max.toFixed(1)}km/h`:""}`);cv.dataset.ready=got;queue();
+  cv.setAttribute("aria-label",`${name} ${ymd(S.t0)} 파도 ${n}개${best?`, 최장 ${uD(best.dist)}, 최고 속도 ${uS(fast.max)}`:""}`);cv.dataset.ready=got;queue();
 }
 /* ---- 뒷장: 인증 카드와 같은 크기로 그려 여러 장을 한 번에 저장한다 ---- */
 const SLIDES={best:{t:"파도 모음",ok:()=>!!REC.dist,d:sAll,dark:1},waves:{t:"파도별 거리",ok:()=>!!PR,d:sWaves},ride:{t:"속도와 좌우",ok:()=>!!PR,d:sRide},time:{t:"전반과 후반",ok:()=>!!(PR&&PR.half),d:sTime},hr:{t:"심박",ok:()=>!!HB,d:sHeart}};
@@ -936,17 +962,17 @@ function sAll(c,T,R,head){
   const f=g.q>6?22:g.q>4?26:32,lw=Math.max(5,Math.min(12,g.cw/24));
   ws.forEach((w,i)=>{const X=64+g.cw*(i%g.q),Y=y0+g.ch*Math.floor(i/g.q),v=B[i],cx=X+(g.cw-20)/2,cy=Y+(g.ch-g.lb)/2,p=[];for(let k=w.a;k<=w.b;k++)p.push([cx+(S.x[k]-(v[0]+v[1])/2)*g.z,cy-(S.y[k]-(v[2]+v[3])/2)*g.z]);
     c.fillStyle=w===REC.dist?LONG:w===REC.max?FAST:PAPER;const u=curve(p);ribbon(c,u,lw*.32,lw);if(w===REC.dist&&w===REC.max){c.fillStyle=FAST;ribbon(c,u,1,lw*.35)}c.beginPath();c.arc(p[0][0],p[0][1],lw*.7,0,7);c.fillStyle="#fff";c.fill();
-    const t=Math.round(w.dist)+"m";T(t,X,Y+g.ch-16,`600 ${f}px ${SS}`,PAPER);const tw=c.measureText(t).width;if(g.cw>tw+110)T(hhmm(S.t0+w.a),X+tw+16,Y+g.ch-16,`400 ${Math.round(f*.8)}px ${SS}`,"#a9c4c2")});
+    const t=uD(w.dist);T(t,X,Y+g.ch-16,`600 ${f}px ${SS}`,PAPER);const tw=c.measureText(t).width;if(g.cw>tw+110)T(hhmm(S.t0+w.a),X+tw+16,Y+g.ch-16,`400 ${Math.round(f*.8)}px ${SS}`,"#a9c4c2")});
   legend(T,R,744,1310,[[LONG,"가장 긴",130],[FAST,"가장 빠른",0]],PAPER,24)}
 function trio(T,R,y,a){R(64,y,952,2,INK);const w=952/a.length;a.forEach((q,i)=>{if(i)R(64+w*i,y+16,1.5,100,RULE);T(q[0],64+w*i+(i?24:0),y+52,`400 28px ${SS}`,DIM);T(q[1],64+w*i+(i?24:0),y+110,`600 46px ${SS}`)})}
 function sWaves(c,T,R,head){
-  const ws=D.waves.filter(on),n=ws.length,L=REC.dist,V=REC.max,e0=head("가장 긴 파도",Math.round(L.dist)+"m"),y1=1050,h0=y1-e0-74,g=Math.min(150,952/n),bw=Math.max(4,g*.76),off=64,Y=v=>y1-v/L.dist*h0,tags=[];
+  const ws=D.waves.filter(on),n=ws.length,L=REC.dist,V=REC.max,e0=head("가장 긴 파도",uD(L.dist)),y1=1050,h0=y1-e0-74,g=Math.min(150,952/n),bw=Math.max(4,g*.76),off=64,Y=v=>y1-v/L.dist*h0,tags=[];
   ws.forEach((w,i)=>{const x=off+g*i+(g-bw)/2;R(x,Y(w.dist),bw,y1-Y(w.dist),w===L?LONG:w===V?FAST:SAND);if(w===L&&w===V)R(x,Y(w.dist),bw,18,FAST);if(n<=16||w===L||w===V)tags.push([w,x])});
-  tags.sort((a,b)=>(a[0]===L)-(b[0]===L)).forEach(([w,x])=>{const t=String(Math.round(w.dist)),cx=Math.max(90,Math.min(990,x+bw/2));if(n>16)R(cx-30,Y(w.dist)-44,60,38,PAPER);T(t,cx,Y(w.dist)-16,`600 27px ${SS}`,null,"center")});
+  tags.sort((a,b)=>(a[0]===L)-(b[0]===L)).forEach(([w,x])=>{const t=String(Math.round(w.dist*KD)),cx=Math.max(90,Math.min(990,x+bw/2));if(n>16)R(cx-30,Y(w.dist)-44,60,38,PAPER);T(t,cx,Y(w.dist)-16,`600 27px ${SS}`,null,"center")});
   R(64,y1,952,3,INK);T(hhmm(S.t0+ws[0].a),64,y1+44,`400 26px ${SS}`,DIM);if(n>1)T(hhmm(S.t0+ws[n-1].a),Math.min(1016,off+g*n),y1+44,`400 26px ${SS}`,DIM,"right");
   const tot=ws.reduce((a,w)=>a+w.dist,0),f=`400 32px ${SS}`;
-  T(n>1?`${n}개 합계 ${km(tot)}, 평균 ${Math.round(tot/n)}m`:`라이딩 시간 ${L.dur}초`,64,1154,f);
-  T(L===V?`최고 속도도 같은 파도, ${V.max.toFixed(1)}km/h`:`노란 막대는 가장 빠른 라이딩, 최고 ${V.max.toFixed(1)}km/h`,64,1204,f)}
+  T(n>1?`${n}개 합계 ${km(tot)}, 평균 ${uD(tot/n)}`:`라이딩 시간 ${L.dur}초`,64,1154,f);
+  T(L===V?`최고 속도도 같은 파도, ${uS(V.max)}`:`노란 막대는 가장 빠른 라이딩, 최고 ${uS(V.max)}`,64,1204,f)}
 function table2(T,R,y,A,B,rows,dy=62){T(A[0],760,y,`600 30px ${SS}`,null,"right");T(B[0],1016,y,`600 30px ${SS}`,null,"right");let q=y;if(A[1]){q+=34;T(A[1],760,q,`400 24px ${SS}`,DIM,"right");T(B[1],1016,q,`400 24px ${SS}`,DIM,"right")}q+=18;R(64,q,952,2,INK);
   rows.forEach((r_,i)=>{const t=q+dy*(i+1)-18;T(r_[0],64,t,`400 30px ${SS}`,DIM);T(r_[1],760,t,`600 34px ${SS}`,null,"right");T(r_[2],1016,t,`600 34px ${SS}`,null,"right");R(64,q+dy*(i+1),952,1.5,RULE)});return q+dy*rows.length}
 function sRide(c,T,R,head){
@@ -956,7 +982,7 @@ function sRide(c,T,R,head){
   z.forEach((q,i)=>{const X=64+238*i;R(X,y+30,24,24,ZC[i]);T(ZN[i],X+36,y+51,`400 26px ${SS}`,DIM);T(q+"%",X,y+108,`600 46px ${SS}`)});
   T("라이딩 시간을 속도(km/h)로 나눈 비율. 18km/h 이상 구간 "+km(PR.fast),64,y+158,`400 26px ${SS}`,DIM);y+=250;
   if(PR.side&&PR.side.l.n+PR.side.r.n>=4){const{l,r}=PR.side;T(`레프트 ${l.n}, 라이트 ${r.n}`,64,y,`900 48px ${SF}`);table2(T,R,y+62,["레프트",face("l")],["라이트",face("r")],lrRows(),stance?58:62)}
-  else{const ws=D.waves.filter(on);trio(T,R,y,[["평균 최고 속도",mean(ws.map(w=>w.max)).toFixed(1)+"km/h"],["평균 시간",Math.round(mean(ws.map(w=>w.dur)))+"초"],["평균 거리",Math.round(mean(ws.map(w=>w.dist)))+"m"]])}}
+  else{const ws=D.waves.filter(on);trio(T,R,y,[["평균 최고 속도",uS(mean(ws.map(w=>w.max)))],["평균 시간",Math.round(mean(ws.map(w=>w.dur)))+"초"],["평균 거리",uD(mean(ws.map(w=>w.dist)))]])}}
 function sTime(c,T,R,head){
   const B=RIDE.budget(S,D.waves.filter(on)),[a,b]=PR.half;let y=head(`전반 ${a.n}개`,`후반 ${b.n}개`)+36;
   if(!B.err&&B.half){const col=[TEAL,SAND,ACC];let X=64;["패들링","대기","라이딩"].forEach((t,i)=>{R(X,y,24,24,col[i]);T(t,X+36,y+21,`400 26px ${SS}`,DIM);X+=[168,134,0][i]});y+=48;
@@ -1051,10 +1077,24 @@ $("chart").onclick=$("hchart").onclick=e=>{const g=e.target.closest("[data-i]");
 $("t_sh").oninput=e=>{setShore(+e.target.value);sel=-1;syncOpt();update();seaDraw()};
 $("t_dir").onchange=e=>{opt.dir=e.target.checked;sel=-1;update()};
 $("reset").onclick=()=>{opt={...RIDE.DEF};manual.clear();sel=-1;setShore();syncOpt();update(true);seaDraw()};
-$("truth").oninput=truth;
+$("truth").oninput=()=>{$("fa").value=$("truth").value;truth()};
 $("csv").onclick=()=>{
   const r=[["번호","포함","시작","시간(초)","거리(m)","최고속도(km/h)","방향(도)","탈 때 최고 심박","탄 뒤 최고 심박","최고까지(초)","1분 뒤 회복","심박 튐","제외 이유"],...D.waves.map(w=>[w.no||"",on(w)?"Y":"N",ymd(S.t0+w.a)+" "+hhmm(S.t0+w.a,1),w.dur,w.dist.toFixed(1),w.max.toFixed(1),Math.round(w.hdg),...(w.hb?[w.hb.ride??"",w.hb.after??"",w.hb.lag??"",w.hb.drop??"",w.hb.bad?"Y":""]:["","","","",""]),on(w)?"":w.why||"직접 뺌"])];
   const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+r.map(q=>q.join(",")).join("\r\n")],{type:"text/csv"}));a.download="waves_"+ymd(S.t0)+".csv";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1e4)};
+/* ---- 베타 의견: 표가 준비됐을 때만, 내 기록을 볼 때만 보인다 ---- */
+let fbOn=false;const FBK="sp.fb",fbId=v=>{try{if(v===undefined)return localStorage.getItem(FBK);v?localStorage.setItem(FBK,v):localStorage.removeItem(FBK)}catch(e){}return null};
+function fbView(){$("fb").hidden=!(fbOn&&S&&!F.demo&&location.hash);if(D)$("fbo").textContent=D.waves.filter(on).length+"개"}
+fetch("/api/ride-feedback").then(r=>r.json()).then(j=>{fbOn=!!j.ready;fbView()}).catch(()=>{});
+const fmsg=(t,e)=>{$("fm").textContent=t;$("fm").className="msg"+(e?" err":"")};
+/* 위치 기록: 경과 초와 좌표(백만분의 1도)를 앞 점과의 차이로 적는다. 날짜와 심박은 넣지 않는다 */
+const fbTrack=p=>{const o={s:[],a:[],o:[]};let q=[p[0].t,0,0];for(const v of p){const c=[Math.round(v.t),Math.round(v.lat*1e6),Math.round(v.lon*1e6)];o.s.push(Math.round(c[0]-q[0]));o.a.push(c[1]-q[1]);o.o.push(c[2]-q[2]);q=c}return o};
+$("fx").hidden=!fbId();
+$("fbf").onsubmit=async e=>{e.preventDefault();const N=i=>$(i).value===""?null:Math.round(+$(i).value);$("fs").disabled=true;fmsg("보내는 중");
+  try{const r=await fetch("/api/ride-feedback",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({lang:document.documentElement.lang,actual:N("fa"),watch:N("fw"),ours:D.waves.filter(on).length,device:$("fd").value,note:$("fc").value,params:{...opt,step:S.med,kind:F.kind},track:$("ft").checked?fbTrack(F.pts):null})}),j=await r.json();
+    if(!j.ok)throw 0;fbId([fbId(),j.id].filter(Boolean).join());$("fx").hidden=false;$("fc").value="";fmsg("받았습니다. 고맙습니다.")}
+  catch(x){fmsg("보내지 못했습니다. 잠시 뒤 다시 눌러 주세요.",1)}$("fs").disabled=false};
+$("fx").onclick=async()=>{try{for(const i of(fbId()||"").split(",")){const j=await(await fetch("/api/ride-feedback?id="+i,{method:"DELETE"})).json();if(!j.ok)throw 0}fbId("");$("fx").hidden=true;fmsg("이 브라우저에서 보낸 것을 모두 지웠습니다.")}catch(x){fmsg("지우지 못했습니다. 잠시 뒤 다시 눌러 주세요.",1)}};
+$("fa").oninput=()=>{$("truth").value=$("fa").value;truth()};
 let rz;addEventListener("resize",()=>{clearTimeout(rz);rz=setTimeout(()=>S&&!$("res").hidden&&chart(),150)});
 })();
 </script>

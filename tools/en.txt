@@ -1,0 +1,304 @@
+# 머리
+<html lang="ko"> ||| <html lang="en">
+<title>라이딩 분석 (시험판) | SWELLPRESS</title> ||| <title>Surf ride analysis (beta) | SWELLPRESS</title>
+서핑하며 찬 시계의 GPX, FIT 기록에서 탄 파도를 찾아 인증 카드와 파도별 분석으로 보여 줍니다. ||| Upload a GPX or FIT file from your watch to find every wave you rode, with a shareable card and wave-by-wave stats.
+<h1><a href="/">SWELLPRESS</a></h1> ||| <h1><a href="/rides">SWELLPRESS</a></h1>
+<a class="back" href="/">파도 예보 보기</a><a class="back" href="/rides" lang="en" hreflang="en">English</a> ||| <button class="back ub" id="unit"></button><a class="back" href="/mapgpx.html" lang="ko" hreflang="ko">한국어</a>
+.lk{margin-left:auto; ||| .ub{border:0;background:none;text-decoration:underline;padding:0}.lk{margin-left:auto;
+# 첫 화면
+바다에 1시간, 파도 위엔 몇 분? ||| An hour in the water.<br>How long on a wave?
+시계 기록을 올리면 몇 번, 얼마나 멀리, 얼마나 빠르게 탔는지 바로 나옵니다. 자랑할 카드도 함께요. ||| Upload your watch file to see how many waves you rode, how far and how fast. You get a card to share, too.
+시계 기록 올리기 ||| Upload watch file
+제주 예시로 먼저 보기 ||| See an example
+FIT, GPX, TCX, ZIP 파일을 읽습니다. 파일은 브라우저 안에서만 분석하고, 직접 보내기를 고르지 않는 한 서버에 올리지 않습니다. ||| Reads FIT, GPX, TCX and ZIP. Analysis runs in your browser. Nothing is uploaded unless you choose to send it.
+card-photo.webp?v=4 ||| card-photo-en.webp?v=1
+card-map.webp?v=4 ||| card-map-en.webp?v=1
+내 서핑 사진을 잡지 표지처럼 꾸민 예시 ||| Example card styled like a magazine cover with a surf photo
+중문색달 11 waves라는 제목의 신문 1면 예시 ||| Example card styled like a newspaper front page, headlined Jungmun Saekdal, 11 waves
+1시간 14분 서핑에서 실제로 파도를 탄 시간 ||| Time actually spent riding in a 1h 14m surf
+<h3 id="seet">2분 35초</h3> ||| <h3 id="seet">2m 35s</h3>
+내 기록은 얼마였을까요? ||| What about yours?
+내 기록 확인하기 ||| Check my session
+예시 분석 열기 ||| Open the example
+예시 세션에서 탄 파도 11개를 한 출발점에 모아 그린 그림. 레프트 7개, 라이트 4개, 가장 긴 라이딩 127m ||| Eleven example waves drawn from one starting point: 7 lefts, 4 rights, longest ride 127 m
+<dt>가장 긴 파도</dt><dd><b>127m</b>25m 수영장 다섯 개를 이은 거리</dd> ||| <dt>Longest wave</dt><dd><b data-us="416 ft" data-si="127 m">127 m</b>Five 25-metre pools, end to end</dd>
+<dt>가장 빠른 순간</dt><dd><b>26.6km/h</b>100m를 13.5초에 뛰는 속도</dd> ||| <dt>Top speed</dt><dd><b data-us="16.5 mph" data-si="26.6 km/h">26.6 km/h</b>The pace of a 13.5-second 100 metres</dd>
+<dt>레프트와 라이트</dt><dd><b>7대 4</b>나도 몰랐던 내 버릇</dd> ||| <dt>Lefts and rights</dt><dd><b>7 to 4</b>A habit you may not know you have</dd>
+숫자와 그림은 제주 가상 세션입니다. ||| Numbers and drawing come from a simulated session in Jeju, Korea.
+어떤 시계를 쓰세요? ||| Which watch do you use?
+aria-selected="true">가민</button> ||| aria-selected="true">Garmin</button>
+tabindex="-1">애플워치</button> ||| tabindex="-1">Apple Watch</button>
+<h4 class="gt">시계에서</h4> ||| <h4 class="gt">On the watch</h4>
+<h4 class="gt">PC에서</h4> ||| <h4 class="gt">On a computer</h4>
+<h4 class="gt">아이폰에서</h4> ||| <h4 class="gt">On the iPhone</h4>
+<h5>'서핑'이나 '기타'로</h5><p>활동 목록에서 '서핑'을 고릅니다. 포러너 165처럼 서핑이 없으면 '기타'를 고르세요.</p> ||| <h5>Pick Surf or Other</h5><p>Choose Surf in the activity list. If your watch has no Surf activity, like the Forerunner 165, choose Other.</p>
+<h5>기록 간격은 '매초'</h5><p>활동 설정에서 데이터 기록을 '매초'로 바꾸고 자동 일시정지를 끕니다.</p> ||| <h5>Record every second</h5><p>In settings, change Data Recording to Every Second and turn Auto Pause off.</p>
+<h5>GPS가 잡히면 시작</h5><p>해변에서 신호가 잡힌 뒤 시작합니다. 물에서 나오면 종료하고 저장하세요.</p> ||| <h5>Wait for GPS, then start</h5><p>Get a GPS fix on the beach before you start. Stop and save when you are out of the water.</p>
+<h5>PC에서 활동 열기</h5><p>connect.garmin.com에 로그인해 방금 저장한 활동을 엽니다.</p> ||| <h5>Open the activity</h5><p>Sign in at connect.garmin.com and open the session you just saved.</p>
+<h5>파일 내보내서 올리기</h5><p>톱니바퀴 메뉴에서 파일 내보내기를 누릅니다. 받은 ZIP은 풀지 말고 그대로 올리세요.</p> ||| <h5>Export and upload</h5><p>Open the gear menu and choose Export File. Upload the ZIP as it is, no need to unzip.</p>
+<h5>'야외 걷기'로 시작</h5><p>운동 앱에서 고릅니다. '서핑' 운동은 이동 경로가 남지 않을 수 있습니다.</p> ||| <h5>Start an Outdoor Walk</h5><p>Pick it in the Workout app. The Surfing workout may not save your route.</p>
+<h5>들어가기 전에 물 잠금</h5><p>제어 센터에서 물방울 버튼을 누르면 물에 닿아도 화면이 눌리지 않습니다.</p> ||| <h5>Turn on Water Lock</h5><p>Tap the water drop in Control Center so water cannot press the screen.</p>
+<h5>나와서 크라운 길게</h5><p>디지털 크라운을 길게 눌러 잠금을 풀고 운동을 종료합니다.</p> ||| <h5>Hold the crown to unlock</h5><p>Back on the beach, hold the Digital Crown to unlock, then end the workout.</p>
+<h5>아이폰에서 지도 확인</h5><p>피트니스 앱의 운동 기록에 지도가 보여야 합니다. 없으면 분석할 수 없습니다.</p> ||| <h5>Check for a map</h5><p>The workout in the Fitness app should show a map. Without one there is nothing to analyse.</p>
+<h5>GPX로 내보내서 올리기</h5><p>App Store의 WorkoutGPX처럼 운동 경로를 GPX로 저장해 주는 앱을 씁니다.</p> ||| <h5>Export GPX and upload</h5><p>Use an app that saves workout routes as GPX, such as WorkoutGPX on the App Store.</p>
+<b>탄 개수를 직접 세어 두세요.</b> 분석 결과와 비교할 수 있습니다. ||| <b>Count your waves as you go.</b> You can compare your count with ours.
+<b>방수 등급을 먼저 확인하세요.</b> 시계마다 견디는 정도가 다릅니다. ||| <b>Check the water rating first.</b> Not every watch is made for surf.
+화면 그림은 이해를 돕는 예시이고, 메뉴 이름은 기종에 따라 다를 수 있습니다. 카드 예시는 가상 세션입니다. 사진 Silas Baisch, Arnaud Padallé (Unsplash). 기능 시험판입니다. ||| Watch and laptop pictures are illustrations, and menu names vary by model. Example cards show a simulated session. Photos by Silas Baisch and Arnaud Padallé (Unsplash). This is a beta. Not affiliated with Garmin or Apple.
+# 카드 화면
+>상세 분석 보기</a> ||| >See the full analysis</a>
+<span>인스타그램용 사진</span> ||| <span>Images for Instagram</span>
+id="save">이미지 저장</button> ||| id="save">Save image</button>
+>공유하기</button> ||| >Share</button>
+id="addall">분석 사진도 넣기</button> ||| id="addall">Add the stats images</button>
+<span>카드 배경</span> ||| <span>Card background</span>
+id="photo">내 사진으로 바꾸기</button> ||| id="photo">Use my photo</button>
+>지도로 되돌리기</button> ||| >Back to the map</button>
+>사진 크기</label> ||| >Photo size</label>
+카드를 끌면 사진 위치가 바뀝니다. 사진은 서버에 올리지 않습니다. ||| Drag the card to move the photo. Your photo is not uploaded.
+>카드에 넣을 해변 이름</label> ||| >Beach name on the card</label>
+maxlength="16" placeholder="예: 오키나와 스나베" ||| maxlength="24" placeholder="For example, Snapper Rocks"
+<span id="fl">사진 비율</span> ||| <span id="fl">Image shape</span>
+>피드 4:5</button> ||| >Post 4:5</button>
+>스토리 9:16</button> ||| >Story 9:16</button>
+>다른 기록 열기</button> ||| >Open another file</button>
+# 상세 화면
+인증 카드와 사진 저장으로 돌아가기 ||| Back to the card
+>실제로 탄 파도 수</label> ||| >Waves you really rode</label>
+적어 두면 검출 결과와 비교합니다. ||| Enter it to compare with what we found.
+<h3>이 세션에서 보이는 것</h3> ||| <h3>What stands out</h3>
+<h3>오늘의 기록</h3> ||| <h3>Session bests</h3>
+<h3>라이딩 지도</h3> ||| <h3>Ride map</h3>
+aria-label="이전 파도" ||| aria-label="Previous wave"
+aria-label="다음 파도" ||| aria-label="Next wave"
+<h3>파도 비교</h3> ||| <h3>Compare waves</h3>
+aria-label="비교 기준" ||| aria-label="Compare by"
+aria-pressed="true">거리</button> ||| aria-pressed="true">Distance</button>
+aria-pressed="false">최고 속도</button> ||| aria-pressed="false">Top speed</button>
+aria-pressed="false">시간</button> ||| aria-pressed="false">Time</button>
+id="sort">큰 순서로</label> ||| id="sort">Largest first</label>
+<section><h3>레프트와 라이트</h3> ||| <section><h3>Lefts and rights</h3>
+<h3>속도 구간</h3> ||| <h3>Speed zones</h3>
+<h3>전반과 후반</h3> ||| <h3>First and second half</h3>
+<h3>시간 배분</h3> ||| <h3>Where the time went</h3>
+<h3>속도 기록</h3> ||| <h3>Speed</h3>
+</i>파도로 센 구간</span> ||| </i>Counted as a wave</span>
+</i>제외한 구간</span> ||| </i>Left out</span>
+</i>가장 많이 탄 20분</span> ||| </i>Best 20 minutes</span>
+</i>GPS 끊김</span> ||| </i>No GPS</span>
+<h3>심박</h3> ||| <h3>Heart rate</h3>
+</i>타고 난 뒤 가장 높았던 때</span> ||| </i>Peak after the ride</span>
+<h3>그 시각 바다</h3> ||| <h3>The sea at that time</h3>
+<p class="msg dim">불러오는 중</p> ||| <p class="msg dim">Loading</p>
+<h3>파도별 전체 수치</h3> ||| <h3>Every wave</h3>
+aria-label="파도별 전체 수치 표" ||| aria-label="Table of every wave"
+>파도 목록 CSV 받기</button> ||| >Download CSV</button>
+<h3>검출 기준</h3> ||| <h3>Detection settings</h3>
+<label>최소 속도 <output ||| <label>Minimum speed <output
+<label>최소 시간 <output ||| <label>Minimum time <output
+<label>최소 거리 <output ||| <label>Minimum distance <output
+<label>해변 쪽 방향 <output ||| <label>Direction of the beach <output
+>해변 반대로 간 구간 빼기</label> ||| >Leave out runs away from the beach</label>
+>기준 되돌리기</button> ||| >Reset settings</button>
+파도 수는 속도와 방향으로 추정한 값입니다. 빠른 패들링이나 GPS 튐이 섞일 수 있으니 목록에서 직접 빼거나 다시 넣어 주세요. 바다 정보는 Open-Meteo 모델값이며 관측값이 아닙니다. 바다 정보는 위치를 약 1km 단위로 줄여 Open-Meteo에서 받습니다. 등록되지 않은 해변이면 방향을 찾으려고 주변 고도를 약 100m 단위 좌표로 같은 곳에 묻습니다. 위성 지도는 보고 있는 영역을 Esri에 요청합니다. ||| The wave count is an estimate from speed and direction. Fast paddling or a GPS jump can slip in, so remove or restore waves in the list. Sea conditions are Open-Meteo model values, not measurements, and we ask for them with your location rounded to about 1 km. For a beach we do not know, we also ask Open-Meteo for the height of nearby land, at about 100 m precision, to find which way the beach is. The satellite map asks Esri for the area on screen.
+# 의견
+<h3 id="fbt">개수가 맞나요?</h3><p>실제로 탄 개수를 알려 주시면 파도를 찾는 기준을 고치는 데 씁니다.</p><p class="fbn">찾은 파도 <b id="fbo"></b></p> ||| <h3 id="fbt">Did we get it right?</h3><p>Tell us how many waves you really rode. We use it to improve the detection.</p><p class="fbn">We found <b id="fbo"></b></p>
+<label>실제로 탄 개수<input ||| <label>Waves you rode<input
+<label>시계가 센 개수 (선택)<input ||| <label>Your watch said (optional)<input
+<label>시계 기종 (선택)<input ||| <label>Watch model (optional)<input
+placeholder="예: 포러너 165" ||| placeholder="For example, Instinct 2"
+<label>하고 싶은 말 (선택)<textarea ||| <label>Anything else (optional)<textarea
+이 세션의 위치 기록도 함께 보내기<small>출발하고 끝낸 곳까지 경로 전체가 담깁니다. 날짜, 심박, 파일 정보는 보내지 않습니다.</small> ||| Also send the GPS track of this session<small>This is the whole route, including where you started and stopped. No date, heart rate or file details.</small>
+id="fs">보내기</button> ||| id="fs">Send</button>
+id="fx" hidden>보낸 것 지우기</button> ||| id="fx" hidden>Delete what I sent</button>
+테스트가 끝나면 모두 지웁니다. 보낸 뒤에도 이 브라우저에서 바로 지울 수 있습니다. ||| We delete everything when the beta ends. You can also delete what you sent from this browser at any time.
+$("fbo").textContent=D.waves.filter(on).length+"개" ||| $("fbo").textContent=pl(D.waves.filter(on).length,"wave")
+fmsg("보내는 중") ||| fmsg("Sending")
+fmsg("받았습니다. 고맙습니다.") ||| fmsg("Got it. Thank you.")
+fmsg("보내지 못했습니다. 잠시 뒤 다시 눌러 주세요.",1) ||| fmsg("That did not send. Please try again in a moment.",1)
+fmsg("이 브라우저에서 보낸 것을 모두 지웠습니다.") ||| fmsg("Everything sent from this browser is deleted.")
+fmsg("지우지 못했습니다. 잠시 뒤 다시 눌러 주세요.",1) ||| fmsg("That could not be deleted. Please try again in a moment.",1)
+# 오류
+"정의 없는 레코드" ||| "The FIT file is damaged."
+"FIT 형식이 아닙니다." ||| "This is not a FIT file."
+"ZIP 파일이 손상되었습니다." ||| "The ZIP file is damaged."
+"이 브라우저는 ZIP을 풀지 못합니다. 압축을 풀어 FIT 파일을 올려 주세요." ||| "This browser cannot open ZIP files. Please unzip it and upload the FIT file."
+"ZIP 안에 FIT, GPX, TCX 파일이 없습니다." ||| "There is no FIT, GPX or TCX file in this ZIP."
+"FIT 형식이 아닙니다. 파일을 다시 내보내 주세요." ||| "This is not a FIT file. Please export it again."
+"시계 기록 파일이 아닙니다. FIT, GPX, TCX, ZIP 가운데 하나를 골라 주세요." ||| "This is not a watch file. Please choose a FIT, GPX, TCX or ZIP file."
+"위치 기록이 없거나 너무 짧습니다. GPS를 켜고 기록한 활동인지 확인해 주세요." ||| "There is no GPS track, or it is too short. Please check that GPS was on."
+"24시간이 넘는 기록은 지원하지 않습니다." ||| "Recordings longer than 24 hours are not supported."
+"40MB가 넘는 파일은 열지 않습니다." ||| "Files over 40 MB are not supported."
+say("분석하는 중") ||| say("Reading your file")
+"파일을 읽지 못했습니다. "+(/[가-힣]/.test(e.message)?e.message:"형식이 손상되었을 수 있습니다.") ||| "We could not read the file. "+(/^(This|The|There|Rec|Files)\b.*\.$/.test(e.message)?e.message:"It may be damaged.")
+"제자리를 맴돈 구간" ||| "Moved around one spot"
+"90초가 넘는 구간" ||| "Longer than 90 seconds"
+"해변 반대로 이동" ||| "Away from the beach"
+kind:"가상",name:"가상 세션" ||| kind:"Demo",name:"Simulated session"
+# 형식
+COMP=["북","북동","동","남동","남","남서","서","북서"] ||| COMP=["N","NE","E","SE","S","SW","W","NW"]
+const dur=s=>s>=3600?Math.floor(s/3600)+"시간 "+Math.round(s%3600/60)+"분":s>=60?Math.round(s/60)+"분":Math.round(s)+"초"; ||| const dur=s=>s>=3600?Math.floor(Math.round(s/60)/60)+"h "+Math.round(s/60)%60+"m":s>=60?Math.round(s/60)+" min":Math.round(s)+"s";
+const ms=s=>s>=60?Math.floor(s/60)+"분 "+String(Math.round(s%60)).padStart(2,"0")+"초":Math.round(s)+"초"; ||| const ms=s=>(s=Math.round(s))>=60?Math.floor(s/60)+"m "+String(s%60).padStart(2,"0")+"s":s+"s";
+const dateK=(y)=>{const d=new Date((S.t0+tz)*1000);return(y?d.getUTCFullYear()+"년 ":"")+(d.getUTCMonth()+1)+"월 "+d.getUTCDate()+"일"+(y===2?" "+"일월화수목금토"[d.getUTCDay()]+"요일":"")}; ||| const dateK=y=>new Date((S.t0+tz)*1000).toLocaleDateString("en-US",{timeZone:"UTC",month:y===2?"long":"short",day:"numeric",...(y?{year:"numeric"}:{}),...(y===2?{weekday:"long"}:{})});
+{user:"직접 맞춘 방향입니다.",spot:"등록된 해변의 방향입니다.",land:"주변 고도 자료로 바다와 땅을 갈라 찾은 방향입니다.",gps:"기록을 시작하고 끝낸 곳과 라이딩 방향으로 추정했습니다. 어긋나 보이면 맞춰 주세요."} ||| {user:"set by you.",spot:"known for this beach.",land:"found from the height of nearby land.",gps:"estimated from where you started, where you stopped and which way you rode. Adjust it if it looks off."}
+ymd(S.t0).replace(/-/g,".")+" "+hhmm(S.t0)+" 세션" ||| dateK(1)+", "+hhmm(S.t0)
+F.kind+" 파일","기록 간격 "+(Math.round(S.med*10)/10)+"초","속도: 위치로 계산" ||| F.kind+" file","one point every "+(Math.round(S.med*10)/10)+"s","speed worked out from position"
+["탄 파도",on_.length+"개",1],["파도 위 시간",dur(ride)],["탄 거리 합계", ||| ["Waves",on_.length,1],["Time riding",ms(ride)],["Distance ridden",
+[["레프트 / 라이트",lr.l+" / "+lr.r]]:[]),["전체 시간",dur(T)] ||| [["Left / right",lr.l+" / "+lr.r]]:[]),["Session",dur(T)]
+"위치가 "+S.med+"초 간격으로 기록되어 짧은 파도를 놓칠 수 있습니다. 시계의 데이터 기록을 '매초'로 바꿔 주세요." ||| "Your watch saved a point only every "+S.med+" seconds, so short waves may be missed. Set Data Recording to Every Second."
+"GPS가 "+S.gaps+"번, 모두 "+dur(S.gapSec)+" 끊겼습니다. 그 사이에 탄 파도는 세지 못합니다." ||| "GPS dropped out "+pl(S.gaps,"time")+", "+dur(S.gapSec)+" in all. Waves in those gaps are not counted."
+"이동 방향이 제각각이라 해변 쪽을 정하지 못했습니다. 방향으로는 거르지 않았으니 목록을 직접 확인해 주세요." ||| "Your rides went in too many directions to tell where the beach is, so nothing was filtered by direction. Please check the list."
+"파도 "+on_.length+"개를 찾았습니다":"파도를 찾지 못했습니다" ||| "We found "+pl(on_.length,"wave"):"No waves found"
+{k:"가장 긴 라이딩",b:"최장 거리" ||| {k:"Longest ride",b:"Longest"
+{k:"가장 빠른 라이딩",b:"최고 속도" ||| {k:"Fastest ride",b:"Fastest"
+{k:"가장 오래 탄 파도",b:"최장 시간",f:w=>w.dur+"초"} ||| {k:"Longest time on a wave",b:"Longest time",f:w=>w.dur+"s"}
+?"직진":d<0?"레프트":"라이트" ||| ?"Straight":d<0?"Left":"Right"
+k==="레프트"?"l":k==="라이트"?"r" ||| k==="Left"?"l":k==="Right"?"r"
+on(w)?w.no+"번 파도":"제외한 구간" ||| on(w)?"Wave "+w.no:"Left out"
+["첫 파도까지 걸린 시간",ms(x.first),"기록을 시작한 "+hhmm(S.t0)+"부터"] ||| ["Time to first wave",ms(x.first),"from the start at "+hhmm(S.t0)]
+["가장 오래 기다린 시간",ms(x.wait.d),x.wait.i+"번과 "+(x.wait.i+1)+"번 파도 사이"] ||| ["Longest wait",ms(x.wait.d),"between waves "+x.wait.i+" and "+(x.wait.i+1)]
+["패들링 거리","약 "+km(Math.round(x.pad/10)*10),"라이딩과 걷는 구간은 뺀 어림값"] ||| ["Distance paddled","About "+km(Math.round(x.pad/10)*10),"rough figure, without rides or walking"]
+"파도가 2개 이상이어야 계산합니다.":"GPS가 많이 끊겨 계산할 수 없습니다. 전체 시간의 "+(100-p(B.all.cover))+"%는 위치를 모릅니다." ||| "This needs at least two waves.":"GPS dropped out too often to work this out. Your position is unknown for "+(100-p(B.all.cover))+"% of the time."
+[["패들링",x.pad,"#17494b"],["대기",x.rest,"#bdb4a3",100-p(x.pad)-p(x.ride)],["라이딩",x.ride,ACC]] ||| [["Paddling",x.pad,"#17494b"],["Waiting",x.rest,"#bdb4a3",100-p(x.pad)-p(x.ride)],["Riding",x.ride,ACC]]
+<span class="nb">파도 <b>${x.n}개</b></span> ||| <span class="nb">Waves <b>${x.n}</b></span>
+row("전체",B.all)+(B.half?row("전반",B.half[0])+row("후반",B.half[1]) ||| row("All",B.all)+(B.half?row("First half",B.half[0])+row("Second half",B.half[1])
+"전반과 후반의 패들링 비율이 비슷합니다":`후반에 패들링 비율이 ${Math.abs(d)}%p ${d<0?"줄었습니다":"늘었습니다"}` ||| "You paddled about as much in both halves":`You paddled ${Math.abs(d)} points ${d<0?"less":"more"} in the second half`
+"첫 파도 2분 전부터 마지막 파도 2분 뒤까지를 시속 2km 기준으로 나눈 어림값입니다. 조류에 떠밀리면 대기가 패들링으로 잡힐 수 있습니다."+(B.all.cover<.97?" 위치를 모르는 "+(100-p(B.all.cover))+"%는 뺐습니다.":"")+(B.half?"":" 전체 시간이 짧거나 GPS가 끊겨 전반과 후반은 나누지 않았습니다.") ||| "A rough split at "+uS(2)+", from 2 minutes before the first wave to 2 minutes after the last. Drifting in a current can look like paddling."+(B.all.cover<.97?" The "+(100-p(B.all.cover))+"% without a position is left out.":"")+(B.half?"":" The session was too short, or GPS dropped out, so it is not split into halves.")
+v==null?"없음":uD(v) ||| v==null?"None":uD(v)
+v==null?"없음":uS(v) ||| v==null?"None":uS(v)
+v==null?"없음":ms(v) ||| v==null?"None":ms(v)
+,ZN=["12 미만","12~18","18~24","24 이상"] ||| ,ZN={get 0(){return zone(0)},get 1(){return zone(1)},get 2(){return zone(2)},get 3(){return zone(3)}}
+"프런트사이드":"백사이드" ||| "frontside":"backside"
+String(Math.round(mean(v))):"없음"} ||| String(Math.round(mean(v))):"None"}
+[["탄 파도",a.n+"개",b.n+"개"],["평균 거리",M0(a.dist),M0(b.dist)],["평균 최고 속도",K1(a.max),K1(b.max)],["파도 사이 간격",MS(a.wait),MS(b.wait)],...(HB&&hr?[["탄 뒤 최고 심박" ||| [["Waves",a.n,b.n],["Average distance",M0(a.dist),M0(b.dist)],["Average top speed",K1(a.max),K1(b.max)],["Gap between waves",MS(a.wait),MS(b.wait)],...(HB&&hr?[["Peak heart rate after"
+[["탄 파도",l.n+"개",r.n+"개"],["평균 거리",M0(l.dist),M0(r.dist)],["가장 긴 라이딩",M0(l.top),M0(r.top)],["평균 최고 속도",K1(l.max),K1(r.max)],["평균 시간",l.dur==null?"없음":l.dur.toFixed(0)+"초",r.dur==null?"없음":r.dur.toFixed(0)+"초"]] ||| [["Waves",l.n,r.n],["Average distance",M0(l.dist),M0(r.dist)],["Longest ride",M0(l.top),M0(r.top)],["Average top speed",K1(l.max),K1(r.max)],["Average time",l.dur==null?"None":l.dur.toFixed(0)+"s",r.dur==null?"None":r.dur.toFixed(0)+"s"]]
+`한 시간에 <b>${PR.rate.toFixed(1)}개</b>꼴로 탔고, 파도 사이 간격은 보통 <b>${ms(PR.wait)}</b>였습니다.` ||| `You caught <b>${PR.rate.toFixed(1)}</b> waves an hour, with a typical gap of <b>${ms(PR.wait)}</b>.`
+`후반에 파도 하나를 평균 <b>${Math.round(Math.abs(d)*100)}%</b> 더 ${d>0?"길게":"짧게"} 탔습니다.` ||| `Your rides were <b>${Math.round(Math.abs(d)*100)}%</b> ${d>0?"longer":"shorter"} on average in the second half.`
+`후반의 최고 속도가 평균 <b>${Math.round(Math.abs(v)*100)}%</b> ${v>0?"빨랐습니다":"느렸습니다"}.` ||| `Your top speed was <b>${Math.round(Math.abs(v)*100)}%</b> ${v>0?"higher":"lower"} on average in the second half.`
+`${R?"라이트":"레프트"}${face(R?"r":"l")?"("+face(R?"r":"l")+")":""}를 평균 <b>${Math.round(x*100)}%</b> 더 길게 탔습니다.` ||| `Your ${R?"rights":"lefts"}${face(R?"r":"l")?" ("+face(R?"r":"l")+")":""} were <b>${Math.round(x*100)}%</b> longer on average.`
+`${L?"레프트":"라이트"}에 몰렸습니다. 좌우가 뚜렷한 ${l.n+r.n}개 가운데 <b>${Math.max(l.n,r.n)}개</b>입니다.` ||| `You mostly went ${L?"left":"right"}: <b>${Math.max(l.n,r.n)}</b> of the ${l.n+r.n} waves with a clear direction.`
+"전반과 후반, 레프트와 라이트에서 우연으로 보기 어려운 차이는 없었습니다." ||| "No difference between halves, or between lefts and rights, was big enough to rule out chance."
+<span id="stl">서는 자세</span> ||| <span id="stl">Stance</span>
+>레귤러</button> ||| >Regular</button>
+>구피</button> ||| >Goofy</button>
+tbl("레프트"+(face("l")?`<small>${face("l")}</small>`:""),"라이트"+ ||| tbl("Left"+(face("l")?`<small>${face("l")}</small>`:""),"Right"+
+거의 똑바로 간 파도 ${k}개는 뺐습니다. ||| ${pl(k,"wave")} that went almost straight ${k===1?"is":"are"} left out.
+해변 쪽 방향을 정하지 못해 나눌 수 없습니다. 아래 검출 기준에서 방향을 맞춰 주세요. ||| We could not tell which way the beach is. Set the direction in Detection settings below.
+라이딩 시간을 속도(km/h)로 나눈 비율입니다. 18km/h 이상으로 달린 거리는 모두 ${km(PR.fast)}입니다. ||| Share of riding time at each speed (${uH()}). You covered ${km(PR.fast)} at ${u18()} or faster.
+tbl("전반","후반",halfRows(1)) ||| tbl("First half","Second half",halfRows(1))
+["번호","시작","간격","거리","시간","평균","최고","18km/h 이상",...(SH?["방향"]:[]),...(HB?["탄 뒤 심박","1분 회복"]:[])] ||| ["Wave","Start","Gap","Distance","Time","Average "+uH(),"Top "+uH(),"At "+u18()+" or faster",...(SH?["Direction"]:[]),...(HB?["Heart rate after","1 min recovery"]:[])]
+[w.dur+"초",w.dur===hu] ||| [w.dur+"s",w.dur===hu]
+# 심박
+이 파일에는 심박 기록이 없습니다. 시계에서 손목 심박을 켜고, 가민은 받은 ZIP을 그대로 올려 주세요. ||| This file has no heart rate. Turn on wrist heart rate, and for Garmin upload the ZIP as you received it.
+["평균 심박",Math.round(HB.avg),"기록 전체, 1분에 뛴 횟수"],["최고 심박",HB.max,near?near.no+"번 파도"+(HB.at>near.b?"를 타고 "+(HB.at-near.b)+"초 뒤":"를 타는 동안"):hhmm(S.t0+HB.at)+", 파도를 타지 않던 때"] ||| ["Average",Math.round(HB.avg),"whole session, beats per minute"],["Highest",HB.max,near?(HB.at>near.b?(HB.at-near.b)+"s after wave ":"during wave ")+near.no:hhmm(S.t0+HB.at)+", between waves"]
+["탄 뒤 최고 평균",af.length?mean(af):"없음",af.length?"파도 "+af.length+"개, 탄 뒤 90초 안에서":"계산할 파도가 없습니다"],["1분 뒤 회복 평균",dr.length?minus(mean(dr)):"없음",dr.length?"파도 "+dr.length+"개, 가장 높은 때부터 1분":"1분 안에 다음 파도를 탔습니다"] ||| ["Average peak after a ride",af.length?mean(af):"None",af.length?pl(af.length,"wave")+", within 90 seconds":"no waves to measure"],["Average drop after 1 minute",dr.length?minus(mean(dr)):"None",dr.length?pl(dr.length,"wave")+", 1 minute from the peak":"the next wave came within a minute"]
+"파도 "+bad+"개는 심박이 갑자기 튀어 평균에서 뺐습니다. " ||| pl(bad,"wave")+" with a sudden jump in heart rate left out of the averages. "
+회복은 가만히 쉴 때가 아니라 패들링하며 돌아가는 동안의 값이라, 파도마다 조건이 다릅니다. 손목 심박은 물속에서 부정확할 수 있고, 건강 판단에 쓰는 값이 아닙니다. ||| The drop is measured while you paddle back, not at rest, so conditions differ from wave to wave. Wrist heart rate can be wrong in water and is not for medical use.
+" 이 심박은 가상으로 만든 값입니다." ||| " This heart rate is simulated."
+시간별 심박, 단위 회/분 ||| Heart rate over time in beats per minute
+<span class="k">가장 많이 탄 20분</span> ||| <span class="k">Best 20 minutes</span>
+<b>${g.n}개</b> 전체 ${D.waves.filter(on).length}개 가운데 ||| <b>${pl(g.n,"wave")}</b> of ${D.waves.filter(on).length}
+{dist:w.dur+"초 동안 "+comp(w.hdg)+"쪽으로",max:Math.round(w.dist)+"m 라이딩에서",dur:Math.round(w.dist)+"m 이동"} ||| {dist:w.dur+"s heading "+comp(w.hdg),max:"on a "+uD(w.dist)+" ride",dur:"covering "+uD(w.dist)}
+<span class="who">${w.no}번 파도</span> ||| <span class="who">Wave ${w.no}</span>
+"느림";$("lg1").textContent="빠름 "+ ||| "Slow";$("lg1").textContent="Fast, "+
+<p class="t">전체 ${n}개</p><p class="dim">화살표를 누르거나 지도에서 선을 고르면 한 개씩 볼 수 있습니다.</p> ||| <p class="t">${pl(n,"wave")}</p><p class="dim">Use the arrows, or pick a line on the map, to see one at a time.</p>
+보여 줄 파도가 없습니다. ||| No waves to show.
+[["시작",hhmm(S.t0+w.a,1)],["시간",w.dur+"초"],["거리",uD(w.dist)],["최고",uS(w.max)],["평균", ||| [["Start",hhmm(S.t0+w.a,1)],["Time",w.dur+"s"],["Distance",uD(w.dist)],["Top",uS(w.max)],["Average",
+...(side(w)?[["방향",side(w)]] ||| ...(side(w)?[["Direction",side(w)]]
+id="all">전체 보기</button> ||| id="all">Show all</button>
+["탈 때 최고 심박",b.ride??"없음"],["탄 뒤 최고",b.after==null?"없음":b.after+` <small>${b.lag}초 뒤</small>`],["1분 뒤 회복",b.drop==null?"없음":minus(b.drop)] ||| ["Peak while riding",b.ride??"None"],["Peak after",b.after==null?"None":b.after+` <small>${b.lag}s later</small>`],["Drop after 1 min",b.drop==null?"None":minus(b.drop)]
+심박이 갑자기 튄 구간이라 정확하지 않을 수 있습니다. ||| Heart rate jumped suddenly here, so this may be off.
+1분이 지나기 전에 다음 파도를 탔거나 기록이 끝나 회복은 재지 못했습니다. ||| The next wave or the end of the session came within a minute, so there is no drop to measure.
+d===0?"검출 결과와 같습니다.":d>0?`검출이 ${d}개 많습니다. 최소 속도나 시간을 올려 보세요.`:`검출이 ${-d}개 적습니다. 최소 속도나 시간을 내려 보세요.` ||| d===0?"Same as what we found.":d>0?`We found ${d} too many. Try raising the minimum speed or time.`:`We missed ${-d}. Try lowering the minimum speed or time.`
+"직접 뺌" ||| "Removed by you"
+aria-label="${hhmm(S.t0+w.a,1)} 구간 ${o?"빼기":"다시 넣기"}">${o?"빼기":"넣기"} ||| aria-label="${o?"Remove":"Restore"} the ride at ${hhmm(S.t0+w.a,1)}">${o?"Remove":"Restore"}
+기준에 맞는 구간이 없습니다. 아래 검출 기준을 낮춰 보세요. ||| Nothing matches. Try lowering the detection settings below.
+지도를 불러오지 못했습니다. 인터넷 연결을 확인해 주세요. ||| The map did not load. Please check your connection.
+attribution:"위성사진 Esri, Maxar" ||| attribution:"Imagery Esri, Maxar"
+title:w.no+"번 파도" ||| title:"Wave "+w.no
+aria-label="시간별 속도, 단위 km/h" ||| aria-label="Speed over time in ${uH()}"
+# 바다
+new Error("자료 없음") ||| new Error("no data")
+이 날짜의 바다 정보를 불러오지 못했습니다. 라이딩 분석에는 영향이 없습니다. ||| Sea conditions for this date did not load. Your ride analysis is not affected.
+["파고",h==null?"없음":uW(h)],["주기",p==null?"없음":p.toFixed(1)+"초"],["파도 방향",dir==null?"없음":comp(dir)+"에서"],["바람",ws==null?"없음": ||| ["Wave height",h==null?"None":uW(h)],["Period",p==null?"None":p.toFixed(1)+"s"],["Waves from",dir==null?"None":comp(dir)],["Wind",ws==null?"None":
+"SWELLPRESS 점수" ||| "SWELLPRESS score"
+${hhmm(tm)} 무렵 모델값${sc&&SH.src!=="spot"?". 점수에 쓴 해변 방향은 추정값입니다.":""}${F.demo?". 가상 세션이라 이 파도와 실제 관계는 없습니다.":""} ||| Model values around ${hhmm(tm)}.${sc&&SH.src!=="spot"?" The beach direction used for the score is an estimate.":""}${F.demo?" The session is simulated, so it has no link to these waves.":""}
+# 저장용 사진
+F.demo?"가상 세션":hhmm(S.t0)+"~"+hhmm(S.t0+S.n) ||| F.demo?"Simulated":hhmm(S.t0)+" to "+hhmm(S.t0+S.n)
+name||"서핑 세션" ||| name||"Surf session"
+" wave"):"파도 없음",fs= ||| " wave"):"No waves",fs=
+"가장 긴 라이딩 "+uD ||| "Longest ride "+uD
+"가장 빠른 라이딩 "+uS ||| "Fastest ride "+uS
+[["파도 위 시간",ms(waves.reduce((s,w)=>s+w.dur,0))]]:[]),...(n&&lr?[["레프트와 라이트",lr.l+"대 "+lr.r]]:[]),["전체 시간",dur(S.n)],...(C&&C.h!=null?[["파고와 바람", ||| [["Time riding",ms(waves.reduce((s,w)=>s+w.dur,0))]]:[]),...(n&&lr?[["Left to right",lr.l+" to "+lr.r]]:[]),["Session",dur(S.n)],...(C&&C.h!=null?[["Waves and wind",
+a[0]!=="전체 시간" ||| a[0]!=="Session"
+(got?"위성사진 Esri, Maxar":"지도를 불러오지 못했습니다")+(C?". 바다 Open-Meteo 모델값":"") ||| (got?"Imagery Esri, Maxar":"The map did not load")+(C?". Sea: Open-Meteo model":"")
+n?"파도 "+n+"개":"파도 없음" ||| n?pl(n,"wave"):"No waves"
+[name,dateK(1),F.demo?"가상 세션":""] ||| [name,dateK(1),F.demo?"simulated":""]
+${name} ${ymd(S.t0)} 파도 ${n}개${best?`, 최장 ${uD(best.dist)}, 최고 속도 ${uS(fast.max)}`:""} ||| ${name} ${ymd(S.t0)}, ${pl(n,"wave")}${best?`, longest ${uD(best.dist)}, top speed ${uS(fast.max)}`:""}
+{t:"파도 모음" ||| {t:"All waves"
+{t:"파도별 거리" ||| {t:"Distance by wave"
+{t:"속도와 좌우" ||| {t:"Speed and direction"
+{t:"전반과 후반" ||| {t:"First and second half"
+{t:"심박",ok ||| {t:"Heart rate",ok
+{card:"첫 장",best:"모음",waves:"거리",ride:"속도",time:"전후반",hr:"심박"} ||| {card:"Cover",best:"All",waves:"Length",ride:"Speed",time:"Halves",hr:"Heart"}
+"같은 배율로 그린 실제 경로. 흰 점이 출발":"시계 GPS로 계산한 추정값")+(F.demo?", 가상 세션":"") ||| "Real tracks at one scale. White dot is the start":"Estimated from watch GPS")+(F.demo?", simulated session":"")
+head("세션 중","탄 파도 "+n+"개",112) ||| head("One session,",pl(n,"wave"),112)
+[LONG,"가장 긴",130],[FAST,"가장 빠른",0] ||| [LONG,"Longest",130],[FAST,"Fastest",0]
+head("가장 긴 파도", ||| head("Longest wave",
+`${n}개 합계 ${km(tot)}, 평균 ${uD(tot/n)}`:`라이딩 시간 ${L.dur}초` ||| `${n} waves, ${km(tot)} in all, ${uD(tot/n)} on average`:`${L.dur} seconds of riding`
+`최고 속도도 같은 파도, ${uS(V.max)}`:`노란 막대는 가장 빠른 라이딩, 최고 ${uS(V.max)}` ||| `Also the fastest, at ${uS(V.max)}`:`Yellow is the fastest ride, at ${uS(V.max)}`
+how=["12km/h 미만","12~18km/h","18~24km/h","24km/h 이상"][m] ||| how=zone(m)+" "+uH()
+head("주로 달린 속도",how) ||| head("Mostly riding at",how.replace(/^[UO]/,c=>c.toLowerCase()))
+"라이딩 시간을 속도(km/h)로 나눈 비율. 18km/h 이상 구간 "+km(PR.fast) ||| "Share of riding time by speed ("+uH()+"). "+km(PR.fast)+" at "+u18()+" or faster"
+`레프트 ${l.n}, 라이트 ${r.n}` ||| `${pl(l.n,"left")}, ${pl(r.n,"right")}`
+["레프트",face("l")],["라이트",face("r")] ||| ["Left",face("l")],["Right",face("r")]
+["평균 최고 속도",uS ||| ["Average top speed",uS
+["평균 시간",Math.round(mean(ws.map(w=>w.dur)))+"초"],["평균 거리", ||| ["Average time",Math.round(mean(ws.map(w=>w.dur)))+"s"],["Average distance",
+head(`전반 ${a.n}개`,`후반 ${b.n}개`) ||| head(`First half ${a.n}`,`Second half ${b.n}`)
+["패들링","대기","라이딩"].forEach ||| ["Paddling","Waiting","Riding"].forEach
+T(i?"후반":"전반",64, ||| T(i?"2nd":"1st",64,
+"파도 하나당 평균" ||| "Average per wave"
+["전반"],["후반"],halfRows() ||| ["First half"],["Second half"],halfRows()
+head(near?"라이딩 직후 심박":"세션 최고 심박",HB.max+"bpm") ||| head(near?"Right after a ride":"Peak heart rate",HB.max+" bpm")
+T("파도를 탄 구간",100 ||| T("Riding a wave",100
+T("타고 난 뒤 가장 높았던 때",366 ||| T("Peak after the ride",366
+[["평균 심박",String(Math.round(HB.avg))],["탄 뒤 최고 평균",af.length?String(Math.round(mean(af))):"없음"],["1분 뒤 회복",dr.length?minus(Math.round(mean(dr))):"없음"]] ||| [["Average",String(Math.round(HB.avg))],["Average peak",af.length?String(Math.round(mean(af))):"None"],["After 1 minute",dr.length?minus(Math.round(mean(dr))):"None"]]
+aria-label="${k==="card"?"첫 장":SLIDES[k].t} 크게 보기" ||| aria-label="Show larger: ${k==="card"?"cover":SLIDES[k].t}"
+SLIDES[cur].t+" 사진" ||| SLIDES[cur].t+" image"
+`고른 사진 ${n}장. 카드 밑의 작은 그림에서 넣고 뺄 수 있습니다.`:"저장할 사진을 한 장 이상 골라 주세요." ||| `${pl(n,"image")} selected. Tick the small pictures under the card to add or remove.`:"Choose at least one image to save."
+`사진 ${n}장 저장`:"이미지 저장" ||| `Save ${n} images`:"Save image"
+"첫 장만 남기기":"분석 사진도 넣기" ||| "Keep only the cover":"Add the stats images"
+v?"다른 사진 고르기":"내 사진으로 바꾸기" ||| v?"Choose another photo":"Use my photo"
+사진을 열지 못했습니다. JPG나 PNG로 다시 골라 주세요. ||| That photo would not open. Please choose a JPG or PNG.
+열리는 창에서 '이미지 저장'을 누르면 사진 앱에 들어갑니다. 인스타그램에서 순서대로 골라 올리세요. ||| Tap Save Image in the sheet that opens to put them in Photos. Then pick them in order in Instagram.
+번호 순서대로 저장됩니다. 인스타그램에서 여러 장 선택으로 올리세요. ||| Images are saved in numbered order, ready for a multi-photo Instagram post.
+"사진을 준비했습니다. 한 번 더 눌러 주세요.":"이미지를 만들지 못했습니다. 잠시 뒤 다시 눌러 주세요." ||| "Your images are ready. Please tap once more.":"The images could not be made. Please try again in a moment."
+제주 중문색달을 배경으로 만든 가상 세션이고, 정답은 11개입니다. 해변 반대로 빠르게 나가는 구간 2개와 GPS 끊김 1곳을 섞었습니다. ||| A simulated session at Jungmun Saekdal in Jeju, Korea. The right answer is 11 waves. We mixed in two fast runs away from the beach and one GPS gap.
+comp(SH.deg)+"쪽 "+Math.round(SH.deg)+"°":"모름" ||| comp(SH.deg)+", "+Math.round(SH.deg)+"°":"Unknown"
+"해변 쪽 방향: "+(SH?SRC[SH.src]:"정하지 못했습니다. 레프트와 라이트를 세려면 직접 맞춰 주세요.") ||| "Direction of the beach: "+(SH?SRC[SH.src]:"unknown. Set it yourself to count lefts and rights.")
+opt.on+"km/h";$("o_dur").textContent=opt.dur+"초";$("o_dist").textContent=opt.dist+"m" ||| uS(opt.on);$("o_dur").textContent=opt.dur+"s";$("o_dist").textContent=uD(opt.dist)
+["번호","포함","시작","시간(초)","거리(m)","최고속도(km/h)","방향(도)","탈 때 최고 심박","탄 뒤 최고 심박","최고까지(초)","1분 뒤 회복","심박 튐","제외 이유"] ||| ["Wave","Counted","Start","Time (s)","Distance (m)","Top speed (km/h)","Heading (deg)","Peak HR riding","Peak HR after","Seconds to peak","Drop after 1 min","HR jump","Why left out"]
+# 단위 바꾸기 단추
+$("pick2").onclick= ||| const uView=()=>{$("unit").textContent=IM?"Use km/h":"Use mph";document.querySelectorAll("[data-us]").forEach(b=>b.textContent=IM?b.dataset.us:b.dataset.si)};uView();$("unit").onclick=()=>{IM=!IM;try{localStorage.setItem("sp.unit",IM?"us":"si")}catch(e){}setU();uView();if(S){syncOpt();update();seaDraw();view()}};$("pick2").onclick=
+# 그림 속 글자
+>달리기</text> ||| >Run</text>
+>걷기</text> ||| >Walk</text>
+>기타</text> ||| >Other</text>
+>데이터 기록</text> ||| >Recording</text>
+>매초</text> ||| >1 sec</text>
+>자동 정지 끔</text> ||| >Auto Pause off</text>
+>준비됨</text> ||| >Ready</text>
+>내 활동</text> ||| >Activities</text>
+>파일 내보내기</text> ||| >Export File</text>
+>GPX로 저장</text> ||| >Export GPX</text>
+>삭제</text> ||| >Delete</text>
+>야외 걷기</text> ||| >Outdoor Walk</text>
+>야외 달리기</text> ||| >Outdoor Run</text>
+>서핑</text> ||| >Surfing</text>
+>물 잠금</text> ||| >Water Lock</text>
+>길게 눌러</text> ||| >Hold to</text>
+>잠금 풀기</text> ||| >unlock</text>
+>경로</text> ||| >Route</text>
+>지도 있음</text> ||| >Map saved</text>
+>내보내기</text> ||| >Export</text>
+${hhmm(S.t0+g.a)}~${hhmm(S.t0+g.a+GOLD)} ||| ${hhmm(S.t0+g.a)} to ${hhmm(S.t0+g.a+GOLD)}
+.hero h2{font-size:clamp(30px,4.4vw,46px) ||| .hero h2{font-size:clamp(28px,3.9vw,42px)

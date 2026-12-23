@@ -2,9 +2,20 @@
   "redirects": [
     {
       "source": "/:path((?!api/|news/).*)",
-      "has": [{ "type": "host", "value": "wevedeck-one.vercel.app" }],
+      "has": [
+        {
+          "type": "host",
+          "value": "wevedeck-one.vercel.app"
+        }
+      ],
       "destination": "https://swellpress.vercel.app/:path",
       "permanent": true
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/rides",
+      "destination": "/rides.html"
     }
   ]
 }
