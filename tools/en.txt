@@ -12,7 +12,7 @@
 제주 예시로 먼저 보기 ||| See an example
 FIT, GPX, TCX, ZIP 파일을 읽습니다. 파일은 브라우저 안에서만 분석하고, 직접 보내기를 고르지 않는 한 서버에 올리지 않습니다. ||| Reads FIT, GPX, TCX and ZIP. Analysis runs in your browser. Nothing is uploaded unless you choose to send it.
 card-photo.webp?v=4 ||| card-photo-en.webp?v=1
-card-map.webp?v=4 ||| card-map-en.webp?v=1
+card-map.webp?v=4 ||| card-map-en.webp?v=2
 내 서핑 사진을 잡지 표지처럼 꾸민 예시 ||| Example card styled like a magazine cover with a surf photo
 중문색달 11 waves라는 제목의 신문 1면 예시 ||| Example card styled like a newspaper front page, headlined Jungmun Saekdal, 11 waves
 1시간 14분 서핑에서 실제로 파도를 탄 시간 ||| Time actually spent riding in a 1h 14m surf
@@ -301,4 +301,4 @@ $("pick2").onclick= ||| const uView=()=>{$("unit").textContent=IM?"Use km/h":"Us
 >지도 있음</text> ||| >Map saved</text>
 >내보내기</text> ||| >Export</text>
 ${hhmm(S.t0+g.a)}~${hhmm(S.t0+g.a+GOLD)} ||| ${hhmm(S.t0+g.a)} to ${hhmm(S.t0+g.a+GOLD)}
-.hero h2{font-size:clamp(30px,4.4vw,46px) ||| .hero h2{font-size:clamp(28px,3.9vw,42px)
+.hero h2{font-size:clamp(30px,4.4vw,46px) ||| .hero h2{font-size:clamp(28px,3.4vw,36px)
