@@ -230,7 +230,7 @@ section.sec{margin-top:32px}
    <div class="row"><button class="btn main" id="pick">시계 기록 올리기</button><button class="btn" id="demo">제주 예시로 먼저 보기</button></div>
    <p class="sm">FIT, GPX, TCX, ZIP 파일을 읽습니다. 파일은 브라우저 안에서만 분석하고 서버에 올리지 않습니다.</p>
   </div>
-  <div class="hcd"><img src="/mapgpx-img/card-photo.webp?v=4" width="640" height="800" alt="내 서핑 사진을 잡지 표지처럼 꾸민 예시"><img src="/mapgpx-img/card-map.webp?v=3" width="640" height="800" alt="중문색달에서 열한 번 탔다는 제목의 신문 1면 예시"></div>
+  <div class="hcd"><img src="/mapgpx-img/card-photo.webp?v=4" width="640" height="800" alt="내 서핑 사진을 잡지 표지처럼 꾸민 예시"><img src="/mapgpx-img/card-map.webp?v=3" width="640" height="800" alt="중문색달 11 waves라는 제목의 신문 1면 예시"></div>
  </div>
 </section>
 <section class="see" aria-labelledby="seet">
@@ -847,7 +847,6 @@ function ribbon(c,p,w0,w1){
   c.beginPath();L.forEach((q,i)=>i?c.lineTo(...q):c.moveTo(...q));c.arc(p[n-1][0],p[n-1][1],w1/2,ang-Math.PI/2,ang+Math.PI/2);for(let i=n-1;i>=0;i--)c.lineTo(...R[i]);c.closePath();c.fill("nonzero")}
 /* ---- 저장용 사진 공통: 신문 지면처럼 짠다. 첫 장은 1면(지도) 또는 표지(내 사진), 뒷장은 파도 모음과 기사 ---- */
 const SF="'Noto Serif KR',serif",SS="'IBM Plex Sans KR',sans-serif",PAPER="#f3efe6",TEAL="#12393c",SAND="#b9b09e",DIM="#5f594f",RULE="#cfc8ba";
-const native=n=>{if(n<1||n>99)return String(n);if(n===20)return"스무";const t=["","열","스물","서른","마흔","쉰","예순","일흔","여든","아흔"],o=["","한","두","세","네","다섯","여섯","일곱","여덟","아홉"];return t[Math.floor(n/10)]+o[n%10]};
 const dateK=(y)=>{const d=new Date((S.t0+tz)*1000);return(y?d.getUTCFullYear()+"년 ":"")+(d.getUTCMonth()+1)+"월 "+d.getUTCDate()+"일"+(y===2?" "+"일월화수목금토"[d.getUTCDay()]+"요일":"")};
 const place=()=>$("place").value.trim();
 /* 그릴 글자를 먼저 모아 그 글자의 웹폰트를 받은 뒤 그린다. draw(c,T,R,fit)는 두 번 불린다 */
@@ -892,7 +891,7 @@ async function shot(){
     c.fillStyle=PAPER;c.fillRect(0,0,W,H);const y=top;
     T("SWELLPRESS",64,y+172,`900 ${fit("SWELLPRESS",952,150,900,SF)}px ${SF}`);R(64,y+202,952,6,INK);
     T(dateK(2),64,y+248,`500 28px ${SS}`);T(F.demo?"가상 세션":hhmm(S.t0)+"~"+hhmm(S.t0+S.n)+(sp&&sp.name===name?", "+sp.region:""),1016,y+248,`500 28px ${SS}`,null,"right");R(64,y+270,952,2,INK);
-    const a=(name||"바다")+"에서",b=n?native(n)+" 번 탔다":"파도를 찾지 못했다",fs=Math.min(fit(a,952,104,900,SF),fit(b,952,104,900,SF));
+    const a=name||"서핑 세션",b=n?n+(n>1?" waves":" wave"):"파도 없음",fs=Math.min(fit(a,952,104,900,SF),fit(b,952,104,900,SF));
     T(a,64,y+384,`900 ${fs}px ${SF}`);T(b,64,y+384+Math.round(fs*1.12),`900 ${fs}px ${SF}`);
     c.save();c.beginPath();c.rect(PX,PY,PW,PHt);c.clip();R(PX,PY,PW,PHt,"#1d4f52");
     for(const t of im)if(t.m){const l=Math.round(t.x*ts+ox),u=Math.round(t.y*ts+oy);c.drawImage(t.m,l,u,Math.round((t.x+1)*ts+ox)-l,Math.round((t.y+1)*ts+oy)-u)}
@@ -932,7 +931,7 @@ async function slide(k){
   return()=>{cv.width=W;cv.height=H;go(cv.getContext("2d"))}}
 /* 파도 모음: 모든 라이딩을 같은 배율로 늘어놓는다. 칸 수는 가장 크게 그려지는 쪽으로 고른다 */
 function sAll(c,T,R,head){
-  const ws=D.waves.filter(on),n=ws.length,y0=head(Date.now()/1000-S.t0<172800?"오늘 탄":"그날 탄",native(n)+" 개의 파도",112)+30,h0=1236-y0,B=ws.map(w=>{let a=1e9,b=-1e9,d=1e9,e=-1e9;for(let k=w.a;k<=w.b;k++){a=Math.min(a,S.x[k]);b=Math.max(b,S.x[k]);d=Math.min(d,S.y[k]);e=Math.max(e,S.y[k])}return[a,b,d,e]});
+  const ws=D.waves.filter(on),n=ws.length,y0=head("세션 중","탄 파도 "+n+"개",112)+30,h0=1236-y0,B=ws.map(w=>{let a=1e9,b=-1e9,d=1e9,e=-1e9;for(let k=w.a;k<=w.b;k++){a=Math.min(a,S.x[k]);b=Math.max(b,S.x[k]);d=Math.min(d,S.y[k]);e=Math.max(e,S.y[k])}return[a,b,d,e]});
   let g=null;for(let q=Math.min(n,2);q<=Math.min(n,10);q++){const r=Math.ceil(n/q),cw=952/q,ch=Math.min(h0/r,420),lb=q>6?34:54,z=Math.min(...B.map(v=>Math.min((cw-30)/Math.max(v[1]-v[0],8),(ch-lb-24)/Math.max(v[3]-v[2],8))));if(!g||z>g.z*1.04)g={q,cw,ch,lb,z}}
   const f=g.q>6?22:g.q>4?26:32,lw=Math.max(5,Math.min(12,g.cw/24));
   ws.forEach((w,i)=>{const X=64+g.cw*(i%g.q),Y=y0+g.ch*Math.floor(i/g.q),v=B[i],cx=X+(g.cw-20)/2,cy=Y+(g.ch-g.lb)/2,p=[];for(let k=w.a;k<=w.b;k++)p.push([cx+(S.x[k]-(v[0]+v[1])/2)*g.z,cy-(S.y[k]-(v[2]+v[3])/2)*g.z]);
@@ -941,31 +940,31 @@ function sAll(c,T,R,head){
   legend(T,R,744,1310,[[LONG,"가장 긴",130],[FAST,"가장 빠른",0]],PAPER,24)}
 function trio(T,R,y,a){R(64,y,952,2,INK);const w=952/a.length;a.forEach((q,i)=>{if(i)R(64+w*i,y+16,1.5,100,RULE);T(q[0],64+w*i+(i?24:0),y+52,`400 28px ${SS}`,DIM);T(q[1],64+w*i+(i?24:0),y+110,`600 46px ${SS}`)})}
 function sWaves(c,T,R,head){
-  const ws=D.waves.filter(on),n=ws.length,L=REC.dist,V=REC.max,e0=head("가장 긴 파도는",Math.round(L.dist)+"m였다"),y1=1050,h0=y1-e0-74,g=Math.min(150,952/n),bw=Math.max(4,g*.76),off=64,Y=v=>y1-v/L.dist*h0,tags=[];
+  const ws=D.waves.filter(on),n=ws.length,L=REC.dist,V=REC.max,e0=head("가장 긴 파도",Math.round(L.dist)+"m"),y1=1050,h0=y1-e0-74,g=Math.min(150,952/n),bw=Math.max(4,g*.76),off=64,Y=v=>y1-v/L.dist*h0,tags=[];
   ws.forEach((w,i)=>{const x=off+g*i+(g-bw)/2;R(x,Y(w.dist),bw,y1-Y(w.dist),w===L?LONG:w===V?FAST:SAND);if(w===L&&w===V)R(x,Y(w.dist),bw,18,FAST);if(n<=16||w===L||w===V)tags.push([w,x])});
   tags.sort((a,b)=>(a[0]===L)-(b[0]===L)).forEach(([w,x])=>{const t=String(Math.round(w.dist)),cx=Math.max(90,Math.min(990,x+bw/2));if(n>16)R(cx-30,Y(w.dist)-44,60,38,PAPER);T(t,cx,Y(w.dist)-16,`600 27px ${SS}`,null,"center")});
   R(64,y1,952,3,INK);T(hhmm(S.t0+ws[0].a),64,y1+44,`400 26px ${SS}`,DIM);if(n>1)T(hhmm(S.t0+ws[n-1].a),Math.min(1016,off+g*n),y1+44,`400 26px ${SS}`,DIM,"right");
   const tot=ws.reduce((a,w)=>a+w.dist,0),f=`400 32px ${SS}`;
-  T(n>1?`${native(n)} 개를 모두 더하면 ${km(tot)}, 평균은 ${Math.round(tot/n)}m다.`:`${L.dur}초 동안 탔다.`,64,1154,f);
-  T(L===V?`가장 빠른 라이딩이기도 했다. 최고 ${V.max.toFixed(1)}km/h.`:`노란 막대는 가장 빨랐던 라이딩, 최고 ${V.max.toFixed(1)}km/h.`,64,1204,f)}
+  T(n>1?`${n}개 합계 ${km(tot)}, 평균 ${Math.round(tot/n)}m`:`라이딩 시간 ${L.dur}초`,64,1154,f);
+  T(L===V?`최고 속도도 같은 파도, ${V.max.toFixed(1)}km/h`:`노란 막대는 가장 빠른 라이딩, 최고 ${V.max.toFixed(1)}km/h`,64,1204,f)}
 function table2(T,R,y,A,B,rows,dy=62){T(A[0],760,y,`600 30px ${SS}`,null,"right");T(B[0],1016,y,`600 30px ${SS}`,null,"right");let q=y;if(A[1]){q+=34;T(A[1],760,q,`400 24px ${SS}`,DIM,"right");T(B[1],1016,q,`400 24px ${SS}`,DIM,"right")}q+=18;R(64,q,952,2,INK);
   rows.forEach((r_,i)=>{const t=q+dy*(i+1)-18;T(r_[0],64,t,`400 30px ${SS}`,DIM);T(r_[1],760,t,`600 34px ${SS}`,null,"right");T(r_[2],1016,t,`600 34px ${SS}`,null,"right");R(64,q+dy*(i+1),952,1.5,RULE)});return q+dy*rows.length}
 function sRide(c,T,R,head){
-  const z=pct(PR.band),m=PR.band.indexOf(Math.max(...PR.band)),v=z[m],how=["12km/h 아래로","12~18km/h로","18~24km/h로","24km/h 넘게"][m];
-  let y=head(v>=80?"대부분은":v>=46&&v<=54?"절반은":v+"%는",how+" 달렸다",88)+24,x=64;
+  const z=pct(PR.band),m=PR.band.indexOf(Math.max(...PR.band)),how=["12km/h 미만","12~18km/h","18~24km/h","24km/h 이상"][m];
+  let y=head("주로 달린 속도",how)+24,x=64;
   PR.band.forEach((q,i)=>{const w=952*q;R(x,y,Math.max(0,w-(i<3?2:0)),120,ZC[i]);x+=w});y+=120;
   z.forEach((q,i)=>{const X=64+238*i;R(X,y+30,24,24,ZC[i]);T(ZN[i],X+36,y+51,`400 26px ${SS}`,DIM);T(q+"%",X,y+108,`600 46px ${SS}`)});
-  T("라이딩 시간을 속도(km/h)로 나눈 비율. 18km/h 이상으로 "+km(PR.fast)+"를 달렸다",64,y+158,`400 26px ${SS}`,DIM);y+=250;
-  if(PR.side&&PR.side.l.n+PR.side.r.n>=4){const{l,r}=PR.side;T(l.n===r.n?"레프트와 라이트가 같았다":l.n>r.n?"레프트가 라이트보다 많았다":"라이트가 레프트보다 많았다",64,y,`900 48px ${SF}`);table2(T,R,y+62,["레프트",face("l")],["라이트",face("r")],lrRows(),stance?58:62)}
+  T("라이딩 시간을 속도(km/h)로 나눈 비율. 18km/h 이상 구간 "+km(PR.fast),64,y+158,`400 26px ${SS}`,DIM);y+=250;
+  if(PR.side&&PR.side.l.n+PR.side.r.n>=4){const{l,r}=PR.side;T(`레프트 ${l.n}, 라이트 ${r.n}`,64,y,`900 48px ${SF}`);table2(T,R,y+62,["레프트",face("l")],["라이트",face("r")],lrRows(),stance?58:62)}
   else{const ws=D.waves.filter(on);trio(T,R,y,[["평균 최고 속도",mean(ws.map(w=>w.max)).toFixed(1)+"km/h"],["평균 시간",Math.round(mean(ws.map(w=>w.dur)))+"초"],["평균 거리",Math.round(mean(ws.map(w=>w.dist)))+"m"]])}}
 function sTime(c,T,R,head){
-  const B=RIDE.budget(S,D.waves.filter(on)),[a,b]=PR.half;let y=head(`전반에 ${native(a.n)} 번,`,`후반에 ${native(b.n)} 번 탔다`,92)+36;
+  const B=RIDE.budget(S,D.waves.filter(on)),[a,b]=PR.half;let y=head(`전반 ${a.n}개`,`후반 ${b.n}개`)+36;
   if(!B.err&&B.half){const col=[TEAL,SAND,ACC];let X=64;["패들링","대기","라이딩"].forEach((t,i)=>{R(X,y,24,24,col[i]);T(t,X+36,y+21,`400 26px ${SS}`,DIM);X+=[168,134,0][i]});y+=48;
     B.half.forEach((q,i)=>{const p1=Math.round(q.pad*100),p3=Math.round(q.ride*100),v=[p1,100-p1-p3,p3];T(i?"후반":"전반",64,y+62,`600 32px ${SS}`);let x=164;[q.pad,q.rest,q.ride].forEach((u,k)=>{const w=852*u;R(x,y,Math.max(0,w-(k<2?2:0)),100,col[k]);if(w>110)T(v[k]+"%",x+w/2,y+62,`600 34px ${SS}`,k===0?"#fff":INK,"center");x+=w});y+=120});y+=90}
   else y+=30;
-  T("한 번 탈 때는 이랬다",64,y,`900 48px ${SF}`);table2(T,R,y+62,["전반"],["후반"],halfRows().slice(1),66)}
+  T("파도 하나당 평균",64,y,`900 48px ${SF}`);table2(T,R,y+62,["전반"],["후반"],halfRows().slice(1),66)}
 function sHeart(c,T,R,head){
-  const ws=D.waves.filter(on),near=ws.some(w=>HB.at>w.b&&HB.at<=w.b+90),y0=head(near?"파도를 타고 난 뒤":"이날 심박이",(near?"심박이 ":"")+HB.max+"까지 올랐다",92)+30,g=ws.filter(w=>w.hb&&!w.hb.bad),af=g.filter(w=>w.hb.after!=null).map(w=>w.hb.after),dr=g.filter(w=>w.hb.drop!=null).map(w=>w.hb.drop);
+  const ws=D.waves.filter(on),near=ws.some(w=>HB.at>w.b&&HB.at<=w.b+90),y0=head(near?"라이딩 직후 심박":"세션 최고 심박",HB.max+"bpm")+30,g=ws.filter(w=>w.hb&&!w.hb.bad),af=g.filter(w=>w.hb.after!=null).map(w=>w.hb.after),dr=g.filter(w=>w.hb.drop!=null).map(w=>w.hb.drop);
   let lo=1e9;for(const v of HB.h)if(v<lo)lo=v;lo=Math.floor(lo/20)*20;const top=Math.ceil((HB.max+1)/20)*20,x0=124,w0=892,h0=930-y0,n=S.n,X=i=>x0+i/n*w0,Y=v=>y0+h0-(v-lo)/(top-lo)*h0;
   for(let v=lo;v<=top;v+=top-lo>100?40:20){R(x0,Y(v),w0,v===lo?3:1.5,v===lo?INK:RULE);T(v,x0-16,Y(v)+9,`400 26px ${SS}`,DIM,"right")}
   for(const w of ws)R(X(w.a)-2,y0,Math.max(6,X(w.b)-X(w.a)+4),h0,"rgba(194,59,34,.25)");
