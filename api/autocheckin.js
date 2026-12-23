@@ -95,13 +95,8 @@ export async function GET(req) {
     buoys(),
   ]);
 
-  let recent = new Set();
-  if (!dry) {
-    const since = new Date(Date.now() - 150 * 60e3).toISOString();
-    const rows = await sb(`surf_checkins?select=spot&source=eq.auto&created_at=gte.${since}`);
-    recent = new Set((rows || []).map((r) => r.spot));
-  }
-
+  const recent = new Set();
+  const expires = new Date(Date.now() + 5 * 3600e3).toISOString(); // 다음 실행 전까지 보이게
   const out = [];
   for (const { spot, rows } of nat.computed) {
     if (recent.has(spot.name)) continue;
@@ -126,12 +121,16 @@ export async function GET(req) {
     const obsWave = ob ? h : null;
     out.push({ spot: spot.name, size_label: sizeOf(h), cond_label: condOf(ws, relCls),
       crowd: null, rideable: rideOf(sc.s, h), note: (obsWave != null ? '자동 관측 · ' : '자동 추정 · ') + parts.join(' · '),
-      verified: false, dist_m: null, source: 'auto', model_wave: r.wave, model_period: r.period, model_score: r.s, client_id: 'swellpress-auto' });
+      verified: false, dist_m: null, source: 'auto', model_wave: r.wave, model_period: r.period, model_score: r.s, client_id: 'swellpress-auto', expires_at: expires });
   }
 
   if (dry) return json({ ok: true, dry: true, hour, buoy: { count: by.list.length, note: by.note, list: by.list.map((b) => `${b.code} ${b.name} ${b.wave}m`) }, n: out.length, rows: out });
   try {
-    if (out.length) await sb('surf_checkins', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: JSON.stringify(out) });
-    return json({ ok: true, inserted: out.length, skipped: recent.size, buoy: { count: by.list.length, note: by.note } });
+    // 실행할 때마다 이전 자동 줄을 지우고 새로 넣는다(해변당 자동 줄은 항상 1개)
+    if (out.length) {
+      await sb('surf_checkins?source=eq.auto', { method: 'DELETE' });
+      await sb('surf_checkins', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: JSON.stringify(out) });
+    }
+    return json({ ok: true, inserted: out.length, skipped: 0, buoy: { count: by.list.length, note: by.note } });
   } catch (e) { return json({ ok: false, error: e.message }, 500); }
 }
