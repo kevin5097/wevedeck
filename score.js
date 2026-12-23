@@ -40,7 +40,9 @@
     const per = p || 0, sp = per < 4 ? 0 : Math.min(1, (per - 4) / 6);
     const ws = wind == null ? 5 : wind, sw = Math.max(0, 1 - ws / 12) * (0.45 + 0.55 * windQ);
     const parts = { 파고: sh, 주기: sp, 바람: sw, 스웰각: swQ, 정돈도: clQ };
-    const total = sh * .30 + sp * .20 + sw * .22 + swQ * .16 + clQ * .12;
+    // 파도가 작으면 바람·각도·정돈도가 좋아도 탈 파도가 없다 → 총점을 깎는다 (0.2m 이하 ×0.45, 0.5m 이상 그대로)
+    const g = h >= 0.5 ? 1 : h <= 0.2 ? 0.45 : 0.45 + 0.55 * (h - 0.2) / 0.3;
+    const total = (sh * .30 + sp * .20 + sw * .22 + swQ * .16 + clQ * .12) * g;
     return { total: Math.round(total * 100) / 10, parts };
   }
   const verdict = s => s == null ? "자료 없음" : s >= 7.5 ? "아주 좋음" : s >= 6 ? "좋음" : s >= 4.5 ? "탈 만함" : s >= 3 ? "아쉬움" : "플랫에 가까움";
