@@ -3,7 +3,7 @@
 // 파고: 국립해양조사원 해양관측부이 관측값(가까운 부이 25km 이내) → 없으면 예보 모델 현재 시각 값.
 // 바람·수온: 조위관측소 관측값(/api/watertemp) → 없으면 예보 모델.
 // surf_checkins에 source='auto'로 넣고, 화면에서는 사람 체크인 수·순위에 섞지 않는다.
-import { createHash } from 'node:crypto';
+import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
 import '../score.js';
 import '../spots.js';
 import '../national.js';
@@ -18,7 +18,16 @@ const json = (b, s = 200) => new Response(JSON.stringify(b), { status: s, header
 const km = (a1, o1, a2, o2) => { const r = Math.PI / 180, x = Math.sin((a2 - a1) * r / 2) ** 2 + Math.cos(a1 * r) * Math.cos(a2 * r) * Math.sin((o2 - o1) * r / 2) ** 2; return 12742 * Math.asin(Math.sqrt(x)); };
 const num = (v) => { const n = parseFloat(v); return Number.isFinite(n) ? n : null; };
 
+// 관리자 로그인 쿠키(/api/shops가 발급, Path=/api) — 같은 서명 방식
+function sessionOk(req) {
+  if (!process.env.SUPABASE_SERVICE_KEY) return false;
+  const m = (req.headers.get('cookie') || '').match(/(?:^|;\s*)sp_admin=(\d{1,12})\.([\w-]{43})(?:;|$)/);
+  if (!m || +m[1] <= Date.now() / 1000) return false;
+  const sig = createHmac('sha256', `${process.env.SUPABASE_SERVICE_KEY}:${ADMIN_HASH}`).update(`sp_admin:${m[1]}`).digest('base64url');
+  return timingSafeEqual(Buffer.from(m[2]), Buffer.from(sig));
+}
 function allowed(req) {
+  if (sessionOk(req)) return true;
   const ua = req.headers.get('user-agent') || '';
   const auth = req.headers.get('authorization') || '';
   if (process.env.CRON_SECRET && auth === `Bearer ${process.env.CRON_SECRET}`) return true;

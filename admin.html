@@ -396,7 +396,7 @@ $("shSpot").onchange=()=>shFill(shRows.find(r=>r.spot===$("shSpot").value));
 $("shList").onclick=async e=>{const t=e.target;
   if(t.dataset.sh){ $("shSpot").value=t.dataset.sh; shFill(shRows.find(r=>r.spot===t.dataset.sh)); $("shName").focus(); }
   if(t.dataset.shdel&&confirm(`${t.dataset.shdel} 샵 정보를 삭제할까요?`)){ try{ await shApi("DELETE",null,"?spot="+encodeURIComponent(t.dataset.shdel)); await shLoad(); }catch(err){ $("shMsg").textContent=err.message; } } };
-$("autoRun").onclick=async()=>{ $("autoMsg").textContent="실행 중…"; try{ const r=await fetch("/api/autocheckin",{headers:{"x-admin-pw":adminPw()}}); const j=await r.json(); $("autoMsg").textContent=j.ok?`${j.inserted}곳 입력 · 건너뜀 ${j.skipped} · 부이 ${j.buoy.count}곳`:(j.error||j.reason); }catch(e){ $("autoMsg").textContent=e.message; } };
+$("autoRun").onclick=async()=>{ $("autoMsg").textContent="실행 중…"; try{ const r=await fetch("/api/autocheckin",{headers:shPw?{"x-admin-pw":shPw}:{}}); const j=await r.json(); $("autoMsg").textContent=j.ok?`${j.inserted}곳 입력 · 건너뜀 ${j.skipped} · 부이 ${j.buoy.count}곳`:(j.error||j.reason); }catch(e){ $("autoMsg").textContent=e.message; } };
 $("shSave").onclick=async()=>{ $("shMsg").textContent="저장 중…";
   try{ await shApi("POST",{spot:$("shSpot").value,name:$("shName").value,instagram:$("shIg").value,phone:$("shPhone").value,status:$("shStatus").value,
     source:$("shSrc").value,source_url:$("shUrl").value,checked_at:$("shDate").value||null,note:$("shNote").value,winter_open:true});
