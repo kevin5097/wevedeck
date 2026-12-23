@@ -126,6 +126,9 @@ tr.isnew td:first-child{box-shadow:inset 3px 0 var(--accent);padding-left:8px}
       <div class="wide" style="margin-top:12px;border-top:1px solid #cfc8ba;padding-top:12px"><b>웹캠 캡처로 체크인</b> <span class="muted" style="font-size:13px">해변 웹캠 화면을 캡처해 올리면 AI가 판독해 '웹캠 추정'으로 넣습니다. 이미지는 저장하지 않습니다.</span>
         <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px"><input id="ccFile" type="file" accept="image/*" multiple><select id="ccSpot"><option value="">해변 자동 인식</option></select><button id="ccRun">판독해서 등록</button></div>
         <div id="ccMsg" class="muted" style="font-size:13px;margin-top:6px;white-space:pre-line"></div></div>
+      <div class="wide" style="margin-top:12px"><b>판독 결과 붙여넣기</b> <span class="muted" style="font-size:13px">채팅에서 받은 판독 코드를 붙여넣고 등록하세요</span>
+        <textarea id="mnText" rows="4" style="width:100%;margin-top:8px;font:13px/1.5 monospace" placeholder='[{"spot":"설악","size":"발목","cond":"클린","crowd":"한산","rideable":"bad","note":"..."}]'></textarea>
+        <div style="display:flex;gap:8px;align-items:center;margin-top:8px"><button id="mnRun">등록</button><span id="mnMsg" class="muted" style="font-size:13px"></span></div></div>
     </div>
     <div id="shList" style="margin-top:14px;font-size:13.5px"></div>
   </section>
@@ -406,6 +409,8 @@ $("ccRun").onclick=async()=>{ const fs=[...$("ccFile").files]; if(!fs.length){$(
     try{ const b=await ccShrink(f); const q=$("ccSpot").value?`?spot=${encodeURIComponent($("ccSpot").value)}`:""; const r=await fetch("/api/cctv"+q,{method:"POST",headers:{"Content-Type":"image/jpeg",...(shPw?{"x-admin-pw":shPw}:{})},body:b}); const j=await r.json();
       out.push(j.ok?`✓ ${j.message}`:`✗ ${f.name}: ${j.reason}${j.error?" — "+j.error:""}${j.ai&&j.ai.reason?" ("+j.ai.reason+")":""}`); }catch(e){ out.push(`✗ ${f.name}: ${e.message}`); } }
   $("ccMsg").textContent=out.join("\n"); };
+$("mnRun").onclick=async()=>{ let list; try{ list=JSON.parse($("mnText").value.trim()); if(!Array.isArray(list)) list=[list]; }catch(e){ $("mnMsg").textContent="코드 형식이 맞지 않습니다"; return; }
+  $("mnMsg").textContent="등록 중…"; try{ const r=await fetch("/api/cctv",{method:"POST",headers:{"Content-Type":"application/json",...(shPw?{"x-admin-pw":shPw}:{})},body:JSON.stringify({manual:list})}); const j=await r.json(); $("mnMsg").textContent=j.message||j.reason||"실패"; if(j.ok) $("mnText").value=""; }catch(e){ $("mnMsg").textContent=e.message; } };
 $("autoRun").onclick=async()=>{ $("autoMsg").textContent="실행 중…"; try{ const r=await fetch("/api/autocheckin",{headers:shPw?{"x-admin-pw":shPw}:{}}); const j=await r.json(); $("autoMsg").textContent=j.ok?`${j.inserted}곳 입력 · 건너뜀 ${j.skipped} · 부이 ${j.buoy.count}곳`:(j.error||j.reason); }catch(e){ $("autoMsg").textContent=e.message; } };
 $("shSave").onclick=async()=>{ $("shMsg").textContent="저장 중…";
   try{ await shApi("POST",{spot:$("shSpot").value,name:$("shName").value,instagram:$("shIg").value,phone:$("shPhone").value,status:$("shStatus").value,

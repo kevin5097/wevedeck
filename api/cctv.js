@@ -59,13 +59,34 @@ async function judge(b64, media, hint) {
   return JSON.parse(m[0]);
 }
 
+// 판독 결과 직접 입력(채팅에서 판독한 값을 관리자 페이지에 붙여넣기) — AI 호출 없음
+async function manual(list) {
+  const exp = new Date(Date.now() + 4 * 3600e3).toISOString(), now = encodeURIComponent(new Date().toISOString());
+  const done = [], bad = [];
+  for (const a of list.slice(0, 30)) {
+    const spot = SPOTS.find((s) => s.name === a.spot)?.name;
+    if (!spot) { bad.push(String(a.spot)); continue; }
+    const row = { spot, size_label: SIZES.includes(a.size) ? a.size : null, cond_label: ['클린', '초피', '정크'].includes(a.cond) ? a.cond : null,
+      crowd: ['한산', '보통', '붐빔'].includes(a.crowd) ? a.crowd : null, rideable: ['good', 'ok', 'bad'].includes(a.rideable) ? a.rideable : 'ok',
+      note: `웹캠 추정 · ${String(a.note || '').slice(0, 80)}`, verified: false, dist_m: null, source: 'cctv', client_id: 'swellpress-cctv', expires_at: exp };
+    try {
+      await sb(`surf_checkins?source=eq.cctv&spot=eq.${encodeURIComponent(spot)}&expires_at=gt.${now}`, { method: 'DELETE' });
+      await sb('surf_checkins', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: JSON.stringify(row) });
+      done.push(spot);
+    } catch (e) { bad.push(`${spot}(${e.message.slice(0, 60)})`); }
+  }
+  return json({ ok: done.length > 0, done, bad, message: `등록 ${done.length}곳${done.length ? ': ' + done.join(', ') : ''}${bad.length ? ` · 실패 ${bad.join(', ')}` : ''}` });
+}
+
 export async function POST(req) {
   if (!allowed(req)) return json({ ok: false, reason: 'auth' }, 401);
   const url = new URL(req.url);
   let b64, media, hint = url.searchParams.get('spot') || '';
   const ct = req.headers.get('content-type') || '';
   if (ct.startsWith('image/')) { b64 = Buffer.from(await req.arrayBuffer()).toString('base64'); media = ct.split(';')[0]; }
-  else { const b = await req.json().catch(() => ({})); b64 = (b.image || '').replace(/^data:[^,]+,/, ''); media = b.media_type || 'image/jpeg'; hint = hint || b.spot || ''; }
+  else { const b = await req.json().catch(() => ({}));
+    if (Array.isArray(b.manual)) return manual(b.manual);
+    b64 = (b.image || '').replace(/^data:[^,]+,/, ''); media = b.media_type || 'image/jpeg'; hint = hint || b.spot || ''; }
   if (!b64) return json({ ok: false, reason: '이미지가 없습니다' }, 400);
   if (!/^image\/(jpeg|png|webp|gif)$/.test(media)) media = 'image/jpeg';
   if (b64.length > 6.5e6) return json({ ok: false, reason: '이미지가 너무 큽니다(4MB 이하로 줄여 주세요)' }, 413);
