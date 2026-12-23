@@ -20,8 +20,8 @@ card-map.webp?v=4 ||| card-map-en.webp?v=4
 내 기록은 얼마였을까요? ||| What about yours?
 내 기록 확인하기 ||| Check my session
 예시 분석 열기 ||| Open the example
-예시 세션에서 탄 파도 11개를 한 출발점에 모아 그린 그림. 레프트 7개, 라이트 4개, 가장 긴 라이딩 127m ||| Eleven example waves drawn from one starting point: 7 lefts, 4 rights, longest ride 127 m
-<dt>가장 긴 파도</dt><dd><b>127m</b>25m 수영장 다섯 개를 이은 거리</dd> ||| <dt>Longest wave</dt><dd><b data-us="415 ft" data-si="127 m">127 m</b>Five 25-metre pools, end to end</dd>
+예시 세션에서 탄 파도 11개를 한 출발점에 모아 그린 그림. 레프트 7개, 라이트 4개, 가장 긴 라이딩 127m ||| Eleven example waves drawn from one starting point: 7 lefts, 4 rights, longest ride 126 m
+<dt>가장 긴 파도</dt><dd><b>127m</b>25m 수영장 다섯 개를 이은 거리</dd> ||| <dt>Longest wave</dt><dd><b data-us="415 ft" data-si="126 m">126 m</b>Five 25-metre pools, end to end</dd>
 <dt>가장 빠른 순간</dt><dd><b>26.6km/h</b>100m를 13.5초에 뛰는 속도</dd> ||| <dt>Top speed</dt><dd><b data-us="16.6 mph" data-si="26.7 km/h">26.7 km/h</b>The pace of a 13.5-second 100 metres</dd>
 <dt>레프트와 라이트</dt><dd><b>7대 4</b>나도 몰랐던 내 버릇</dd> ||| <dt>Lefts and rights</dt><dd><b>7 to 4</b>A habit you may not know you have</dd>
 숫자와 그림은 제주 가상 세션입니다. ||| Numbers and drawing come from a simulated session at Bondi Beach, Sydney.
