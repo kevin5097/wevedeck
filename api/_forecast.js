@@ -1,6 +1,7 @@
 // SWELLPRESS 일일 파도 카드 — 예보 수집 + 점수
 // 점수는 앱과 같은 엔진(/score.js)을 그대로 사용한다. 지형 프로필(Supabase)도 앱과 동일하게 반영.
 import '../score.js';
+import '../spots.js';
 import '../national.js';
 
 const S = globalThis.WAVESCORE;
@@ -167,5 +168,51 @@ export function buildCaption(date, rows, warn) {
     'Open-Meteo 예측치 기반 · 매일 오후 5시 발행',
     '',
     tags,
+  ].filter((l, i, a) => !(l === '' && a[i - 1] === '')).join('\n');
+}
+
+/* ===== 휴간: 다음 날 전국(전체 해변) 1위가 4.5 미만이면 카드·캡션을 휴간판으로 ===== */
+export const HOLIDAY_MIN = 4.5;
+const addDay = (ymd, n) => { const [y, m, d] = ymd.split('-').map(Number); return new Date(Date.UTC(y, m - 1, d + n)).toISOString().slice(0, 10); };
+export async function getHoliday(date = kstDate(1), opts = {}) {
+  const nat = await N.load({ force: true, supabase: SUPABASE });
+  const topOf = (dates) => {
+    let top = null, rideable = 0;
+    for (const { spot, rows } of nat.computed) {
+      let b = null;
+      for (const dt of dates) { const x = S.bestOfDay(rows.filter((r) => r.date === dt)); if (x && (!b || x.s > b.s)) b = x; }
+      if (!b) continue;
+      if (b.s >= HOLIDAY_MIN) rideable++;
+      if (!top || b.s > top.best.s) top = { spot, best: b };
+    }
+    return top && { name: top.spot.name, region: top.spot.region, score: top.best.s, wave: top.best.wave, period: top.best.period, hour: top.best.hour, date: top.best.date, verdict: S.verdict(top.best.s), rideable, total: nat.computed.length };
+  };
+  const dates = N.dow(date) === 6 ? [date, addDay(date, 1)] : [date];
+  const top = topOf(dates);
+  let next = null;
+  const lastDate = nat.computed[0]?.rows.at(-1)?.date;
+  for (let d = addDay(dates.at(-1), 1); lastDate && d <= lastDate; d = addDay(d, 1)) {
+    const t = topOf([d]); if (t && t.score >= HOLIDAY_MIN) { next = t; break; }
+  }
+  const holiday = opts.force === true || (opts.force !== false && !!top && top.score < HOLIDAY_MIN);
+  return { holiday, top, next, dates, total: nat.computed.length };
+}
+const sizeWord = (h) => (h == null ? '' : h < 0.2 ? '장판' : h < 0.3 ? '발목' : h < 0.5 ? '무릎 아래' : h < 0.7 ? '무릎~허벅지' : '허리 안팎');
+export function holidayCaption(date, hol) {
+  const { long } = dateLabel(date);
+  const ed = edition(date), t = hol.top, n = hol.next;
+  const nextLine = n ? `다음 파도는 ${dateLabel(n.date).long} 예상. ${n.name}(${n.region}) ${n.score.toFixed(1)}점, ${f1(n.wave, 'm')} ${f0(n.period, '초')}.` : '앞으로 며칠은 예보 범위 안에 탈 만한 날이 보이지 않습니다.';
+  return [
+    `SWELLPRESS ${ed.label} · ${long}${ed.weekend ? ' 주말판' : ''} · 휴간`,
+    '',
+    `${ed.weekend ? '이번 주말' : '내일'}은 전국 ${hol.total}개 해변 가운데 탈 만한 곳이 없어 한 호 쉬어 갑니다.`,
+    t ? `가장 나은 곳도 ${t.name}(${t.region}) ${t.score.toFixed(1)}점, ${f1(t.wave, 'm')} ${sizeWord(t.wave)} 수준입니다.` : '',
+    '',
+    nextLine,
+    '예보가 바뀌면 다음 호에서 바로 알려드립니다.',
+    '',
+    'Open-Meteo 예측치 기반 · 매일 오후 5시 발행',
+    '',
+    '#서핑 #서핑예보 #파도 #양양서핑 #겨울서핑 #swellpress #파도일간지',
   ].filter((l, i, a) => !(l === '' && a[i - 1] === '')).join('\n');
 }

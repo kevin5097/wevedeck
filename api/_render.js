@@ -56,3 +56,34 @@ export function cardTree(date, rows) {
         h('div', {}, sst.length ? `수온 ${sst.map((r) => `${r.name} ${f0(r.sst, '°C')}`).join(' · ')}` : ''),
         h('div', { color: C.ink, fontWeight: 700, fontSize: 26 }, '@swellpress.kr'))));
 }
+
+// 휴간판 — 전국 1위가 4.5 미만인 날
+export function holidayTree(date, hol) {
+  const { short } = dateLabel(date);
+  const ed = edition(date), t = hol.top, n = hol.next;
+  const stat = (label, big, sub) => h('div', { flexDirection: 'column', width: 300, paddingRight: 20 },
+    h('div', { fontSize: 22, color: C.dim }, label),
+    h('div', { fontFamily: SERIF, fontWeight: 900, fontSize: 64, lineHeight: 1.1, marginTop: 6 }, big),
+    h('div', { fontSize: 22, color: C.dim, marginTop: 4 }, sub));
+  return h('div', { width: 1080, height: 1350, padding: '64px 72px 56px', background: C.paper, fontFamily: SANS, color: C.ink },
+    h('div', { width: 936, height: 1230, flexDirection: 'column' },
+      h('div', { justifyContent: 'space-between', fontSize: 22, letterSpacing: 2, color: C.dim }, h('div', {}, `국내 파도 일간지 · ${ed.label}`), h('div', {}, '매일 오후 5시 발행')),
+      h('div', { borderTop: `5px solid ${C.ink}`, borderBottom: `2px solid ${C.ink}`, padding: '14px 0 10px', marginTop: 12, alignItems: 'baseline', justifyContent: 'space-between' },
+        h('div', { fontFamily: SERIF, fontWeight: 900, fontSize: 88, lineHeight: 1 }, 'SWELLPRESS'),
+        h('div', { fontFamily: SERIF, fontSize: 30, color: C.dim }, `${short}${ed.weekend ? ' 주말판' : ''}`)),
+      h('div', { fontSize: 24, color: C.accent, fontWeight: 700, marginTop: 64 }, '알림 · 휴간'),
+      h('div', { fontFamily: SERIF, fontWeight: 900, fontSize: 168, lineHeight: 1, marginTop: 12 }, '휴간'),
+      h('div', { fontFamily: SERIF, fontWeight: 700, fontSize: 40, lineHeight: 1.45, marginTop: 28 }, `${ed.weekend ? '이번 주말' : '내일'}은 바다가 쉬는 날입니다.`),
+      h('div', { fontSize: 28, lineHeight: 1.6, color: C.ink, marginTop: 12, width: 860 }, `전국 ${hol.total}개 해변 가운데 탈 만한 곳이 없어 한 호 쉬어 갑니다.`),
+      h('div', { borderTop: `3px solid ${C.ink}`, borderBottom: `2px solid ${C.rule}`, marginTop: 56, padding: '24px 0' },
+        stat('전국 최고', t ? t.score.toFixed(1) : '–', t ? `${t.name} · ${f1(t.wave, 'm')}` : ''),
+        stat('탈 만한 해변', `${t ? t.rideable : 0}곳`, `4.5점 이상 · ${hol.total}곳 중`),
+        stat('판정', t ? t.verdict : '–', 'SWELLPRESS 점수')),
+      h('div', { flexDirection: 'column', marginTop: 48 },
+        h('div', { fontFamily: SERIF, fontWeight: 900, fontSize: 34 }, '다음 파도'),
+        h('div', { fontSize: 30, lineHeight: 1.55, marginTop: 10, width: 900 },
+          n ? `${dateLabel(n.date).short} ${n.name}(${n.region}) ${n.score.toFixed(1)}점 예상 · ${f1(n.wave, 'm')} ${f0(n.period, '초')}` : '예보 범위(3일) 안에는 아직 보이지 않습니다.')),
+      h('div', { marginTop: 'auto', justifyContent: 'space-between', alignItems: 'center', fontSize: 22, color: C.dim },
+        h('div', {}, '예보가 바뀌면 다음 호에서 바로 알려드립니다'),
+        h('div', { color: C.ink, fontWeight: 700, fontSize: 26 }, '@swellpress.kr'))));
+}
