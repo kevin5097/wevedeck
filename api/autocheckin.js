@@ -76,9 +76,9 @@ const SIZES = [[0.2, '장판'], [0.3, '발목'], [0.5, '무릎'], [0.7, '허벅�
 const sizeOf = (h) => SIZES.find(([m]) => h < m)[1];
 function condOf(ws, relCls) {
   if (ws == null) return null;
-  if (ws < 1.5) return '클린';
+  if (ws < 2.5) return '클린'; // 2~3m/s 미만 약한 바람은 방향과 상관없이 면이 거의 흐트러지지 않는다(12/23 제주 웹캠 대조)
   if (relCls === 'off') return ws < 8 ? '클린' : '초피';
-  if (relCls === 'on') return ws < 3 ? '초피' : '정크';
+  if (relCls === 'on') return ws < 5 ? '초피' : '정크';
   return ws < 4 ? '클린' : ws < 7 ? '초피' : '정크';
 }
 const rideOf = (s, h) => (h < 0.3 ? 'bad' : s >= 6 ? 'good' : s >= 4 ? 'ok' : 'bad');
@@ -112,7 +112,7 @@ export async function GET(req) {
     const p = ob?.period ?? r.period;
     // 관측값이 있으면 점수를 관측 파고·주기·바람으로 다시 계산 (스웰 방향·조위는 예보)
     const sc = ob && r.inp ? S.scoreHour({ h, p, ws, wd, ...r.inp }) : r;
-    const relCls = ws != null && ws < 1.5 ? 'calm' : S.windRel(wd, spot.facing).cls;
+    const relCls = ws != null && ws < 2.5 ? 'calm' : S.windRel(wd, spot.facing).cls;
     const short = (n) => String(n).replace(/해수욕장$/, '');
     const parts = [ob ? `${short(ob.name)} 부이 파고 ${h.toFixed(1)}m` : `예보 파고 ${h.toFixed(1)}m`];
     if (p != null) parts.push(`${Math.round(p)}초`);
