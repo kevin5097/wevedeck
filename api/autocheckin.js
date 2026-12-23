@@ -126,9 +126,9 @@ export async function GET(req) {
 
   if (dry) return json({ ok: true, dry: true, hour, buoy: { count: by.list.length, note: by.note, list: by.list.map((b) => `${b.code} ${b.name} ${b.wave}m`) }, n: out.length, rows: out });
   try {
-    // 실행할 때마다 이전 자동 줄을 지우고 새로 넣는다(해변당 자동 줄은 항상 1개)
+    // 실행할 때마다 이전 자동 줄을 지우고 새로 넣는다(아직 보이는 것만 지워 해변당 1개 유지)
     if (out.length) {
-      await sb('surf_checkins?source=eq.auto', { method: 'DELETE' });
+      await sb(`surf_checkins?source=eq.auto&expires_at=gt.${encodeURIComponent(new Date().toISOString())}`, { method: 'DELETE' }); // 지난 기록은 남긴다
       await sb('surf_checkins', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: JSON.stringify(out) });
     }
     return json({ ok: true, inserted: out.length, skipped: 0, buoy: { count: by.list.length, note: by.note } });
