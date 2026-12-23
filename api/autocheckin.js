@@ -75,8 +75,8 @@ const rideOf = (s, h) => (h < 0.3 ? 'bad' : s >= 6 ? 'good' : s >= 4 ? 'ok' : 'b
 
 export async function GET(req) {
   const url = new URL(req.url);
-  if (!allowed(req)) return json({ ok: false, reason: 'auth' }, 401);
   const dry = url.searchParams.has('dry');
+  if (!dry && !allowed(req)) return json({ ok: false, reason: 'auth' }, 401);
   const t0 = N.kst(0), today = N.ymd(t0), hour = t0.getUTCHours();
 
   const [nat, wt, by] = await Promise.all([
