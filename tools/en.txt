@@ -11,8 +11,8 @@
 시계 기록 올리기 ||| Upload watch file
 제주 예시로 먼저 보기 ||| See an example
 FIT, GPX, TCX, ZIP 파일을 읽습니다. 파일은 브라우저 안에서만 분석하고, 직접 보내기를 고르지 않는 한 서버에 올리지 않습니다. ||| Reads FIT, GPX, TCX and ZIP. Analysis runs in your browser. Nothing is uploaded unless you choose to send it.
-card-photo.webp?v=4 ||| card-photo-en.webp?v=2
-card-map.webp?v=4 ||| card-map-en.webp?v=3
+card-photo.webp?v=4 ||| card-photo-en.webp?v=3
+card-map.webp?v=4 ||| card-map-en.webp?v=4
 내 서핑 사진을 잡지 표지처럼 꾸민 예시 ||| Example card styled like a magazine cover with a surf photo
 중문색달 11 waves라는 제목의 신문 1면 예시 ||| Example card styled like a newspaper front page, headlined Bondi Beach, 11 waves
 1시간 14분 서핑에서 실제로 파도를 탄 시간 ||| Time actually spent riding in a 1h 14m surf
@@ -21,8 +21,8 @@ card-map.webp?v=4 ||| card-map-en.webp?v=3
 내 기록 확인하기 ||| Check my session
 예시 분석 열기 ||| Open the example
 예시 세션에서 탄 파도 11개를 한 출발점에 모아 그린 그림. 레프트 7개, 라이트 4개, 가장 긴 라이딩 127m ||| Eleven example waves drawn from one starting point: 7 lefts, 4 rights, longest ride 127 m
-<dt>가장 긴 파도</dt><dd><b>127m</b>25m 수영장 다섯 개를 이은 거리</dd> ||| <dt>Longest wave</dt><dd><b data-us="416 ft" data-si="127 m">127 m</b>Five 25-metre pools, end to end</dd>
-<dt>가장 빠른 순간</dt><dd><b>26.6km/h</b>100m를 13.5초에 뛰는 속도</dd> ||| <dt>Top speed</dt><dd><b data-us="16.5 mph" data-si="26.6 km/h">26.6 km/h</b>The pace of a 13.5-second 100 metres</dd>
+<dt>가장 긴 파도</dt><dd><b>127m</b>25m 수영장 다섯 개를 이은 거리</dd> ||| <dt>Longest wave</dt><dd><b data-us="415 ft" data-si="127 m">127 m</b>Five 25-metre pools, end to end</dd>
+<dt>가장 빠른 순간</dt><dd><b>26.6km/h</b>100m를 13.5초에 뛰는 속도</dd> ||| <dt>Top speed</dt><dd><b data-us="16.6 mph" data-si="26.7 km/h">26.7 km/h</b>The pace of a 13.5-second 100 metres</dd>
 <dt>레프트와 라이트</dt><dd><b>7대 4</b>나도 몰랐던 내 버릇</dd> ||| <dt>Lefts and rights</dt><dd><b>7 to 4</b>A habit you may not know you have</dd>
 숫자와 그림은 제주 가상 세션입니다. ||| Numbers and drawing come from a simulated session at Bondi Beach, Sydney.
 어떤 시계를 쓰세요? ||| Which watch do you use?
@@ -303,8 +303,8 @@ $("pick2").onclick= ||| const uView=()=>{$("unit").textContent=IM?"Use km/h":"Us
 ${hhmm(S.t0+g.a)}~${hhmm(S.t0+g.a+GOLD)} ||| ${hhmm(S.t0+g.a)} to ${hhmm(S.t0+g.a+GOLD)}
 .hero h2{font-size:clamp(30px,4.4vw,46px) ||| .hero h2{font-size:clamp(28px,3.4vw,36px)
 # 가상 세션 장소: 시드니 본다이(UTC+11)
-{lat:33.2447,lon:126.4108,facing:190} ||| {lat:-33.8917,lon:151.2772,facing:152}
+{lat:33.2447,lon:126.4108,facing:190} ||| {lat:-33.8917,lon:151.2772,facing:138}
 (now||Date.now())+9*36e5-864e5 ||| (now||Date.now())+11*36e5-864e5
 d.getTime()/1000-9*3600 ||| d.getTime()/1000-11*3600
 tz=f.demo?32400: ||| tz=f.demo?39600:
-if(!window.WAVESPOTS)return null; ||| if(F.demo)return{name:"Bondi Beach",region:"Sydney",facing:152,d:0};if(!window.WAVESPOTS)return null;
+if(!window.WAVESPOTS)return null; ||| if(F.demo)return{name:"Bondi Beach",region:"Sydney",facing:138,d:0};if(!window.WAVESPOTS)return null;
