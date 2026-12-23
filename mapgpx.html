@@ -148,6 +148,19 @@ section.sec{margin-top:32px}
 .bud b{font-weight:600;font-size:14px}.bud small{display:block;font-size:12px;font-weight:400;color:var(--dim)}
 .bud .bb{display:flex;height:24px;gap:2px}.bud .bb i{display:block;min-width:2px}
 .bud .bv{grid-column:2;display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px}.bud .bv span:not(.nb)::before{content:"";display:inline-block;width:12px;height:12px;margin-right:4px;vertical-align:-1px;background:var(--c)}
+.notes{list-style:none;margin-top:8px}.notes li{padding:8px 0;border-bottom:1px solid var(--grid);font-size:16px}.notes li b{font-weight:600;color:var(--accent)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px 28px;margin-top:32px}
+.hd{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center;justify-content:space-between;margin-top:12px;font-size:14px}.hd .tog{width:200px}
+.cmp{width:100%;border-collapse:collapse;margin-top:12px;font-size:14px}.cmp th,.cmp td{padding:8px 0 8px 12px;border-bottom:1px solid var(--grid);text-align:right;font-weight:600}
+.cmp th:first-child,.cmp td:first-child{text-align:left;padding-left:0;font-weight:400;color:var(--dim)}.cmp thead th{border-bottom-color:var(--ink)}.cmp thead small{display:block;font-size:12px;font-weight:400;color:var(--dim)}
+.zb{display:flex;gap:2px;height:28px;margin-top:16px}.zb i{display:block;min-width:2px}
+.zl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:8px;font-size:13px}.zl b{display:block;font-size:18px;font-weight:600}.zl span::before{content:"";display:block;width:12px;height:12px;background:var(--c);margin-bottom:4px}
+.tw{overflow-x:auto;margin-top:12px;max-height:520px;overflow-y:auto}.full{border-collapse:collapse;width:100%;min-width:720px;font-size:14px}
+.full th,.full td{padding:8px 0 8px 12px;text-align:right;border-bottom:1px solid var(--grid);white-space:nowrap}.full th{position:sticky;top:0;background:var(--paper);font-weight:500;font-size:13px;color:var(--dim);border-bottom-color:var(--ink)}
+.full th:first-child,.full td:first-child{padding-left:4px;text-align:left}.full tbody tr{cursor:pointer}.full tbody tr:hover{background:var(--land)}.full td.hi{font-weight:600;color:var(--accent)}
+.strip{list-style:none;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(70px,1fr);gap:8px;overflow-x:auto;margin-top:12px;padding:2px 2px 8px}
+.strip button{display:block;width:100%;padding:0;border:1px solid var(--grid);background:none}.strip button[aria-pressed="true"]{outline:2px solid var(--ink);outline-offset:-1px}
+.shot .strip canvas{width:100%;height:auto}.strip label{display:flex;gap:4px;align-items:center;min-height:44px;font-size:13px;line-height:1.3}.strip input{flex:none;width:20px;height:20px;accent-color:var(--ink)}
 #one .hr{border-top:1px solid var(--grid);margin:8px auto 0;padding-top:4px;max-width:420px}
 .leg{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12px;color:var(--dim);margin-top:4px}
 .leg i{display:inline-block;width:12px;height:12px;margin-right:4px;vertical-align:-1px}
@@ -164,7 +177,7 @@ section.sec{margin-top:32px}
 .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
 .note{margin-top:32px;border-top:1px solid var(--ink);padding-top:12px;font-size:12px;color:var(--dim);max-width:80ch}
 @media(min-width:761px) and (max-width:960px){.steps{grid-template-columns:repeat(3,minmax(0,1fr))}.hin{grid-template-columns:minmax(0,1fr) minmax(0,340px)}}
-@media(max-width:760px){
+@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}
  .hin{grid-template-columns:minmax(0,1fr);gap:32px;padding:40px 0}
  .hero::after{background:linear-gradient(180deg,rgba(8,34,38,.72),rgba(8,34,38,.4) 55%,rgba(8,34,38,.1))}
  .hcd{width:100%;max-width:400px;margin:0 auto}
@@ -224,29 +237,32 @@ section.sec{margin-top:32px}
 </div>
 
 <div id="card" class="shot" hidden>
- <canvas id="cv" role="img"></canvas>
+ <div><canvas id="cv" role="img"></canvas><canvas id="cs" role="img" hidden></canvas><ul class="strip" id="strip"></ul></div>
  <div class="side">
   <h2 id="ctitle"></h2><p class="dim" id="cwarn"></p>
-  <div class="row"><a class="btn main" id="godetail" href="#detail" style="display:inline-flex;align-items:center;text-decoration:none">상세 분석 보기</a><button class="btn" id="save">이미지 저장</button><button class="btn" id="share" hidden>공유하기</button></div>
+  <div class="row"><a class="btn main" id="godetail" href="#detail" style="display:inline-flex;align-items:center;text-decoration:none">상세 분석 보기</a></div>
+  <div class="fld"><span>인스타그램용 사진</span><p class="dim" id="pickn"></p>
+   <div class="row" style="margin-top:8px"><button class="btn" id="save">이미지 저장</button><button class="btn" id="share" hidden>공유하기</button><button class="btn" id="addall">분석 사진도 넣기</button></div><p class="dim" id="saveh" style="margin-top:8px"></p></div>
   <div class="fld"><span>카드 배경</span>
    <input type="file" id="pfile" accept="image/*" hidden>
    <div class="row" style="margin-top:0"><button class="btn" id="photo">내 사진으로 바꾸기</button><button class="btn" id="unphoto" hidden>위성 지도로 되돌리기</button></div>
    <div id="pctl" hidden><label for="pzoom" style="display:block;margin-top:12px">사진 크기</label><input type="range" id="pzoom" class="rng" min="1" max="3" step="0.02" value="1"><p class="dim">카드를 끌면 사진 위치가 바뀝니다. 사진은 서버에 올리지 않습니다.</p></div>
   </div>
   <div class="fld"><label for="place">카드에 넣을 해변 이름</label><input id="place" maxlength="16" placeholder="예: 오키나와 스나베"></div>
-  <div class="fld"><span id="fl">카드 비율</span><div class="tog" role="group" aria-labelledby="fl"><button data-f="feed" aria-pressed="true">피드 4:5</button><button data-f="story" aria-pressed="false">스토리 9:16</button></div></div>
+  <div class="fld"><span id="fl">사진 비율</span><div class="tog" role="group" aria-labelledby="fl"><button data-f="feed" aria-pressed="true">피드 4:5</button><button data-f="story" aria-pressed="false">스토리 9:16</button></div></div>
   <div class="row"><button class="btn" id="again">다른 기록 열기</button></div>
  </div>
 </div>
 
 <div id="res" hidden>
- <a class="back2" href="#card">인증 카드로 돌아가기</a>
+ <a class="back2" href="#card">인증 카드와 사진 저장으로 돌아가기</a>
  <section style="margin-top:8px">
   <h2 id="title"></h2><p class="dim" id="meta"></p>
   <dl class="sum" id="sum"></dl>
   <div class="truth"><label for="truth">실제로 탄 파도 수</label><input id="truth" type="number" min="0" max="200" inputmode="numeric"><span id="truthmsg" class="dim">적어 두면 검출 결과와 비교합니다.</span></div>
   <p class="msg" id="warn"></p>
  </section>
+<section class="sec" id="notesec"><h3>이 세션에서 보이는 것</h3><ul class="notes" id="notes"></ul></section>
 <section class="sec" id="recs"><h3>오늘의 기록</h3><div class="recs" id="rec"></div><dl class="cond facts" id="facts"></dl></section>
  <div class="cols">
   <section><h3>라이딩 지도</h3><div id="map"></div>
@@ -261,6 +277,11 @@ section.sec{margin-top:32px}
    <div class="ctl"><div class="tog" role="group" aria-label="비교 기준"><button data-m="dist" aria-pressed="true">거리</button><button data-m="max" aria-pressed="false">최고 속도</button><button data-m="dur" aria-pressed="false">시간</button></div><label class="ck"><input type="checkbox" id="sort">큰 순서로</label></div>
    <ol class="waves" id="list"></ol></section>
  </div>
+ <div class="two" id="prosec">
+  <section><h3>레프트와 라이트</h3><div id="lr"></div></section>
+  <section><h3>속도 구간</h3><div id="zone"></div></section>
+ </div>
+ <section class="sec" id="halfsec"><h3>전반과 후반</h3><table class="cmp" id="half"></table></section>
  <section class="sec" id="budsec"><h3>시간 배분</h3><p class="lead" id="budt"></p><div id="bud"></div><p class="dim" id="budn" style="margin-top:8px"></p></section>
  <section class="sec"><h3>속도 기록</h3><div id="chart"></div>
   <div class="leg"><span><i style="background:var(--accent)"></i>파도로 센 구간</span><span><i style="background:var(--grid)"></i>제외한 구간</span><span id="lgg"><i style="height:6px;border:2px solid var(--ink);border-top:0;vertical-align:2px"></i>가장 많이 탄 20분</span><span><i style="background:repeating-linear-gradient(45deg,#cfc8ba 0 2px,transparent 2px 4px)"></i>GPS 끊김</span></div></section>
@@ -268,6 +289,7 @@ section.sec{margin-top:32px}
   <div class="leg" id="hleg"><span><i style="background:var(--accent);opacity:.25"></i>파도로 센 구간</span><span><i style="background:var(--accent);border-radius:50%"></i>타고 난 뒤 가장 높았던 때</span></div>
   <p class="dim" id="hnote" style="margin-top:8px"></p></section>
  <section class="sec"><h3>그 시각 바다</h3><div id="cond"><p class="msg dim">불러오는 중</p></div></section>
+ <section class="sec" id="fullsec"><h3>파도별 전체 수치</h3><div class="tw" tabindex="0" role="region" aria-label="파도별 전체 수치 표"><table class="full" id="full"></table></div><div class="row"><button class="btn" id="csv">파도 목록 CSV 받기</button></div></section>
  <section class="sec"><h3>검출 기준</h3>
   <div class="tune">
    <label>최소 속도 <output id="o_on"></output><input type="range" id="t_on" min="6" max="16" step="0.5"></label>
@@ -277,7 +299,7 @@ section.sec{margin-top:32px}
    <label class="ck"><input type="checkbox" id="t_dir">해변 반대로 간 구간 빼기</label>
   </div>
   <p class="dim" id="shsrc" style="margin-top:8px"></p>
-  <div class="row"><button class="btn" id="reset">기준 되돌리기</button><button class="btn" id="csv">파도 목록 CSV 받기</button></div>
+  <div class="row"><button class="btn" id="reset">기준 되돌리기</button></div>
  </section>
  <p class="note">파도 수는 속도와 방향으로 추정한 값입니다. 빠른 패들링이나 GPS 튐이 섞일 수 있으니 목록에서 직접 빼거나 다시 넣어 주세요. 바다 정보는 Open-Meteo 모델값이며 관측값이 아닙니다. 바다 정보는 위치를 약 1km 단위로 줄여 Open-Meteo에서 받습니다. 등록되지 않은 해변이면 방향을 찾으려고 주변 고도를 약 100m 단위 좌표로 같은 곳에 묻습니다. 위성 지도는 보고 있는 영역을 Esri에 요청합니다.</p>
 </div>
@@ -468,6 +490,23 @@ function budget(S,ws,th=2){
   const sum=(s,e)=>{const c=[0,0,0,0];for(let i=s;i<=e;i++)c[k[i]]++;const T=c[1]+c[2]+c[3];return{a:s,b:e,cover:T/(e-s+1),pad:c[1]/T,rest:c[2]/T,ride:c[3]/T,sec:e-s+1,n:ws.filter(w=>w.a>=s&&w.a<=e).length}};
   const all=sum(a,b);if(all.cover<.7)return{err:"gap",all};
   const m=(a+b)>>1,h=[sum(a,m),sum(m+1,b)];return{all,half:h[0].sec>=600&&h.every(x=>x.cover>=.6)?h:null}}
+/* 훈련용 수치. 구간별 속도, 파도 간격, 전반과 후반, 레프트와 라이트.
+   파도마다 wait(앞 파도가 끝난 뒤 걸린 초)와 fast(시속 18km 이상으로 달린 m)를 붙인다 */
+const BAND=[12,18,24];
+function pro(S,ws,shore){
+  if(!ws.length)return null;
+  const avg=(a,f)=>a.length?a.reduce((s,w)=>s+f(w),0)/a.length:null,med=a=>{if(!a.length)return null;a=a.slice().sort((x,y)=>x-y);const m=a.length>>1;return a.length%2?a[m]:(a[m-1]+a[m])/2};
+  const band=[0,0,0,0];let fast=0;
+  ws.forEach((w,i)=>{w.wait=i?w.a-ws[i-1].b:null;w.fast=0;for(let k=w.a;k<=w.b;k++){const v=S.v[k]*3.6;band[v<BAND[0]?0:v<BAND[1]?1:v<BAND[2]?2:3]++;if(k>w.a&&v>=BAND[1])w.fast+=Math.hypot(S.x[k]-S.x[k-1],S.y[k]-S.y[k-1])}fast+=w.fast});
+  const grp=a=>({ws:a,n:a.length,dist:avg(a,w=>w.dist),max:avg(a,w=>w.max),dur:avg(a,w=>w.dur),top:a.length?Math.max(...a.map(w=>w.dist)):null,wait:med(a.filter(w=>w.wait!=null).map(w=>w.wait))});
+  const f=ws[0],l=ws[ws.length-1],span=l.b-f.a,m=(Math.max(0,f.a-120)+Math.min(S.n-1,l.b+120))>>1;
+  const dir=w=>((w.hdg-shore+900)%360)-180,sd=k=>grp(ws.filter(w=>k<0?dir(w)<=-10:dir(w)>=10));
+  return{band:band.map(b=>b/band.reduce((a,b)=>a+b)),fast,rate:ws.length>=4&&span>=900?ws.length/(span/3600):null,wait:med(ws.filter(w=>w.wait!=null).map(w=>w.wait)),
+    half:span>=1200&&ws.length>=4?[grp(ws.filter(w=>w.a<=m)),grp(ws.filter(w=>w.a>m))]:null,side:shore==null?null:{l:sd(-1),r:sd(1)}}}
+/* 두 묶음의 차이가 우연으로 보기 어려울 때만 비율을 돌려준다. 각각 4개 이상, 표준오차의 2.2배, 20% 이상 */
+function differ(a,b,f){
+  if(a.length<4||b.length<4)return 0;const st=q=>{const v=q.map(f),m=v.reduce((s,x)=>s+x,0)/v.length;return[m,v.reduce((s,x)=>s+(x-m)**2,0)/(v.length-1)/v.length]},[ma,sa]=st(a),[mb,sb]=st(b);
+  return Math.abs(mb-ma)>=2.2*Math.sqrt(sa+sb)&&Math.abs(mb-ma)>=.2*Math.min(ma,mb)?mb/ma-1:0}
 /* 심박을 S와 같은 1초 격자로. 10초 넘게 비면 자료 없음. 5초에 20 이상 바뀌면 시계가 잘못 읽은 것으로 본다 */
 function heart(hrs,S){
   const n=S.n,h=new Float64Array(n).fill(NaN),jump=new Uint8Array(n),q=(hrs||[]).filter(a=>a[1]>=30&&a[1]<=230).sort((a,b)=>a[0]-b[0]);
@@ -508,7 +547,7 @@ function demo(now){
   go(rnd()*8,6,160);go(-u+4,-w*.6,190);go(0,-15,30);
   return{pts,hrs,kind:"가상",name:"가상 세션",demo:true,truth:L.length};
 }
-root.RIDE={shoreGPS,gridPts,shoreGrid,extras,budget,heart,heartWave,parseFile,parseFIT,parseXML,prepare,detect,demo,DEF,angDiff};
+root.RIDE={shoreGPS,gridPts,shoreGrid,extras,budget,pro,differ,heart,heartWave,parseFile,parseFIT,parseXML,prepare,detect,demo,DEF,angDiff};
 })(typeof globalThis!=="undefined"?globalThis:window);
 </script>
 <script>
@@ -531,7 +570,7 @@ function spot(){
 }
 function show(f){
   S=RIDE.prepare(f.pts);HB=RIDE.heart(f.hrs,S);F=f;manual.clear();sel=-1;tz=f.demo?32400:-new Date().getTimezoneOffset()*60;$("truth").value=f.truth??"";
-  C=null;SH=EL=SEA=null;setPhoto(null);const sp=spot();$("place").value=sp?sp.name:"";
+  C=null;SH=EL=SEA=null;setPhoto(null);cur="card";PICKED.clear();PICKED.add("card");const sp=spot();$("place").value=sp?sp.name:"";
   if(location.hash!=="#card")location.hash="#card";setShore();syncOpt();update(true);view();cond(++runId);land(runId);
 }
 /* #card = 인증 카드, #detail = 상세 분석, 그 밖 = 파일 고르기 */
@@ -568,7 +607,7 @@ function update(fit){
   if(opt.dir&&D.shore==null&&W.length>=3)w.push("이동 방향이 제각각이라 해변 쪽을 정하지 못했습니다. 방향으로는 거르지 않았으니 목록을 직접 확인해 주세요.");
   $("warn").textContent=$("cwarn").textContent=w.join(" ");
   $("ctitle").textContent=on_.length?"파도 "+on_.length+"개를 찾았습니다":"파도를 찾지 못했습니다";
-  heartUp();bud();truth();rec();facts();one();list();if(!$("res").hidden){chart();draw(fit)}else if(!$("card").hidden)shot();
+  PR=RIDE.pro(S,on_,SH?SH.deg:null);heartUp();bud();proUp();truth();rec();facts();one();list();if(!$("res").hidden){chart();draw(fit)}else if(!$("card").hidden)shot();
 }
 const km=m=>m>=1000?(m/1000).toFixed(1)+"km":Math.round(m)+"m";
 /* 오늘의 기록: 거리, 속도, 시간에서 1등인 파도. 카드와 상세 화면이 같이 쓴다 */
@@ -606,6 +645,39 @@ function bud(){
   if(B.half){const d=p(B.half[1].pad)-p(B.half[0].pad);$("budt").textContent=Math.abs(d)<10?"전반과 후반의 패들링 비율이 비슷합니다":`후반에 패들링 비율이 ${Math.abs(d)}%p ${d<0?"줄었습니다":"늘었습니다"}`}else $("budt").textContent="";
   $("budn").textContent="첫 파도 2분 전부터 마지막 파도 2분 뒤까지를 시속 2km 기준으로 나눈 어림값입니다. 조류에 떠밀리면 대기가 패들링으로 잡힐 수 있습니다."+(B.all.cover<.97?" 위치를 모르는 "+(100-p(B.all.cover))+"%는 뺐습니다.":"")+(B.half?"":" 물에 있던 시간이 짧거나 GPS가 끊겨 전반과 후반은 나누지 않았습니다.");
 }
+/* 훈련용 수치: PR는 RIDE.pro 결과 */
+let PR=null,stance=null;try{stance=localStorage.getItem("sp.stance")}catch(e){}
+const mean=a=>a.length?a.reduce((s,x)=>s+x,0)/a.length:null,M0=v=>v==null?"없음":Math.round(v)+"m",K1=v=>v==null?"없음":v.toFixed(1)+"km/h",MS=v=>v==null?"없음":ms(v);
+const ZC=["#d9cfbb","#eba86b","#d9602f","#8f2413"],ZN=["12 미만","12~18","18~24","24 이상"];
+const face=k=>stance?((stance==="regular")===(k==="r")?"프런트사이드":"백사이드"):"";
+const aft=g=>{const v=g.ws.filter(w=>w.hb&&!w.hb.bad&&w.hb.after!=null).map(w=>w.hb.after);return v.length?String(Math.round(mean(v))):"없음"};
+const pct=z=>{const v=z.map(x=>Math.floor(x*100));let k=100-v.reduce((a,b)=>a+b);z.map((x,i)=>[x*100-v[i],i]).sort((a,b)=>b[0]-a[0]).slice(0,k).forEach(q=>v[q[1]]++);return v};
+const halfRows=hr=>{const[a,b]=PR.half;return[["탄 파도",a.n+"개",b.n+"개"],["평균 거리",M0(a.dist),M0(b.dist)],["평균 최고 속도",K1(a.max),K1(b.max)],["파도 사이 간격",MS(a.wait),MS(b.wait)],...(HB&&hr?[["탄 뒤 최고 심박",aft(a),aft(b)]]:[])]};
+const lrRows=()=>{const{l,r}=PR.side;return[["탄 파도",l.n+"개",r.n+"개"],["평균 거리",M0(l.dist),M0(r.dist)],["가장 긴 라이딩",M0(l.top),M0(r.top)],["평균 최고 속도",K1(l.max),K1(r.max)],["평균 시간",l.dur==null?"없음":l.dur.toFixed(0)+"초",r.dur==null?"없음":r.dur.toFixed(0)+"초"]]};
+const tbl=(a,b,R)=>`<thead><tr><th></th><th scope="col">${a}</th><th scope="col">${b}</th></tr></thead><tbody>${R.map(q=>`<tr>${q.map(x=>`<td>${x}</td>`).join("")}</tr>`).join("")}</tbody>`;
+function noteList(){
+  const o=[];if(PR.rate)o.push(`한 시간에 <b>${PR.rate.toFixed(1)}개</b>꼴로 탔고, 파도 사이 간격은 보통 <b>${ms(PR.wait)}</b>였습니다.`);
+  let hit=0;
+  if(PR.half){const[a,b]=PR.half.map(g=>g.ws),d=RIDE.differ(a,b,w=>w.dist),v=RIDE.differ(a,b,w=>w.max);
+    if(d){hit++;o.push(`후반에 파도 하나를 평균 <b>${Math.round(Math.abs(d)*100)}%</b> 더 ${d>0?"길게":"짧게"} 탔습니다.`)}
+    if(v){hit++;o.push(`후반의 최고 속도가 평균 <b>${Math.round(Math.abs(v)*100)}%</b> ${v>0?"빨랐습니다":"느렸습니다"}.`)}}
+  if(PR.side){const{l,r}=PR.side,d=RIDE.differ(l.ws,r.ws,w=>w.dist);
+    if(d){hit++;const R=d>0,x=Math.max(l.dist,r.dist)/Math.min(l.dist,r.dist)-1;o.push(`${R?"라이트":"레프트"}${face(R?"r":"l")?"("+face(R?"r":"l")+")":""}를 평균 <b>${Math.round(x*100)}%</b> 더 길게 탔습니다.`)}
+    else if(l.n+r.n>=8&&Math.min(l.n,r.n)<=(l.n+r.n)*.2){hit++;const L=l.n>r.n;o.push(`${L?"레프트":"라이트"}에 몰렸습니다. 좌우가 뚜렷한 ${l.n+r.n}개 가운데 <b>${Math.max(l.n,r.n)}개</b>입니다.`)}}
+  if(!hit&&D.waves.filter(on).length>=8)o.push("전반과 후반, 레프트와 라이트에서 우연으로 보기 어려운 차이는 없었습니다.");
+  return o}
+function proUp(){
+  const ok=!!PR;["notesec","prosec","halfsec","fullsec"].forEach(k=>$(k).hidden=!ok);if(!ok)return;
+  const nt=noteList();$("notesec").hidden=!nt.length;$("notes").innerHTML=nt.map(t=>`<li>${t}</li>`).join("");
+  $("lr").innerHTML=PR.side?`<div class="hd"><span id="stl">서는 자세</span><div class="tog" role="group" aria-labelledby="stl"><button data-st="regular" aria-pressed="${stance==="regular"}">레귤러</button><button data-st="goofy" aria-pressed="${stance==="goofy"}">구피</button></div></div><table class="cmp">${tbl("레프트"+(face("l")?`<small>${face("l")}</small>`:""),"라이트"+(face("r")?`<small>${face("r")}</small>`:""),lrRows())}</table>${(k=>k?`<p class="dim" style="margin-top:8px">거의 똑바로 간 파도 ${k}개는 뺐습니다.</p>`:"")(D.waves.filter(on).length-PR.side.l.n-PR.side.r.n)}`:'<p class="msg dim">해변 쪽 방향을 정하지 못해 나눌 수 없습니다. 아래 검출 기준에서 방향을 맞춰 주세요.</p>';
+  const z=pct(PR.band);
+  $("zone").innerHTML=`<div class="zb" aria-hidden="true">${PR.band.map((v,i)=>`<i style="width:${(v*100).toFixed(1)}%;background:${ZC[i]}"></i>`).join("")}</div><div class="zl">${z.map((v,i)=>`<span style="--c:${ZC[i]}"><b>${v}%</b>${ZN[i]}</span>`).join("")}</div><p class="dim" style="margin-top:12px">라이딩 시간을 속도(km/h)로 나눈 비율입니다. 18km/h 이상으로 달린 거리는 모두 ${km(PR.fast)}입니다.</p>`;
+  $("halfsec").hidden=!PR.half;if(PR.half)$("half").innerHTML=tbl("전반","후반",halfRows(1));
+  const ws=D.waves.filter(on),T1=k=>Math.max(...ws.map(k)),hd=T1(w=>w.dist),hm=T1(w=>w.max),hu=T1(w=>w.dur);
+  $("full").innerHTML=`<thead><tr>${["번호","시작","간격","거리","시간","평균","최고","18km/h 이상",...(SH?["방향"]:[]),...(HB?["탄 뒤 심박","1분 회복"]:[])].map(x=>`<th scope="col">${x}</th>`).join("")}</tr></thead><tbody>${ws.map(w=>`<tr data-i="${D.waves.indexOf(w)}">${[[w.no],[hhmm(S.t0+w.a,1)],[w.wait==null?"":ms(w.wait)],[Math.round(w.dist)+"m",w.dist===hd],[w.dur+"초",w.dur===hu],[(w.dist/w.dur*3.6).toFixed(1)],[w.max.toFixed(1),w.max===hm],[Math.round(w.fast)+"m"],...(SH?[[side(w)]]:[]),...(HB?[[w.hb&&!w.hb.bad&&w.hb.after!=null?w.hb.after:""],[w.hb&&!w.hb.bad&&w.hb.drop!=null?minus(w.hb.drop):""]]:[])].map(c=>`<td${c[1]?' class="hi"':""}>${c[0]}</td>`).join("")}</tr>`).join("")}</tbody>`;
+}
+$("lr").onclick=e=>{const b=e.target.closest("[data-st]");if(!b)return;stance=stance===b.dataset.st?null:b.dataset.st;try{stance?localStorage.setItem("sp.stance",stance):localStorage.removeItem("sp.stance")}catch(x){}const k=b.dataset.st;proUp();$("lr").querySelector(`[data-st="${k}"]`).focus()};
+$("full").onclick=e=>{const t=e.target.closest("tr[data-i]");if(t){pick(+t.dataset.i,1);$("map").scrollIntoView({block:"center"})}};
 /* 심박: HB는 세션 전체, w.hb는 파도별 */
 let HB=null;const minus=d=>d>0?"−"+d:d<0?"+"+-d:"0";
 function heartUp(){
@@ -729,7 +801,6 @@ function tile(z,x,y){const k=z+"/"+y+"/"+x;if(!tiles.has(k))tiles.set(k,new Prom
 async function shot(){
   const id=++drawId,W=1080,H=fmt==="story"?1920:1350,P=64,top=fmt==="story"?470:270,bot=fmt==="story"?720:480;
   const waves=D.waves.filter(on),n=waves.length,sp=spot(),name=$("place").value.trim()||"오늘의 바다";
-  const SF="'Noto Serif KR',serif",SS="'IBM Plex Sans KR',sans-serif";
   /* 지도 배율: 물에 있던 범위가 가운데 빈 곳에 들어오되, 해변이 보이도록 최소 폭 560m */
   const mx=lo=>(lo+180)/360,my=la=>{const q=Math.sin(la*Math.PI/180);return .5-Math.log((1+q)/(1-q))/(4*Math.PI)};
   let x0=1,x1=0,y0=1,y1=0;
@@ -782,8 +853,97 @@ async function shot(){
   if(C){const t=[C.h!=null&&"파고 "+C.h.toFixed(1)+"m",C.p!=null&&"주기 "+C.p.toFixed(0)+"초",C.ws!=null&&"바람 "+C.ws.toFixed(0)+"m/s "+C.wind].filter(Boolean).join("   ");
     T(t,P,B-82,`500 30px ${SS}`);if(C.s!=null)T("예보 점수 "+C.s.toFixed(1)+" "+C.v,W-P,B-82,`600 30px ${SS}`,null,"right")}
   T(PH?(C?"바다 Open-Meteo 모델값":""):got?"위성사진 Esri, Maxar"+(C?" / 바다 Open-Meteo 모델값":""):"지도를 불러오지 못했습니다",P,B-36,`400 20px ${SS}`,"#b9b2a4");
-  cv.setAttribute("aria-label",`${name} ${ymd(S.t0)} 파도 ${n}개${best?`, 최장 ${Math.round(best.dist)}m, 최고 속도 ${fast.toFixed(1)}km/h`:""}`);cv.dataset.ready=got;
+  cv.setAttribute("aria-label",`${name} ${ymd(S.t0)} 파도 ${n}개${best?`, 최장 ${Math.round(best.dist)}m, 최고 속도 ${fast.toFixed(1)}km/h`:""}`);cv.dataset.ready=got;queue();
 }
+/* ---- 분석 사진: 인증 카드와 같은 크기로 그려 여러 장을 한 번에 저장한다 ---- */
+const SF="'Noto Serif KR',serif",SS="'IBM Plex Sans KR',sans-serif",PAPER="#f3efe6",TEAL="#17494b",SAND="#bdb4a3",DIM="#5f594f";
+const SLIDES={best:{t:"최고의 라이딩",ok:()=>!!REC.dist,d:sBest},waves:{t:"파도 하나하나",ok:()=>!!PR,d:sWaves},ride:{t:"라이딩 분석",ok:()=>!!PR,d:sRide},time:{t:"전반과 후반",ok:()=>!!(PR&&PR.half),d:sTime},hr:{t:"심박",ok:()=>!!HB,d:sHeart}};
+const SHORT={card:"카드",best:"최고",waves:"파도별",ride:"분석",time:"전후반",hr:"심박"},PICKED=new Set(["card"]),CV={};let cur="card",FILES=null,prepId=0;
+/* 글자를 먼저 모아 그 글자의 웹폰트를 받은 뒤 그린다 */
+async function slide(k){
+  const s=SLIDES[k],W=1080,H=fmt==="story"?1920:1350,oy=(H-1350)/2,need={};
+  const run=(c,dry)=>{
+    const T=(t,x,y,f,col,al)=>{t=String(t);if(dry){need[f]=(need[f]||"")+t}c.font=f;c.fillStyle=col||INK;c.textAlign=al||"left";c.fillText(t,x,y)},R=(x,y,w,q,col)=>{c.fillStyle=col;c.fillRect(x,y,w,q)};
+    c.setTransform(1,0,0,1,0,0);c.fillStyle=PAPER;c.fillRect(0,0,W,H);c.translate(0,oy);
+    const name=$("place").value.trim();
+    T("SWELLPRESS",64,92,`900 38px ${SF}`);T(ymd(S.t0).replace(/-/g,"."),1016,92,`500 28px ${SS}`,null,"right");R(64,114,952,3,INK);
+    T(s.t,64,206,`900 64px ${SF}`);if(name)T(name,1016,200,`500 30px ${SS}`,DIM,"right");
+    s.d(c,T,R);
+    R(64,1270,952,1.5,SAND);T("시계 GPS로 계산한 추정값"+(F.demo?", 가상 세션":""),64,1310,`400 22px ${SS}`,DIM);T("파도 "+D.waves.filter(on).length+"개",1016,1310,`500 22px ${SS}`,DIM,"right")};
+  const cv=CV[k]=CV[k]||document.createElement("canvas");
+  const t=document.createElement("canvas");t.width=t.height=1;run(t.getContext("2d"),1);
+  if(document.fonts)await Promise.all(Object.entries(need).map(([f,q])=>document.fonts.load(f,q).catch(()=>0)));
+  return()=>{cv.width=W;cv.height=H;run(cv.getContext("2d"))}}
+function rideShape(c,w,x,y,s){let a=1e9,b=-1e9,d=1e9,e=-1e9;for(let k=w.a;k<=w.b;k++){a=Math.min(a,S.x[k]);b=Math.max(b,S.x[k]);d=Math.min(d,S.y[k]);e=Math.max(e,S.y[k])}
+  const z=s/Math.max(b-a,e-d,1),X=k=>x+(S.x[k]-(a+b)/2)*z,Y=k=>y-(S.y[k]-(d+e)/2)*z;c.lineCap="round";c.lineWidth=20;
+  for(let k=w.a;k<w.b;k++){c.strokeStyle=hue(S.v[k]*3.6);c.beginPath();c.moveTo(X(k),Y(k));c.lineTo(X(k+1),Y(k+1));c.stroke()}
+  c.beginPath();c.arc(X(w.a),Y(w.a),15,0,7);c.fillStyle="#fff";c.fill()}
+function sBest(c,T,R){
+  const one=REC.dist===REC.max,L=[[REC.dist,one?"가장 길고 빠른 라이딩":"가장 긴 라이딩",Math.round(REC.dist.dist)+"m",LONG,"최고 "+REC.dist.max.toFixed(1)+"km/h"]];
+  if(!one)L.push([REC.max,"가장 빠른 라이딩",REC.max.max.toFixed(1)+"km/h",FAST,Math.round(REC.max.dist)+"m 이동"]);else if(REC.dur!==REC.dist)L.push([REC.dur,"가장 오래 탄 파도",REC.dur.dur+"초","#fff",Math.round(REC.dur.dist)+"m 이동"]);
+  const ph=L.length>1?470:740;L.forEach(([w,k,v,col,x],i)=>{const y=256+i*(ph+24);R(64,y,952,ph,TEAL);
+    if(L.length>1)rideShape(c,w,284,y+ph/2,300);else rideShape(c,w,540,y+270,400);
+    const tx=L.length>1?520:112,ty=L.length>1?y+128:y+ph-190;R(tx,ty-24,28,28,col);T(k,tx+44,ty,`500 32px ${SS}`,"#fff");T(v,tx,ty+(L.length>1?124:104),`900 ${L.length>1?88:96}px ${SF}`,"#fff");
+    T(w.dur+"초 동안, "+x,L.length>1?tx:968,L.length>1?ty+196:ty+54,`500 32px ${SS}`,"#d7e3e2",L.length>1?"left":"right");T(hhmm(S.t0+w.a)+(side(w)?", "+side(w):""),L.length>1?tx:968,L.length>1?ty+246:ty+104,`400 30px ${SS}`,"#a9c4c2",L.length>1?"left":"right")});
+  if(L.length>1)return;const g=(REC.dist.dist/REC.dist.dur*3.6).toFixed(1);trio(T,R,1040,[["시간",REC.dist.dur+"초"],["평균 속도",g+"km/h"],["최고 속도",REC.dist.max.toFixed(1)+"km/h"]])}
+function trio(T,R,y,a){R(64,y,952,2,INK);const w=952/a.length;a.forEach((q,i)=>{if(i)R(64+w*i-14,y+28,1.5,104,SAND);T(q[0],64+w*i+(i?14:0),y+56,`400 28px ${SS}`,DIM);T(q[1],64+w*i+(i?14:0),y+118,`600 48px ${SS}`)})}
+function sWaves(c,T,R){
+  const ws=D.waves.filter(on),mx=Math.max(...ws.map(w=>w.dist)),x0=64,w0=952,lx=76,y1=930,h0=560,top=Math.ceil(mx/50)*50,Y=v=>y1-v/top*h0,n=ws.length,g=Math.min(96,(w0-lx)/n),bw=Math.max(4,g*.68),off=x0+lx+(w0-lx-g*n)/2;
+  T("막대 높이는 탄 거리",64,272,`400 28px ${SS}`,DIM);
+  for(let v=0;v<=top;v+=top>200?100:50){R(x0,Y(v),w0,v?1.5:3,v?"#d8d1c2":INK);if(v)T(v+"m",x0,Y(v)-8,`400 22px ${SS}`,DIM)}
+  const tags=[];ws.forEach((w,i)=>{const x=off+g*i+(g-bw)/2,L=w===REC.dist,V=w===REC.max;R(x,Y(w.dist),bw,y1-Y(w.dist),L?LONG:V?FAST:"#8c8477");if(L&&V)R(x,Y(w.dist),bw,Math.min(18,y1-Y(w.dist)),FAST);
+    if(L||V)tags.push([w,L,x])});tags.forEach(([w,L,x])=>{{const cx=Math.min(950,Math.max(130,x+bw/2)),t=L?Math.round(w.dist)+"m":w.max.toFixed(1)+"km/h",tw=t.length*17;R(cx-tw/2,Y(w.dist)-44,tw,40,PAPER);T(t,cx,Y(w.dist)-16,`600 28px ${SS}`,null,"center")}});
+  T(hhmm(S.t0+ws[0].a),off,y1+42,`400 26px ${SS}`,DIM);if(n>1)T(hhmm(S.t0+ws[n-1].a),off+g*n,y1+42,`400 26px ${SS}`,DIM,"right");
+  R(64,1010,24,24,LONG);T("가장 긴 라이딩",100,1031,`400 26px ${SS}`);R(330,1010,24,24,FAST);T("가장 빠른 라이딩",366,1031,`400 26px ${SS}`);
+  trio(T,R,1076,[["평균 거리",Math.round(mean(ws.map(w=>w.dist)))+"m"],["탄 거리 합계",km(ws.reduce((a,w)=>a+w.dist,0))],PR.rate?["한 시간에",PR.rate.toFixed(1)+"개"]:["평균 시간",Math.round(mean(ws.map(w=>w.dur)))+"초"]])}
+function table2(T,R,y,A,B,rows,dy=62){T(A[0],760,y,`600 30px ${SS}`,null,"right");T(B[0],1016,y,`600 30px ${SS}`,null,"right");let q=y;if(A[1]){q+=34;T(A[1],760,q,`400 24px ${SS}`,DIM,"right");T(B[1],1016,q,`400 24px ${SS}`,DIM,"right")}q+=20;R(64,q,952,2,INK);
+  rows.forEach((r_,i)=>{const t=q+dy*(i+1)-18;T(r_[0],64,t,`400 30px ${SS}`,DIM);T(r_[1],760,t,`600 34px ${SS}`,null,"right");T(r_[2],1016,t,`600 34px ${SS}`,null,"right");R(64,q+dy*(i+1),952,1.5,"#d8d1c2")});return q+dy*rows.length}
+function sRide(c,T,R){
+  const z=pct(PR.band);T("라이딩 중 속도",64,312,`900 40px ${SF}`);let x=64;PR.band.forEach((v,i)=>{const w=952*v;R(x,346,Math.max(0,w-3),96,ZC[i]);x+=w});
+  z.forEach((v,i)=>{const X=64+238*i;R(X,474,24,24,ZC[i]);T(ZN[i],X+36,495,`400 26px ${SS}`,DIM);T(v+"%",X,558,`600 48px ${SS}`)});
+  T("단위 km/h. 18km/h 이상으로 달린 거리 "+km(PR.fast),64,616,`400 28px ${SS}`,DIM);
+  if(PR.side&&PR.side.l.n+PR.side.r.n>=4){T("레프트와 라이트",64,742,`900 40px ${SF}`);table2(T,R,800,["레프트",face("l")],["라이트",face("r")],lrRows())}
+  else{const ws=D.waves.filter(on);trio(T,R,760,[["평균 최고 속도",mean(ws.map(w=>w.max)).toFixed(1)+"km/h"],["평균 시간",Math.round(mean(ws.map(w=>w.dur)))+"초"],["평균 거리",Math.round(mean(ws.map(w=>w.dist)))+"m"]])}}
+function sTime(c,T,R){
+  const B=RIDE.budget(S,D.waves.filter(on));let y=300;
+  if(!B.err&&B.half){const col=[TEAL,SAND,ACC],nm=["패들링","대기","라이딩"];T("물에서 보낸 시간",64,312,`900 40px ${SF}`);
+    nm.forEach((t,i)=>{const X=[64,232,366][i];R(X,340,24,24,col[i]);T(t,X+36,361,`400 26px ${SS}`,DIM)});
+    B.half.forEach((b,i)=>{const Y=400+i*132,q1=Math.round(b.pad*100),q3=Math.round(b.ride*100),v=[q1,100-q1-q3,q3];T(i?"후반":"전반",64,Y+62,`600 32px ${SS}`);let x=164;[b.pad,b.rest,b.ride].forEach((q,k)=>{const w=852*q;R(x,Y,Math.max(0,w-3),100,col[k]);if(w>110)T(v[k]+"%",x+w/2,Y+62,`600 34px ${SS}`,k===0?"#fff":INK,"center");x+=w});});y=760}
+  T("파도의 변화",64,y,`900 40px ${SF}`);const e=table2(T,R,y+58,["전반"],["후반"],halfRows(),66);
+  T("같은 시간으로 둘로 나눠 비교했습니다",64,e+50,`400 26px ${SS}`,DIM)}
+function sHeart(c,T,R){
+  const ws=D.waves.filter(on),g=ws.filter(w=>w.hb&&!w.hb.bad),af=g.filter(w=>w.hb.after!=null).map(w=>w.hb.after),dr=g.filter(w=>w.hb.drop!=null).map(w=>w.hb.drop);
+  let lo=1e9;for(const v of HB.h)if(v<lo)lo=v;lo=Math.floor(lo/20)*20;const top=Math.ceil((HB.max+1)/20)*20,x0=124,w0=892,y0=300,h0=560,n=S.n,X=i=>x0+i/n*w0,Y=v=>y0+h0-(v-lo)/(top-lo)*h0;
+  for(let v=lo;v<=top;v+=top-lo>100?40:20){R(x0,Y(v),w0,v===lo?3:1.5,v===lo?INK:"#d8d1c2");T(v,x0-16,Y(v)+9,`400 26px ${SS}`,DIM,"right")}
+  for(const w of ws)R(X(w.a)-2,y0,Math.max(6,X(w.b)-X(w.a)+4),h0,"rgba(194,59,34,.25)");
+  c.strokeStyle=INK;c.lineWidth=4;c.lineJoin="round";c.beginPath();let pen=0;const k=Math.max(1,Math.floor(n/900));for(let i=0;i<n;i+=k){const v=HB.h[i];if(v!==v){pen=0;continue}pen?c.lineTo(X(i),Y(v)):c.moveTo(X(i),Y(v));pen=1}c.stroke();
+  for(const w of g){c.beginPath();c.arc(X(w.hb.at),Y(w.hb.peak),10,0,7);c.fillStyle=ACC;c.fill();c.strokeStyle=PAPER;c.lineWidth=3;c.stroke()}
+  T(hhmm(S.t0),x0,y0+h0+44,`400 26px ${SS}`,DIM);T(hhmm(S.t0+n),1016,y0+h0+44,`400 26px ${SS}`,DIM,"right");
+  R(64,946,24,24,"rgba(194,59,34,.3)");T("파도를 탄 구간",100,967,`400 26px ${SS}`);c.beginPath();c.arc(342,958,10,0,7);c.fillStyle=ACC;c.fill();T("타고 난 뒤 가장 높았던 때",366,967,`400 26px ${SS}`);
+  trio(T,R,1040,[["최고 심박",String(HB.max)],["탄 뒤 최고 평균",af.length?String(Math.round(mean(af))):"없음"],["1분 뒤 회복",dr.length?minus(Math.round(mean(dr))):"없음"]])}
+/* 카드가 다시 그려질 때마다 분석 사진과 미리보기, 저장할 파일을 새로 만든다 */
+let qt;function queue(){clearTimeout(qt);FILES=null;qt=setTimeout(()=>{building=build(++prepId)},180)}
+let building=null;const canv=k=>k==="card"?$("cv"):CV[k],order=()=>["card",...Object.keys(SLIDES).filter(k=>SLIDES[k].ok())];
+async function build(id){
+  const ks=order(),jobs=await Promise.all(ks.slice(1).map(slide));if(id!==prepId)return;jobs.forEach(f=>f());
+  if(!ks.includes(cur))cur="card";strip(ks);await pack(id)}
+function strip(ks){
+  if(!$("strip").children.length||$("strip").dataset.k!==ks.join()){$("strip").dataset.k=ks.join();
+    $("strip").innerHTML=ks.map(k=>`<li><button data-v="${k}" aria-label="${k==="card"?"인증 카드":SLIDES[k].t} 크게 보기"><canvas width="160"></canvas></button><label><input type="checkbox" data-p="${k}">${SHORT[k]}</label></li>`).join("")}
+  for(const li of $("strip").children){const b=li.querySelector("button"),k=b.dataset.v,t=b.firstChild,q=canv(k);t.height=Math.round(160*q.height/q.width);const x=t.getContext("2d");x.imageSmoothingQuality="high";x.drawImage(q,0,0,160,t.height);b.setAttribute("aria-pressed",k===cur);li.querySelector("input").checked=PICKED.has(k)}
+  big()}
+function big(){const c=cur!=="card";$("cv").hidden=c;$("cs").hidden=!c;if(c){const q=CV[cur],t=$("cs");t.width=q.width;t.height=q.height;t.getContext("2d").drawImage(q,0,0);t.setAttribute("aria-label",SLIDES[cur].t+" 분석 사진")}}
+const picks=()=>order().filter(k=>PICKED.has(k)),toBlob=c=>new Promise((ok,no)=>{try{c.toBlob(b=>b?ok(b):no(new Error("blob")),"image/jpeg",.92)}catch(e){no(e)}});
+async function pack(id){
+  FILES=null;const ks=picks(),n=ks.length;$("pickn").textContent=n?`고른 사진 ${n}장. 카드 밑의 작은 그림에서 넣고 뺄 수 있습니다.`:"저장할 사진을 한 장 이상 골라 주세요.";
+  $("save").textContent=n>1?`사진 ${n}장 저장`:"이미지 저장";$("save").disabled=$("share").disabled=!n;
+  const all=order().filter(k=>k!=="hr"&&k!=="card");$("addall").hidden=!all.length;$("addall").textContent=all.every(k=>PICKED.has(k))?"카드만 남기기":"분석 사진도 넣기";
+  const bs=[];for(const k of ks)bs.push(await toBlob(canv(k)));if(id!==prepId)return;
+  FILES=bs.map((b,i)=>new File([b],`swellpress_${ymd(S.t0)}${fmt==="story"?"_story":""}${n>1?"_"+(i+1):""}.jpg`,{type:"image/jpeg"}))}
+const repack=()=>{building=pack(++prepId)};
+$("strip").onclick=e=>{const b=e.target.closest("[data-v]");if(!b)return;cur=b.dataset.v;$("strip").querySelectorAll("[data-v]").forEach(q=>q.setAttribute("aria-pressed",q===b));big()};
+$("strip").onchange=e=>{const k=e.target.dataset.p;if(!k)return;e.target.checked?PICKED.add(k):PICKED.delete(k);repack()};
+$("addall").onclick=()=>{const a=order().filter(k=>k!=="hr"&&k!=="card"),full=a.every(k=>PICKED.has(k));if(full)PICKED.delete("hr");else PICKED.add("card");a.forEach(k=>full?PICKED.delete(k):PICKED.add(k));if(full)PICKED.add("card");$("strip").querySelectorAll("[data-p]").forEach(q=>q.checked=PICKED.has(q.dataset.p));repack()};
 /* ---- 내 사진 배경 ---- */
 function setPhoto(p){PH=p;const v=!!p;$("unphoto").hidden=$("pctl").hidden=!v;$("photo").textContent=v?"다른 사진 고르기":"내 사진으로 바꾸기";$("cv").classList.toggle("mv",v);if(!v)$("cv").style.touchAction="";$("pzoom").value=1}
 $("photo").onclick=()=>$("pfile").click();
@@ -800,8 +960,6 @@ $("cv").onpointerdown=e=>{if(!PH)return;dg={x:e.clientX,y:e.clientY,px:PH.x,py:P
 $("cv").onpointermove=e=>{if(!dg||!PH)return;const k=1080/$("cv").clientWidth,lim=v=>Math.min(1,Math.max(0,v));
   if(PH.ex>2)PH.x=lim(dg.px-(e.clientX-dg.x)*k/PH.ex);if(PH.ey>2)PH.y=lim(dg.py-(e.clientY-dg.y)*k/PH.ey);shot()};
 $("cv").onpointerup=$("cv").onpointercancel=()=>{dg=null};
-const blob=()=>new Promise((ok,no)=>{try{$("cv").toBlob(b=>b?ok(b):no(),"image/jpeg",.92)}catch(e){no(e)}});
-const fname=()=>"swellpress_"+ymd(S.t0)+(fmt==="story"?"_story":"")+".jpg";
 function syncOpt(){$("t_sh").value=SH?Math.round(SH.deg/5)*5%360:0;$("o_sh").textContent=SH?comp(SH.deg)+"쪽 "+Math.round(SH.deg)+"°":"모름";$("shsrc").textContent="해변 쪽 방향: "+(SH?SRC[SH.src]:"정하지 못했습니다. 레프트와 라이트를 세려면 직접 맞춰 주세요.");$("t_on").value=opt.on;$("t_dur").value=opt.dur;$("t_dist").value=opt.dist;$("t_dir").checked=opt.dir;$("o_on").textContent=opt.on+"km/h";$("o_dur").textContent=opt.dur+"초";$("o_dist").textContent=opt.dist+"m"}
 async function load(file){
   if(!file)return;say("분석하는 중");
@@ -809,9 +967,15 @@ async function load(file){
   catch(e){say("파일을 읽지 못했습니다. "+(/[가-힣]/.test(e.message)?e.message:"형식이 손상되었을 수 있습니다."),1)}
 }
 addEventListener("hashchange",()=>{view();scrollTo(0,0);if(!S||!location.hash)say("")});
-$("save").onclick=async()=>{try{const a=document.createElement("a");a.href=URL.createObjectURL(await blob());a.download=fname();a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1e4)}catch(e){say("이미지를 만들지 못했습니다. 잠시 뒤 다시 눌러 주세요.",1)}};
-try{if(navigator.canShare&&navigator.canShare({files:[new File(["x"],"x.jpg",{type:"image/jpeg"})]}))$("share").hidden=false}catch(e){}
-$("share").onclick=async()=>{try{await navigator.share({files:[new File([await blob()],fname(),{type:"image/jpeg"})]})}catch(e){if(e&&e.name!=="AbortError")say("공유하지 못했습니다. 이미지 저장을 써 주세요.",1)}};
+/* 아이폰은 내려받기가 '파일' 앱으로 가므로 공유 창으로 사진 앱에 넣는다. 공유 창은 누른 직후에만 열려서 파일을 미리 만들어 둔다 */
+const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Mac/.test(navigator.platform)&&navigator.maxTouchPoints>1);
+let canS=false;try{canS=!!(navigator.canShare&&navigator.canShare({files:[new File(["x"],"x.jpg",{type:"image/jpeg"})]}))}catch(e){}
+$("share").hidden=!canS||IOS;$("saveh").textContent=IOS&&canS?"열리는 창에서 '이미지 저장'을 누르면 사진 앱에 들어갑니다. 인스타그램에서 순서대로 골라 올리세요.":"번호 순서대로 저장됩니다. 인스타그램에서 여러 장 선택으로 올리세요.";
+const ready=async()=>{for(let i=0;!FILES&&i<40;i++){await(building||0);if(!FILES)await new Promise(r=>setTimeout(r,100))}if(!FILES)throw new Error("not ready");return FILES};
+const doShare=async()=>{const f=FILES||await ready();await navigator.share({files:f})};
+const oops=e=>{if(!e||e.name!=="AbortError")say(e&&e.name==="NotAllowedError"?"사진을 준비했습니다. 한 번 더 눌러 주세요.":"이미지를 만들지 못했습니다. 잠시 뒤 다시 눌러 주세요.",1)};
+$("save").onclick=async()=>{try{if(IOS&&canS)return await doShare();const f=FILES||await ready();for(let i=0;i<f.length;i++){const a=document.createElement("a");a.href=URL.createObjectURL(f[i]);a.download=f[i].name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2e4);if(i<f.length-1)await new Promise(r=>setTimeout(r,350))}}catch(e){oops(e)}};
+$("share").onclick=()=>doShare().catch(oops);
 document.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{fmt=b.dataset.f;document.querySelectorAll("[data-f]").forEach(q=>q.setAttribute("aria-pressed",q===b));shot()});
 let pt;$("place").oninput=()=>{clearTimeout(pt);pt=setTimeout(shot,200)};
 $("again").onclick=()=>{location.hash=""};
