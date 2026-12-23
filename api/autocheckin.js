@@ -107,7 +107,7 @@ export async function GET(req) {
     if (r.period != null) parts.push(`${Math.round(r.period)}초`);
     if (ws != null) parts.push(st?.wind != null ? `${st.station} 바람 ${ws.toFixed(1)}m/s` : `바람 ${ws.toFixed(1)}m/s`);
     out.push({ spot: spot.name, size_label: sizeOf(h), cond_label: condOf(ws, ws != null && ws < 1 ? 'calm' : r.rel?.cls),
-      crowd: null, rideable: rideOf(r.s, h), note: '자동 관측 · ' + parts.join(' · '),
+      crowd: null, rideable: rideOf(r.s, h), note: (obsWave != null ? '자동 관측 · ' : '자동 추정 · ') + parts.join(' · '),
       verified: false, dist_m: null, source: 'auto', model_wave: r.wave, model_period: r.period, model_score: r.s, client_id: 'swellpress-auto' });
   }
 

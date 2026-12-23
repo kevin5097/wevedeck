@@ -1101,10 +1101,10 @@ function renderCheckin(sp,cur){
   const all=checkinCache||[], nowD=new Date();
   const auto=all.filter(c=>c.source==="auto"&&new Date(c.expires_at)>nowD).sort((a,b)=>b.created_at.localeCompare(a.created_at))[0];
   const sum=checkinSummary(all.filter(c=>c.source!=="auto"));
-  const autoLine=auto?`<div class="ci-auto"><span class="gk">자동 관측</span>
+  const autoLine=auto?`<div class="ci-auto"><span class="gk">${/부이/.test(auto.note||"")?"자동 관측":"자동 추정"}</span>
       <span class="tag ${RIDE[auto.rideable]?auto.rideable:'mid'}">${RIDE[auto.rideable]||"–"}</span>
       <b>${escH(auto.size_label||"")}</b>${auto.cond_label?` · ${escH(auto.cond_label)}`:""}
-      <small>${escH((auto.note||"").replace(/^자동 관측 · /,""))} · ${agoText(auto.created_at)}</small></div>`:"";
+      <small>${escH((auto.note||"").replace(/^자동 (관측|추정) · /,""))} · ${agoText(auto.created_at)}</small></div>`:"";
   let body, sampleNote="";
   if(sum){
     body=autoLine+checkinCardBody(sum);
