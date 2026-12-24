@@ -1,6 +1,6 @@
 // GET /api/caption?date=YYYY-MM-DD → { date, caption, image_url, rows }
 // Zapier/텔레그램용. image_url에는 캐시 우회용 v 파라미터 포함.
-import { getEdition, holidayCaption, kstDate, buildCaption } from './_forecast.js';
+import { getEdition, threadsText, holidayCaption, kstDate, buildCaption } from './_forecast.js';
 
 // Node.js 런타임 (Web 표준 Request/Response 시그니처)
 
@@ -19,6 +19,7 @@ export async function GET(req) {
       caption: hol.holiday ? holidayCaption(date, hol) : buildCaption(date, rows),
       // 카드도 캡션과 같은 판정을 쓰도록 휴간 여부를 고정해서 넘긴다
       image_url: `${url.origin}/api/card?date=${date}&holiday=${hol.holiday ? 1 : 0}&v=${Date.now()}`,
+      threads_text: threadsText(date, rows, hol),
       story_url: `${url.origin}/api/card?date=${date}&holiday=${hol.holiday ? 1 : 0}&fmt=story&v=${Date.now()}`,
       // 스토리에 붙일 링크 스티커 주소와 짧은 안내 (텔레그램 메시지용)
       story_text: `스토리용 · ${hol.holiday ? '휴간' : '내일 파도'}\n링크 스티커: swellpress.vercel.app/?ref=ig_story`,

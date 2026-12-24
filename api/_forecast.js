@@ -240,3 +240,27 @@ export async function getEdition(date = kstDate(1), opts = {}) {
   const hol = await getHoliday(date, { force: opts.force, nat });
   return { rows, hol };
 }
+
+/* ===== 쓰레드용 짧은 글 (매일 17시 텔레그램에 같이 보냄) ===== */
+export function threadsText(date, rows, hol) {
+  const { long } = dateLabel(date), ed = edition(date);
+  const when = ed.weekend ? '이번 주말' : '내일';
+  const link = 'swellpress.vercel.app/?ref=threads';
+  if (hol.holiday) {
+    const t = hol.top, n = hol.next;
+    return [
+      `${long} ${ed.weekend ? '주말판' : ''} 휴간합니다.`.replace('  ', ' '),
+      `${when}은 전국 ${hol.total}개 해변 중 탈 만한 곳이 없습니다. 가장 나은 곳도 ${t.name} ${t.score.toFixed(1)}점, ${f1(t.wave, 'm')}.`,
+      n ? `다음 파도는 ${dateLabel(n.date).long}, ${n.name}(${n.region}) ${n.score.toFixed(1)}점 예상.` : '예보 범위 안에는 아직 다음 파도가 안 보입니다.',
+      '', link,
+    ].join('\n');
+  }
+  const [a, b, c] = rows;
+  const wind = a.windText === '-' ? '' : `, ${a.windText}${a.relLabel ? ' ' + a.relLabel : ''}`;
+  return [
+    `${when} 파도 1위는 ${a.name}(${a.region}) ${a.score.toFixed(1)}점, ${a.verdict}.`,
+    `${hh(a.hour, a.dayTag)} ${f1(a.wave, 'm')} ${f0(a.period, '초')}${wind}.`,
+    [b, c].filter(Boolean).map((r, i) => `${i + 2}위 ${r.name} ${r.score.toFixed(1)}`).join(' · '),
+    '', `전체 순위 ${link}`,
+  ].join('\n');
+}
