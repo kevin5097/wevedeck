@@ -256,7 +256,7 @@ export function threadsText(date, rows, hol) {
     ].join('\n');
   }
   const [a, b, c] = rows;
-  const wind = a.windText === '-' ? '' : `, ${a.windText}${a.relLabel ? ' ' + a.relLabel : ''}`;
+  const wind = (!a.windText || a.windText === '-') ? '' : (a.relLabel && a.relLabel !== a.windText && !a.windText.includes(a.relLabel)) ? `, ${a.windText} ${a.relLabel}` : `, ${a.windText}`;
   return [
     `${when} 파도 1위는 ${a.name}(${a.region}) ${a.score.toFixed(1)}점, ${a.verdict}.`,
     `${hh(a.hour, a.dayTag)} ${f1(a.wave, 'm')} ${f0(a.period, '초')}${wind}.`,
