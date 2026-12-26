@@ -959,7 +959,7 @@ function renderResult(){
   // 지도·순위의 '오늘' 점수는 지금 이후 가장 좋은 시각 기준이라, 지금 점수와 다를 때 같이 보여 준다
   const restBest=dayIdx===0?bestOfDay(all.filter(h=>h.hour>=nowH.hour)):null;
   const restTxt=restBest&&restBest.hour!==nowH.hour&&restBest.s!=null?` · 오늘 남은 베스트 ${fmtH(restBest.hour)} ${restBest.s.toFixed(1)}점 (지도·순위 점수)`:"";
-  const fitTxt=merge.fit?` · ${String(merge.fit.name).replace(/해수욕장$/,"")} 부이 관측 ${n1(merge.fit.obs)}m에 맞춰 예보 파고 ×${merge.fit.ratio.toFixed(2)} 보정(12시간에 걸쳐 원래 예보로)`:"";
+  const fitTxt=merge.fit?` · ${String(merge.fit.name).replace(/해수욕장/g,"")} 부이 ${merge.fit.code.includes("+")?"관측":`관측 ${n1(merge.fit.obs)}m`}에 맞춰 예보 파고 ×${merge.fit.ratio.toFixed(2)} 보정(12시간에 걸쳐 원래 예보로)`:"";
   const basis=(dayIdx===0?`지금 ${fmtH(nowH.hour)} 기준${restTxt}`:`${dayLbl} ${fmtH(cur.hour)}${best?" 베스트 타임":""} 기준`)+fitTxt;
   const wx=warnExcluded(sp.name)?warnFor(sp.name):null;
   const tides=tideEvents(all);
