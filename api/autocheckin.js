@@ -74,14 +74,15 @@ async function buoys() {
 
 const SIZES = [[0.2, '장판'], [0.3, '발목'], [0.5, '무릎'], [0.7, '허벅지'], [0.9, '허리'], [1.2, '가슴'], [1.5, '어깨'], [2.0, '머리'], [99, '오버헤드']];
 const sizeOf = (h) => SIZES.find(([m]) => h < m)[1];
-function condOf(ws, relCls) {
+function condOf(ws, relCls, h) {
+  if (h != null && h >= 2.8) return '정크'; // 큰 너울은 바람과 상관없이 해변 전체가 한꺼번에 부서진다(12/26 경포·동호·남애 웹캠 대조)
   if (ws == null) return null;
   if (ws < 2.5) return '클린'; // 2~3m/s 미만 약한 바람은 방향과 상관없이 면이 거의 흐트러지지 않는다(12/23 제주 웹캠 대조)
   if (relCls === 'off') return ws < 8 ? '클린' : '초피';
   if (relCls === 'on') return ws < 5 ? '초피' : '정크';
   return ws < 4 ? '클린' : ws < 7 ? '초피' : '정크';
 }
-const rideOf = (s, h) => (h < 0.3 ? 'bad' : s >= 6 ? 'good' : s >= 4 ? 'ok' : 'bad');
+const rideOf = (s, h) => (h < 0.3 || h >= 3 ? 'bad' : s >= 6 ? 'good' : s >= 4 ? 'ok' : 'bad');
 
 export async function GET(req) {
   const url = new URL(req.url);
@@ -119,7 +120,7 @@ export async function GET(req) {
     if (ws != null) parts.push(ob?.wind != null ? `바람 ${ws.toFixed(1)}m/s` : st?.wind != null ? `${st.station} 관측 바람 ${ws.toFixed(1)}m/s` : `예보 바람 ${ws.toFixed(1)}m/s`);
     if (ob) parts.push(`부이까지 ${Math.round(bd)}km`);
     const obsWave = ob ? h : null;
-    out.push({ spot: spot.name, size_label: sizeOf(h), cond_label: condOf(ws, relCls),
+    out.push({ spot: spot.name, size_label: sizeOf(h), cond_label: condOf(ws, relCls, h),
       crowd: null, rideable: rideOf(sc.s, h), note: (obsWave != null ? '자동 관측 · ' : '자동 추정 · ') + parts.join(' · '),
       verified: false, dist_m: null, source: 'auto', model_wave: r.wave, model_period: r.period, model_score: r.s, client_id: 'swellpress-auto', expires_at: expires });
   }

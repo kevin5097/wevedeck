@@ -32,7 +32,13 @@
     const r = s / (s + w);
     return { q: r, label: r >= .7 ? "클린" : r >= .45 ? "보통" : "초피", cls: r >= .7 ? "good" : r >= .45 ? "mid" : "bad", ratio: r };
   }
-  function evaluate(h, p, wind, windQ, swQ, clQ) {
+  // 큰 파도 감점: 국내 해변 대부분은 모래 바닥 비치 브레이크라 2m를 넘으면 해변 전체가 한꺼번에 부서지기 쉽다(클로즈아웃).
+  // 2.0m까지 그대로, 3.5m 이상 ×0.45. 큰 파도를 버티는 곳은 지형 프로필 maxH(m)로 시작점을 올린다.
+  function bigDamp(h, maxH) {
+    const a = maxH || 2.0, b = a + 1.5;
+    return h <= a ? 1 : h >= b ? 0.45 : 1 - 0.55 * (h - a) / (b - a);
+  }
+  function evaluate(h, p, wind, windQ, swQ, clQ, maxH) {
     if (h == null) return null;
     let sh;
     if (h < 0.3) sh = 0; else if (h < 1.2) sh = (h - 0.3) / 0.9;
@@ -42,7 +48,8 @@
     const parts = { 파고: sh, 주기: sp, 바람: sw, 스웰각: swQ, 정돈도: clQ };
     // 파도가 작으면 바람·각도·정돈도가 좋아도 탈 파도가 없다 → 총점을 깎는다 (0.2m 이하 ×0.45, 0.5m 이상 그대로)
     const g = h >= 0.5 ? 1 : h <= 0.2 ? 0.45 : 0.45 + 0.55 * (h - 0.2) / 0.3;
-    const total = (sh * .30 + sp * .20 + sw * .22 + swQ * .16 + clQ * .12) * g;
+    const G = bigDamp(h, maxH);
+    const total = (sh * .30 + sp * .20 + sw * .22 + swQ * .16 + clQ * .12) * g * G;
     return { total: Math.round(total * 100) / 10, parts };
   }
   const verdict = s => s == null ? "자료 없음" : s >= 7.5 ? "아주 좋음" : s >= 6 ? "좋음" : s >= 4.5 ? "탈 만함" : s >= 3 ? "아쉬움" : "플랫에 가까움";
@@ -79,7 +86,7 @@
     if (o.ws != null && o.ws < 1) rel = { ...rel, label: "무풍", cls: "calm" };
     const win = swellWindowP(o.swD ?? o.waveDir, o.facing, pf);
     const cl = cleanliness(o.swH, o.wwH);
-    const ev = evaluate(o.h, o.p, o.ws, rel.q, win.q, cl.q);
+    const ev = evaluate(o.h, o.p, o.ws, rel.q, win.q, cl.q, pf && +pf.maxH > 0 ? +pf.maxH : null);
     let tideFit = null;
     if (pf && pf.tide && o.tide != null && o.tmin != null && o.tmax > o.tmin) {
       const pos = (o.tide - o.tmin) / (o.tmax - o.tmin);
