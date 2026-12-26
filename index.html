@@ -20,7 +20,7 @@
   --paper:#f3efe6; --ink:#141210; --accent:#c23b22; --land:#e7e1d4;
   --deep:#f3efe6; --hull:#f3efe6; --panel:#ebe6da;
   --grid:#cfc8ba; --line:#141210;
-  --ink-dim:#5f594f;
+  --ink-dim:#5f594f; --ink-mute:#6f685d; --ink-soft:#3d3830; --rule-soft:#b9b1a2; --bar-bg:#ddd6c8; --field:#faf8f3;
   --swell:#c23b22; --dawn:#8a6414; --warn:#9b2c2c;
   --on-accent:#f3efe6;
   --serif:'Noto Serif KR',serif;
@@ -30,7 +30,7 @@
 html{-webkit-text-size-adjust:100%}
 body{background:var(--deep);color:var(--ink);
   font-family:'IBM Plex Sans KR',-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;
-  font-size:15px;line-height:1.6;font-variant-numeric:tabular-nums;min-height:100vh;
+  font-size:15px;line-height:1.6;font-variant-numeric:tabular-nums;min-height:100vh;min-height:100dvh;
   padding-bottom:env(safe-area-inset-bottom)}
 .wrap{max-width:760px;margin:0 auto;padding:16px 16px 48px}
 @media(min-width:761px){.wrap{max-width:1100px}}
@@ -266,7 +266,7 @@ dialog#opDlg{max-width:560px;width:94vw}
   border-radius:2px;padding:8px 8px;font:inherit;font-size:14px}
 .oprow-sel .opsave{flex:1;min-width:84px;min-height:40px;border:0;border-radius:2px;background:var(--swell);color:var(--on-accent);font:inherit;font-size:14px;font-weight:700;cursor:pointer}
 .op-close{width:100%;min-height:var(--tap);margin-top:8px;background:transparent;border:1px solid var(--grid);color:var(--ink);border-radius:2px;font:inherit;font-size:14px;cursor:pointer}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 
 /* ================= A안 에디토리얼 오버라이드 ================= */
 body{font-size:15px;line-height:1.65}
@@ -310,7 +310,7 @@ ol.toplist{list-style:none;margin:0;padding:0}
 ol.toplist li button{all:unset;box-sizing:border-box;width:100%;cursor:pointer;display:grid;grid-template-columns:32px 1fr auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--grid);min-height:56px}
 ol.toplist li button:hover .nm{color:var(--accent)}
 ol.toplist li button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.toplist .rk{font-family:var(--serif);font-weight:700;font-size:18px;color:#6f685d}
+.toplist .rk{font-family:var(--serif);font-weight:700;font-size:18px;color:var(--ink-mute)}
 .toplist .nm{font-weight:500;font-size:16px}
 .toplist .nm small{font-weight:400;font-size:12px;color:var(--ink-dim);margin-left:4px}
 .wtag{display:inline-block;margin-left:8px;padding:0 4px;font-size:12px;font-weight:700;color:var(--warn);border:1px solid var(--warn);vertical-align:2px;white-space:nowrap}
@@ -340,8 +340,24 @@ ol.toplist li button:focus-visible{outline:2px solid var(--accent);outline-offse
 .chips button[aria-pressed="true"]{background:var(--ink);color:var(--paper);font-weight:500}
 svg.wmap{display:block;width:100%;max-width:420px;height:auto;margin:8px auto 0}
 svg.wmap .pin{cursor:pointer;outline:none}
-svg.wmap .pin:focus-visible circle:last-child{stroke:var(--accent);stroke-width:3}
-.legend{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:12px;padding-top:12px;border-top:1px solid var(--ink);font-size:12px;color:#3d3830}
+svg.wmap .pin:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+svg.wmap .pin:focus-visible circle:last-child{stroke:var(--ink);stroke-width:4;paint-order:stroke}
+svg.wmap .pin:focus-visible circle:first-child{fill:var(--accent);fill-opacity:.22}
+/* 누르는 영역 44px: 보이는 크기는 그대로 두고 바깥으로 넓힌다 */
+.hit,.mini,.cfgbtn{position:relative}.hit::before,.mini::before,.cfgbtn::before{content:"";position:absolute;inset:50% auto auto 50%;width:max(100%,44px);height:max(100%,44px);transform:translate(-50%,-50%)}
+.chips button,.days button,.pick button,.wopt{min-height:44px!important}
+.crumbs button{min-height:44px;padding:0 4px}
+.maplink{display:inline-flex;align-items:center;min-height:44px;padding:0 4px;font-size:12px;color:var(--ink)}
+/* 알림(토스트) */
+#toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translate(-50%,8px);z-index:50;max-width:min(92vw,440px);
+  padding:12px 16px;background:var(--ink);color:var(--paper);font-size:14px;line-height:1.5;opacity:0;pointer-events:none;transition:opacity .18s ease,transform .18s ease}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+/* 불러오는 중: 최종 화면 모양으로 자리를 잡아 둔다 */
+.sk{padding:8px 0 24px}.sk i{display:block;background:var(--panel);margin-top:12px}
+.sk .t{height:18px;width:40%}.sk .h{height:56px;width:70%}.sk .l{height:14px;width:100%}.sk .l.s{width:60%}.sk .b{height:160px;margin-top:24px}
+.sk .row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.sk .row i{height:56px}
+.form button.primary[aria-disabled="true"]{opacity:.45;cursor:not-allowed}
+.legend{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:12px;padding-top:12px;border-top:1px solid var(--ink);font-size:12px;color:var(--ink-soft)}
 .legend span{display:flex;align-items:center;gap:8px}
 .legend i{width:12px;height:12px;border-radius:50%;display:block;box-sizing:border-box}
 .homemeta{margin-top:16px;font-size:12px;color:var(--ink-dim);line-height:1.7}
@@ -375,13 +391,13 @@ svg.wmap .pin:focus-visible circle:last-child{stroke:var(--accent);stroke-width:
 .gear .gi a{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
 .gear.shop{border-top:0;margin-top:0}
 .gear small{flex-basis:100%;font-size:12px;color:var(--ink-dim)}
-.bd span{background:#ddd6c8;border-radius:0}
+.bd span{background:var(--bar-bg);border-radius:0}
 .bd span i{background:var(--ink);border-radius:0;margin:0}
 .facts dd{font-family:var(--serif);font-weight:700;font-size:18px}
 .tag{border-radius:0;padding:0 8px;font-weight:500}
 .tag.off,.tag.good{background:var(--ink);color:var(--paper)}
 .tag.side,.tag.mid{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
-.tag.on,.tag.bad{background:transparent;color:#6f685d;box-shadow:inset 0 0 0 1px #b9b1a2}
+.tag.on,.tag.bad{background:transparent;color:var(--ink-mute);box-shadow:inset 0 0 0 1px var(--rule-soft)}
 .box h3{font-family:inherit;font-size:12px;letter-spacing:.04em;color:var(--ink-dim)}
 .days button{border-radius:0;border-color:var(--ink);color:var(--ink)}
 .days button[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
@@ -392,7 +408,7 @@ svg.wmap .pin:focus-visible circle:last-child{stroke:var(--accent);stroke-width:
 .waveline{stroke:var(--accent)}
 .windarrow.off{stroke:var(--accent)}
 .bestband{fill:rgba(194,59,34,.07);stroke:var(--accent)}
-.form input,.form select,.oprow-sel select,.op-region,.sheet input[type=url],.sheet input[type=text]{border-radius:0;border-color:var(--ink);background:#faf8f3}
+.form input,.form select,.oprow-sel select,.op-region,.sheet input[type=url],.sheet input[type=text]{border-radius:0;border-color:var(--ink);background:var(--field)}
 .form button,.sheet button,.pick button,.mini,.cfgbtn,.op-close,.oppick button{border-radius:0;border-color:var(--ink)}
 .form button.primary,.sheet button.primary,.pick button[aria-pressed="true"],.oppick button[aria-pressed="true"],.oprow-sel .opsave{background:var(--ink);border-color:var(--ink);color:var(--paper)}
 dialog{background:var(--paper);border:1px solid var(--ink);border-radius:0}
@@ -417,14 +433,14 @@ h1,h2,h3,.lede{text-wrap:balance}
   <div class="mast-bar">
     <div class="mast-title"><h1><a href="/" id="homeLink">SWELLPRESS</a></h1>
     <span class="tagline">국내 파도 일간지</span></div>
-    <a class="igbtn" id="igBtn" href="https://instagram.com/swellpress.kr" target="_blank" rel="noopener" aria-label="인스타그램 @swellpress.kr">
+    <a class="igbtn hit" id="igBtn" href="https://instagram.com/swellpress.kr" target="_blank" rel="noopener" aria-label="인스타그램 @swellpress.kr">
       <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <rect x="2" y="2" width="20" height="20" rx="5.5"/>
         <circle cx="12" cy="12" r="4.2"/>
         <circle cx="17.4" cy="6.6" r="1.1" fill="currentColor" stroke="none"/>
       </svg>
     </a>
-    <button class="helpbtn" id="helpBtn" aria-label="이 앱 설명">?</button>
+    <button class="helpbtn hit" id="helpBtn" aria-label="이 앱 설명">?</button>
     <button class="cfgbtn" id="cfgBtn" hidden>동기화 설정</button>
   </div>
 </header>
@@ -441,7 +457,7 @@ h1,h2,h3,.lede{text-wrap:balance}
   <ol class="toplist" id="topList"></ol>
   <div class="sechead"><h3>권역별 체크인 1위</h3><span id="ciSub">오늘 현장 체크인 기준</span></div>
   <div class="cinum" id="ciTop"></div>
-  <div class="sechead"><h3>해안선 지도</h3><a href="/surf-map.html" style="font-size:12px;color:var(--ink)">크게 보기 →</a></div>
+  <div class="sechead"><h3>해안선 지도</h3><a class="maplink" href="/surf-map.html">크게 보기 →</a></div>
   <div class="chips" id="mapChips">
     <button data-mfocus="" aria-pressed="true">전국</button><button data-mfocus="동해">동해</button><button data-mfocus="남해">남해</button><button data-mfocus="서해">서해</button><button data-mfocus="제주">제주</button>
   </div>
@@ -450,7 +466,7 @@ h1,h2,h3,.lede{text-wrap:balance}
     <span><i style="background:var(--accent)"></i>7.5+ 아주 좋음</span>
     <span><i style="background:var(--ink)"></i>6+ 좋음</span>
     <span><i style="border:1.5px solid var(--ink)"></i>4.5+ 탈 만함</span>
-    <span><i style="background:#b9b1a2"></i>그 아래</span>
+    <span><i style="background:var(--rule-soft)"></i>그 아래</span>
   </div>
   <div class="sechead"><h3>해변 찾기</h3><span>해역 › 지역 › 해변</span></div>
   <section class="picker" style="margin-top:0;border-top:0">
@@ -463,7 +479,7 @@ h1,h2,h3,.lede{text-wrap:balance}
 
 <section id="detail" hidden>
   <button class="backlink" id="backBtn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>전국 추천으로</button>
-  <section id="result"></section>
+  <section id="result" aria-live="polite"></section>
 </section>
 </div>
 
@@ -612,6 +628,7 @@ async function sha256hex(s){
   return [...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,"0")).join("");
 }
 
+function toast(msg,ms=3200){const t=document.getElementById("toast");if(!t)return;t.textContent=msg;t.classList.add("show");clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.remove("show"),ms);}
 const escH=v=>String(v??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
 const LS = {
   get(k, d){ try{ const v=localStorage.getItem(k); return v?JSON.parse(v):d; }catch(e){ return d; } },
@@ -820,6 +837,7 @@ function drawMini(spots, focus, active){
     `<span class="cap">${active?active.name:focus} · ${homeDay==="weekend"?"주말":homeDay==="tomorrow"?"내일":"오늘"} 베스트 점수</span>`;
 }
 $mini.onclick=e=>{const g=e.target.closest(".pin");if(!g)return;const sp=SPOTS.find(s=>s.name===g.dataset.spot);if(sp)pickSpot(sp);};
+$mini.addEventListener("keydown",e=>{ if((e.key==="Enter"||e.key===" ")&&e.target.closest(".pin")){ e.preventDefault(); e.target.closest(".pin").dispatchEvent(new MouseEvent("click",{bubbles:true})); }});
 
 /* ================= 데이터 로드 ================= */
 /* ---------- 예보 캐시 + 병렬 로딩 ----------
@@ -880,16 +898,18 @@ async function pickSpot(sp, opts){
         return;
       }
     } else {
-      $result.innerHTML=`<div class="loading">${sp.name} 파도 정보를 불러오는 중…</div>`;
+      $result.setAttribute("aria-busy","true");
+      $result.innerHTML=`<div class="sk" aria-label="${escH(sp.name)} 파도 정보를 불러오는 중"><i class="t"></i><i class="h"></i><i class="l"></i><i class="l s"></i><div class="row"><i></i><i></i><i></i><i></i></div><i class="b"></i></div>`;
     }
     const [pf,fc,ci]=await Promise.all([pfP,fcP,ciP]);
     if(seq!==pickSeq) return;
     profileCache=pf; checkinCache=ci;
-    applyForecast(sp,fc); renderResult();
+    applyForecast(sp,fc); renderResult(); $result.removeAttribute("aria-busy");
   }catch(err){
     if(seq!==pickSeq) return;
     if(cached) return;                // 캐시 화면은 유지
-    $result.innerHTML=`<div class="err"><b>데이터를 불러오지 못했습니다</b>${err.message}<br><br>
+    $result.removeAttribute("aria-busy");
+    $result.innerHTML=`<div class="err"><b>데이터를 불러오지 못했습니다</b>${escH(err.message)}<br><br>
       인터넷 연결을 확인한 뒤 해변을 다시 눌러 주세요.</div>`;
   }
 }
@@ -1147,17 +1167,17 @@ function openCheckinForm(sp,cur){
     <label>사람${btns("crowd",["한산","보통","붐빔"])}</label>
     <label>한줄<input id="ciNote" type="text" maxlength="50" placeholder="예: 셋업 남쪽이 깔끔, 바람 곧 들어올 듯"></label>
     <p class="hint" id="ciGeo">위치를 확인하면 '현장 인증'으로 올라갑니다.</p>
-    <div class="btns"><button id="ciCancel">취소</button><button id="ciSave" class="primary">통신 보내기</button></div>
+    <div class="btns"><button id="ciCancel">취소</button><button id="ciSave" class="primary" aria-disabled="true">통신 보내기</button></div>
   </div>`;
   const picked={rideable:null,size:null,cond:null,crowd:null};
   document.querySelectorAll("#ciForm .pick").forEach(g=>g.onclick=e=>{
     const b=e.target.closest("button");if(!b)return;
     g.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));
-    picked[g.dataset.name]=b.dataset.v;});
+    picked[g.dataset.name]=b.dataset.v;
+    const sv=document.getElementById("ciSave"); if(sv) sv.setAttribute("aria-disabled", picked.rideable&&picked.size?"false":"true");});
   document.getElementById("ciCancel").onclick=()=>{document.getElementById("ciForm").innerHTML="";};
   document.getElementById("ciSave").onclick=async()=>{
-    if(!picked.rideable){alert("'지금 탈 만한가'를 골라 주세요.");return;}
-    if(!picked.size){alert("크기를 골라 주세요.");return;}
+    if(!picked.rideable||!picked.size){toast(!picked.rideable?"'지금 탈 만한가'를 먼저 골라 주세요.":"크기를 먼저 골라 주세요.");return;}
     const btn=document.getElementById("ciSave"); btn.textContent="위치 확인 중…";
     const geo=document.getElementById("ciGeo");
     const pos=await getPosition();
@@ -1174,9 +1194,10 @@ function openCheckinForm(sp,cur){
       verified,dist_m:dist,
       model:{wave:cur.wave??null,period:cur.period??null,score:cur.s??null}};
     const res=await addCheckin(entry);
-    if(!res.ok&&res.rate){ alert("이 해변에는 30분에 한 번만 통신을 보낼 수 있습니다."); btn.textContent="통신 보내기"; return; }
+    if(!res.ok&&res.rate){ toast("이 해변에는 30분에 한 번만 통신을 보낼 수 있습니다."); btn.textContent="통신 보내기"; return; }
     checkinCache=await liveCheckins(sp.name);
     renderCheckin(sp,cur); renderBoard(sp); loadCiTop();
+    toast(res.cloud?`${sp.name} 현장 통신을 올렸습니다.`:"이 기기에만 저장했습니다. 연결되면 다시 보내 주세요.");
   };
 }
 
@@ -1311,12 +1332,12 @@ function applyAdmin(){
 // 운영자 모드 진입/해제 — 롱프레스와 #op 해시 양쪽에서 호출
 async function toggleAdmin(){
   if(LS.get("surf.admin",false)){
-    LS.set("surf.admin",false); applyAdmin(); alert("운영자 모드 OFF"); return;
+    LS.set("surf.admin",false); applyAdmin(); toast("운영자 모드를 껐습니다."); return;
   }
   const pw=prompt("운영자 비밀번호"); if(pw==null) return;
   const ok=(await sha256hex(pw))===ADMIN_HASH;
-  if(ok){ LS.set("surf.admin",true); applyAdmin(); alert("운영자 모드 ON — 하단 ‘운영자 입력’ 버튼이 표시됩니다."); }
-  else alert("비밀번호가 맞지 않습니다.");
+  if(ok){ LS.set("surf.admin",true); applyAdmin(); toast("운영자 모드를 켰습니다. 하단에 ‘운영자 입력’ 버튼이 보입니다."); }
+  else toast("비밀번호가 맞지 않습니다.");
 }
 (function(){
   const logo=document.querySelector("header h1"); if(!logo) return;
@@ -1515,7 +1536,7 @@ async function loadHome(force){
     natData=await WAVENATIONAL.load({supabase:hasCloud()?cfg():null, force});
     renderHome();
   }catch(e){
-    document.getElementById("cover").innerHTML=`<div class="err"><b>전국 예보를 불러오지 못했습니다</b>${e.message}<br>아래 '해변 찾기'로 해변을 직접 골라 보세요.</div>`;
+    document.getElementById("cover").innerHTML=`<div class="err"><b>전국 예보를 불러오지 못했습니다</b>${escH(e.message)}<br>아래 '해변 찾기'로 해변을 직접 골라 보세요.</div>`;
   }
 }
 function renderHome(){
@@ -1640,5 +1661,6 @@ renderCiTop(); loadCiTop();
 checkOpHash();
 if(!LS.get("surf.introSeen", false)) openIntro();
 </script>
+<div id="toast" role="status" aria-live="polite"></div>
 </body>
 </html>
