@@ -65,7 +65,7 @@ async function manual(list) {
   const done = [], bad = [];
   for (const a of list.slice(0, 30)) {
     const spot = SPOTS.find((s) => s.name === a.spot)?.name;
-    if (!spot) { bad.push(String(a.spot)); continue; }
+    if (!spot) { bad.push(a?.spot ? `${a.spot}(목록에 없는 해변)` : '해변 이름 없음'); continue; }
     const row = { spot, size_label: SIZES.includes(a.size) ? a.size : null, cond_label: ['클린', '초피', '정크'].includes(a.cond) ? a.cond : null,
       crowd: ['한산', '보통', '붐빔'].includes(a.crowd) ? a.crowd : null, rideable: ['good', 'ok', 'bad'].includes(a.rideable) ? a.rideable : 'ok',
       note: `웹캠 추정 · ${String(a.note || '').slice(0, 80)}`, verified: false, dist_m: null, source: 'cctv', client_id: 'swellpress-cctv', expires_at: exp };
