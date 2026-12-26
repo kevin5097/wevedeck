@@ -4,7 +4,7 @@
   const MARINE = "https://marine-api.open-meteo.com/v1/marine";
   const FORECAST = "https://api.open-meteo.com/v1/forecast";
   const MV = "wave_height,wave_direction,wave_period,wind_wave_height,swell_wave_height,swell_wave_direction,swell_wave_period,sea_surface_temperature,sea_level_height_msl";
-  const TTL = 30 * 60 * 1000, KEY = "surf.national.v7";
+  const TTL = 30 * 60 * 1000, KEY = "surf.national.v8";
   const DIR8 = ["북", "북동", "동", "남동", "남", "남서", "서", "북서"];
   const dir8 = (d) => (d == null ? "" : DIR8[Math.round((((d % 360) + 360) % 360) / 45) % 8]);
 
@@ -30,16 +30,22 @@
   }
 
   /* 원자료(fetch) → 해변별 시간 행. 캐시에는 원자료만 저장해 점수 로직이 바뀌어도 즉시 반영 */
-  async function fetchRaw(spots, sb) {
+  async function fetchBuoys() {
+    if (typeof location === "undefined") return [];
+    try { const j = await fetch("/api/buoys").then((r) => r.json()); return Array.isArray(j.list) ? j.list : []; } catch (e) { return []; }
+  }
+  async function fetchRaw(spots, sb, buoys) {
     const lat = spots.map((s) => s.lat).join(","), lon = spots.map((s) => s.lon).join(",");
     const q = `latitude=${lat}&longitude=${lon}&timezone=Asia%2FSeoul&forecast_days=4`;
+    let buoysOut = [];
     const [m, w, profiles] = await Promise.all([
       fetch(`${MARINE}?${q}&hourly=${MV}`).then((r) => r.json()),
       fetch(`${FORECAST}?${q}&hourly=wind_speed_10m,wind_direction_10m,temperature_2m&wind_speed_unit=ms`).then((r) => r.json()),
       loadProfiles(sb),
-    ]);
+      buoys ? Promise.resolve(buoys) : fetchBuoys(),
+    ]).then(([m, w, p, b]) => (buoysOut = b, [m, w, p]));
     if (m.error || w.error) throw new Error((m.reason || w.reason) || "예보 요청 오류");
-    return { at: Date.now(), m: Array.isArray(m) ? m : [m], w: Array.isArray(w) ? w : [w], profiles };
+    return { at: Date.now(), m: Array.isArray(m) ? m : [m], w: Array.isArray(w) ? w : [w], profiles, buoys: buoysOut };
   }
 
   function compute(spots, raw) {
@@ -50,18 +56,20 @@
       const wi = {}; (wh.time || []).forEach((t, k) => (wi[t] = k));
       const tideAll = (mh.sea_level_height_msl || []).filter((v) => v != null);
       const tmin = tideAll.length ? Math.min(...tideAll) : null, tmax = tideAll.length ? Math.max(...tideAll) : null;
+      const fit = S.buoyFit ? S.buoyFit(sp, raw.buoys, mh.time || [], mh.wave_height || []) : null;
       const rows = (mh.time || []).map((t, k) => {
         const j = wi[t];
+        const fk = fit ? fit.f(t) : 1, H = (v) => (v == null ? v : v * fk);
         const ws = j == null ? null : wh.wind_speed_10m?.[j], wd = j == null ? null : wh.wind_direction_10m?.[j];
-        const sc = S.scoreHour({ h: mh.wave_height?.[k], p: mh.wave_period?.[k], ws, wd,
-          swD: mh.swell_wave_direction?.[k], waveDir: mh.wave_direction?.[k], swH: mh.swell_wave_height?.[k],
-          wwH: mh.wind_wave_height?.[k], tide: mh.sea_level_height_msl?.[k], tmin, tmax, facing: sp.facing, pf });
-        return { t, date: t.slice(0, 10), hour: +t.slice(11, 13), wave: mh.wave_height?.[k], period: mh.wave_period?.[k],
-          swellH: mh.swell_wave_height?.[k], swellP: mh.swell_wave_period?.[k], sst: mh.sea_surface_temperature?.[k],
+        const sc = S.scoreHour({ h: H(mh.wave_height?.[k]), p: mh.wave_period?.[k], ws, wd,
+          swD: mh.swell_wave_direction?.[k], waveDir: mh.wave_direction?.[k], swH: H(mh.swell_wave_height?.[k]),
+          wwH: H(mh.wind_wave_height?.[k]), tide: mh.sea_level_height_msl?.[k], tmin, tmax, facing: sp.facing, pf });
+        return { t, date: t.slice(0, 10), hour: +t.slice(11, 13), wave: H(mh.wave_height?.[k]), waveRaw: mh.wave_height?.[k], adj: fk !== 1 ? Math.round(fk * 100) / 100 : null, period: mh.wave_period?.[k],
+          swellH: H(mh.swell_wave_height?.[k]), swellP: mh.swell_wave_period?.[k], sst: mh.sea_surface_temperature?.[k],
           wind: ws, windDir: wd, air: j == null ? null : wh.temperature_2m?.[j],
           inp: { swD: mh.swell_wave_direction?.[k], waveDir: mh.wave_direction?.[k], swH: mh.swell_wave_height?.[k], wwH: mh.wind_wave_height?.[k], tide: mh.sea_level_height_msl?.[k], tmin, tmax, facing: sp.facing, pf }, ...sc };
       });
-      return { spot: sp, rows, hasProfile: !!pf };
+      return { spot: sp, rows, hasProfile: !!pf, buoy: fit ? { code: fit.code, name: fit.name, obs: fit.obs, model: fit.model, ratio: fit.ratio, km: fit.km, obsT: fit.obsT } : null };
     });
   }
 
@@ -117,7 +125,7 @@
   async function load(opts) {
     const spots = root.WAVESPOTS;
     let raw = opts && opts.force ? null : readCache();
-    if (!raw) { raw = await fetchRaw(spots, opts && opts.supabase); writeCache(raw); }
+    if (!raw) { raw = await fetchRaw(spots, opts && opts.supabase, opts && opts.buoys); if (!(opts && opts.buoys)) writeCache(raw); }
     return { at: raw.at, computed: compute(spots, raw) };
   }
 

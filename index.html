@@ -207,6 +207,7 @@ ul.loglist li i{display:block;color:var(--ink-dim);font-style:normal;font-size:1
 .err{border:1px solid var(--warn);border-radius:var(--r);padding:16px}
 .err b{color:var(--warn);display:block;margin-bottom:4px}
 .loading{color:var(--ink-dim);padding:32px 0;text-align:center}
+.score.muted b{color:var(--ink-mute);opacity:.6}.score.muted i{color:var(--warn)}
 
 /* 설정(Supabase) 시트 */
 .igbtn{margin-left:auto;width:34px;height:34px;flex:none;display:flex;align-items:center;justify-content:center;
@@ -901,7 +902,7 @@ async function pickSpot(sp, opts){
       $result.setAttribute("aria-busy","true");
       $result.innerHTML=`<div class="sk" aria-label="${escH(sp.name)} 파도 정보를 불러오는 중"><i class="t"></i><i class="h"></i><i class="l"></i><i class="l s"></i><div class="row"><i></i><i></i><i></i><i></i></div><i class="b"></i></div>`;
     }
-    const [pf,fc,ci]=await Promise.all([pfP,fcP,ciP]);
+    const [pf,fc,ci]=await Promise.all([pfP,fcP,ciP,Promise.race([buoyP,new Promise(r=>setTimeout(r,1500))])]);
     if(seq!==pickSeq) return;
     profileCache=pf; checkinCache=ci;
     applyForecast(sp,fc); renderResult(); $result.removeAttribute("aria-busy");
@@ -913,18 +914,22 @@ async function pickSpot(sp, opts){
       인터넷 연결을 확인한 뒤 해변을 다시 눌러 주세요.</div>`;
   }
 }
+// 해양관측부이 최신 관측(예보 파고 보정용) — 페이지를 열 때 한 번 받아 둔다
+let buoyList=[]; const buoyP=fetch("/api/buoys").then(r=>r.json()).then(j=>{buoyList=Array.isArray(j.list)?j.list:[];}).catch(()=>{});
 function merge(m,w,sp){
   const facing=sp.facing, pf=profileCache;
   const mh=m.hourly||{},wh=w.hourly||{},wi={};
+  const fit=WAVESCORE.buoyFit?WAVESCORE.buoyFit(sp,buoyList,mh.time||[],mh.wave_height||[]):null; merge.fit=fit;
   (wh.time||[]).forEach((t,i)=>wi[t]=i);
   const tideAll=(mh.sea_level_height_msl||[]).filter(v=>v!=null);
   const tmin=tideAll.length?Math.min(...tideAll):null, tmax=tideAll.length?Math.max(...tideAll):null;
   const rows=(mh.time||[]).map((t,i)=>{
     const j=wi[t],g=k=>j==null||!wh[k]?null:wh[k][j];
     const wd=g("wind_direction_10m"),ws=g("wind_speed_10m");
-    const h=mh.wave_height?.[i],p=mh.wave_period?.[i];
-    const swH=mh.swell_wave_height?.[i],swD=mh.swell_wave_direction?.[i],swP=mh.swell_wave_period?.[i];
-    const wwH=mh.wind_wave_height?.[i],tide=mh.sea_level_height_msl?.[i];
+    const fk=fit?fit.f(t):1, H=v=>v==null?v:v*fk;
+    const h=H(mh.wave_height?.[i]),p=mh.wave_period?.[i];
+    const swH=H(mh.swell_wave_height?.[i]),swD=mh.swell_wave_direction?.[i],swP=mh.swell_wave_period?.[i];
+    const wwH=H(mh.wind_wave_height?.[i]),tide=mh.sea_level_height_msl?.[i];
     const sc=scoreHour({h,p,ws,wd,swD,waveDir:mh.wave_direction?.[i],swH,wwH,tide,tmin,tmax,facing,pf});
     const {rel,win,cl,tideFit}=sc;
     return {t,date:t.slice(0,10),hour:+t.slice(11,13),
@@ -954,7 +959,9 @@ function renderResult(){
   // 지도·순위의 '오늘' 점수는 지금 이후 가장 좋은 시각 기준이라, 지금 점수와 다를 때 같이 보여 준다
   const restBest=dayIdx===0?bestOfDay(all.filter(h=>h.hour>=nowH.hour)):null;
   const restTxt=restBest&&restBest.hour!==nowH.hour&&restBest.s!=null?` · 오늘 남은 베스트 ${fmtH(restBest.hour)} ${restBest.s.toFixed(1)}점 (지도·순위 점수)`:"";
-  const basis=dayIdx===0?`지금 ${fmtH(nowH.hour)} 기준${restTxt}`:`${dayLbl} ${fmtH(cur.hour)}${best?" 베스트 타임":""} 기준`;
+  const fitTxt=merge.fit?` · ${String(merge.fit.name).replace(/해수욕장$/,"")} 부이 관측 ${n1(merge.fit.obs)}m에 맞춰 예보 파고 ×${merge.fit.ratio.toFixed(2)} 보정(12시간에 걸쳐 원래 예보로)`:"";
+  const basis=(dayIdx===0?`지금 ${fmtH(nowH.hour)} 기준${restTxt}`:`${dayLbl} ${fmtH(cur.hour)}${best?" 베스트 타임":""} 기준`)+fitTxt;
+  const wx=warnExcluded(sp.name)?warnFor(sp.name):null;
   const tides=tideEvents(all);
   const di=daily?daily.time.indexOf(day):-1;
   const sun=di>=0?{rise:daily.sunrise[di].slice(11,16),set:daily.sunset[di].slice(11,16),uv:daily.uv_index_max?.[di]}:null;
@@ -973,12 +980,12 @@ function renderResult(){
   $result.innerHTML=`
   <div class="spotname"><h2>${sp.name}</h2>
     <span class="kicker">${sp.coast} · ${sp.region} · 해변이 ${compass(sp.facing)}쪽${applied?" · 지형 반영":""}</span></div>
-  ${best?`<p class="lede" style="margin:0 0 16px">${dayLbl} 베스트 — ${WAVENATIONAL.comment({score:best.s,best})}</p>`:""}
+  ${wx?`<p class="lede" style="margin:0 0 16px">풍랑${wx.level} 발효 중이라 입수가 제한됩니다. 아래 점수는 파도 조건만 계산한 참고값입니다.</p>`:best?`<p class="lede" style="margin:0 0 16px">${dayLbl} 베스트 — ${WAVENATIONAL.comment({score:best.s,best})}</p>`:""}
   ${warnLine(sp.name)}
   ${alerts.map(a=>`<p class="alert"><b>확인</b> ${a}</p>`).join("")}
   <p class="basis">${basis}</p>
   <div class="now">
-    <div class="score"><b>${n1(cur.s)}</b><i>${verdict(cur.s)}</i><div class="bd">${bd}</div></div>
+    <div class="score${wx?" muted":""}"><b>${n1(cur.s)}</b><i>${wx?"특보 중 · 참고값":verdict(cur.s)}</i><div class="bd">${bd}</div></div>
     <dl class="facts">
       <div><dt>파고 (페이스)</dt><dd>${n2(cur.wave)}<small>m · 얼굴 ${n1(cur.face)}m</small><br><span class="trend">${tr}</span></dd></div>
       <div><dt>주기</dt><dd>${n0(cur.period)}<small>초</small></dd></div>

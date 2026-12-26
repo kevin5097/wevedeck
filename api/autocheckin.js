@@ -46,31 +46,8 @@ async function sb(path, init = {}) {
   return t ? JSON.parse(t) : null;
 }
 
-// 해양관측부이(파고). 서비스 미신청(403)이면 빈 배열.
-// 파고를 재는 해양관측부이(2026-12-23 확인). 해수욕장 부이 + 연안 섬 부이.
-const BUOYS = (process.env.KHOA_BUOYS || 'TW_0062,TW_0069,TW_0075,TW_0080,TW_0081,TW_0089,TW_0090,TW_0091,TW_0092,TW_0093,TW_0094,TW_0095').split(',').filter(Boolean);
-async function buoys() {
-  const key = process.env.KHOA_SERVICE_KEY || process.env.KMA_SERVICE_KEY;
-  if (!key || !BUOYS.length) return { list: [], note: BUOYS.length ? 'no_key' : 'no_buoy_codes' };
-  const k = key.includes('%') ? key : encodeURIComponent(key);
-  const list = []; let note = '';
-  for (const code of BUOYS) {
-    try {
-      const r = await fetch(`https://apis.data.go.kr/1192136/twRecent/GetTWRecentApiService?serviceKey=${k}&type=json&obsCode=${code}&numOfRows=1`, { signal: AbortSignal.timeout(6000) });
-      if (r.status === 403) { note = 'not_registered'; break; }
-      const j = await r.json();
-      const it = j?.body?.items?.item?.[0] || j?.response?.body?.items?.item?.[0] || j?.body?.items?.item || null;
-      const o = Array.isArray(it) ? it[0] : it;
-      if (!o) continue;
-      const pick = (...ks) => { for (const x of ks) if (o[x] != null && o[x] !== '') return o[x]; return null; };
-      const wave = num(pick('wvhgt', 'wave_height', 'wh', 'sigWvhgt'));
-      const lat = num(pick('lat', 'obsvtrLat')), lon = num(pick('lot', 'lon', 'obsvtrLot'));
-      if (wave != null && wave > 0 && lat != null && lon != null) list.push({ code, name: pick('obsvtrNm', 'obs_post_name') || code, wave, period: num(pick('wvpd')), wind: num(pick('wspd')), windDir: num(pick('wndrct')), lat, lon, time: String(pick('obsrvnDt', 'record_time') || '') });
-    } catch (e) { note = e.message; }
-    await new Promise((r) => setTimeout(r, 150));
-  }
-  return { list, note };
-}
+import { getBuoys } from './_buoys.js';
+const buoys = () => getBuoys({ fresh: true });
 
 const SIZES = [[0.2, '장판'], [0.3, '발목'], [0.5, '무릎'], [0.7, '허벅지'], [0.9, '허리'], [1.2, '가슴'], [1.5, '어깨'], [2.0, '머리'], [99, '오버헤드']];
 const sizeOf = (h) => SIZES.find(([m]) => h < m)[1];
@@ -91,10 +68,9 @@ export async function GET(req) {
   const t0 = N.kst(0), today = N.ymd(t0), hour = t0.getUTCHours();
 
   const [nat, wt, by] = await Promise.all([
-    N.load({ force: true, supabase: { url: SB_URL, key: SB_PUB } }),
-    fetch(`${url.origin}/api/watertemp`).then((r) => r.json()).catch(() => ({ bySpot: {} })),
     buoys(),
-  ]);
+    fetch(`${url.origin}/api/watertemp`).then((r) => r.json()).catch(() => ({ bySpot: {} })),
+  ]).then(async ([b, w]) => [await N.load({ force: true, buoys: [], supabase: { url: SB_URL, key: SB_PUB } }), w, b]);
 
   const recent = new Set();
   const expires = new Date(Date.now() + 5 * 3600e3).toISOString(); // 다음 실행 전까지 보이게

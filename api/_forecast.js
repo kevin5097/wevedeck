@@ -3,6 +3,7 @@
 import '../score.js';
 import '../spots.js';
 import '../national.js';
+import { getBuoys } from './_buoys.js';
 
 const S = globalThis.WAVESCORE;
 const N = globalThis.WAVENATIONAL;
@@ -175,7 +176,7 @@ export function buildCaption(date, rows, warn) {
 export const HOLIDAY_MIN = 4.5;
 const addDay = (ymd, n) => { const [y, m, d] = ymd.split('-').map(Number); return new Date(Date.UTC(y, m - 1, d + n)).toISOString().slice(0, 10); };
 export async function getHoliday(date = kstDate(1), opts = {}) {
-  const nat = opts.nat || await N.load({ force: true, supabase: SUPABASE });
+  const nat = opts.nat || await N.load({ force: true, supabase: SUPABASE, buoys: (await getBuoys()).list });
   const topOf = (dates) => {
     let top = null, rideable = 0;
     for (const { spot, rows } of nat.computed) {
@@ -219,7 +220,7 @@ export function holidayCaption(date, hol) {
 
 /* ===== 발행판: 전국(전체 해변) 기준 상위 n곳으로 카드·캡션 행을 만든다 (12/23~) ===== */
 export async function getEdition(date = kstDate(1), opts = {}) {
-  const nat = await N.load({ force: true, supabase: SUPABASE });
+  const nat = await N.load({ force: true, supabase: SUPABASE, buoys: (await getBuoys()).list });
   const dates = N.dow(date) === 6 ? [date, addDay(date, 1)] : [date];
   const rows = nat.computed.map(({ spot, rows: hrs, hasProfile }) => {
     let best = null;

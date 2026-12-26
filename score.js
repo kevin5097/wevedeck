@@ -107,6 +107,29 @@
       swellFrom: r.swell_from, swellTo: r.swell_to, blockFrom: r.block_from, blockTo: r.block_to, note: r.note || "" };
   }
 
-  root.WAVESCORE = { angDiff, windRel, swellWindow, cleanliness, evaluate, verdict, verdictKey,
+
+  /* 부이 관측으로 예보 파고 보정 — 가까운 부이(15km 이내)의 관측 파고 ÷ 같은 시각 예보 파고 비율을
+     관측 시각부터 12시간에 걸쳐 1로 줄여 가며 곱한다. 비율은 0.6~1.8로 제한. times는 "YYYY-MM-DDTHH:MM"(KST). */
+  function buoyFit(spot, buoys, times, heights, maxKm) {
+    if (!spot || !buoys || !buoys.length || !times || !times.length) return null;
+    const R = Math.PI / 180, km = (a1, o1, a2, o2) => { const x = Math.sin((a2 - a1) * R / 2) ** 2 + Math.cos(a1 * R) * Math.cos(a2 * R) * Math.sin((o2 - o1) * R / 2) ** 2; return 12742 * Math.asin(Math.sqrt(x)); };
+    let b = null, bd = 1e9;
+    for (const x of buoys) { const d = km(spot.lat, spot.lon, x.lat, x.lon); if (d < bd) { bd = d; b = x; } }
+    if (!b || bd > (maxKm || 15) || !(b.wave > 0)) return null;
+    const dg = String(b.time || "").replace(/\D/g, "");
+    if (dg.length < 10) return null;
+    const obsT = `${dg.slice(0, 4)}-${dg.slice(4, 6)}-${dg.slice(6, 8)}T${dg.slice(8, 10)}:00`;
+    const ms = (t) => Date.parse(t + ":00Z");
+    const t0 = ms(obsT);
+    let k = times.indexOf(obsT);
+    if (k < 0) { let best = 1e15; times.forEach((t, i) => { const d = Math.abs(ms(t) - t0); if (d < best) { best = d; k = i; } }); if (best > 3 * 3600e3) return null; }
+    const model = heights[k];
+    if (!(model > 0.2)) return null;
+    const ratio = Math.min(1.8, Math.max(0.6, b.wave / model));
+    if (Math.abs(ratio - 1) < 0.08) return null;
+    const f = (t) => { const dt = (ms(t) - t0) / 3600e3; if (dt < -24) return 1; if (dt <= 0) return ratio; return dt >= 12 ? 1 : 1 + (ratio - 1) * (1 - dt / 12); };
+    return { code: b.code, name: b.name, obs: b.wave, model, ratio: Math.round(ratio * 100) / 100, km: Math.round(bd), obsT, f };
+  }
+  root.WAVESCORE = { buoyFit, angDiff, windRel, swellWindow, cleanliness, evaluate, verdict, verdictKey,
     swellWindowP, windRelP, scoreHour, bestOfDay, profileFromRow };
 })(typeof globalThis !== "undefined" ? globalThis : window);
