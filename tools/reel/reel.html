@@ -23,25 +23,25 @@ svg.wave{position:absolute;left:0;right:0;bottom:600px;width:1080px;height:260px
 .src{font-size:24px;color:var(--dim)}
 </style></head><body>
 <div id="stage">
-  <div class="mast"><b>SWELLPRESS</b><span>연말 결산 · 2026.12</span></div>
+  <div class="mast" id="mast"><b>SWELLPRESS</b><span>연말 결산 · 2026.12</span></div>
 
-  <svg class="wave" viewBox="0 0 1080 260" preserveAspectRatio="none">
+  <svg class="wave" id="wave" viewBox="0 0 1080 260" preserveAspectRatio="none">
     <path id="wv" d="M0 170 C 120 170, 160 70, 260 70 S 380 200, 520 150 S 700 40, 820 90 S 980 190, 1080 150" fill="none" stroke="#141210" stroke-width="4"/>
     <path id="wv2" d="M0 210 C 140 210, 200 140, 320 140 S 480 230, 640 200 S 840 120, 960 160 S 1050 200, 1080 190" fill="none" stroke="#c23b22" stroke-width="3"/>
   </svg>
 
   <!-- S1 -->
-  <section class="scene" id="s1">
-    <div class="k" data-in="0.25">WSL 챔피언십 투어 50번째 시즌</div>
+  <section class="scene" id="s1" data-src="출처 WSL · Surfertoday">
+    <div class="k" data-in="-0.45">WSL 챔피언십 투어 50번째 시즌</div>
     <h1 class="h" style="font-size:132px;margin-top:36px">
-      <span class="ln"><span data-in="0.45">2026 시즌,</span></span>
-      <span class="ln"><span data-in="0.7">파이프라인에서</span></span>
-      <span class="ln"><span data-in="0.95" class="red">끝났다</span></span>
+      <span class="ln"><span data-in="-0.4">2026 시즌,</span></span>
+      <span class="ln"><span data-in="-0.2">파이프라인에서</span></span>
+      <span class="ln"><span data-in="0.15" class="red">끝났다</span></span>
     </h1>
   </section>
 
   <!-- S2 -->
-  <section class="scene" id="s2">
+  <section class="scene" id="s2" data-src="출처 WSL · Surfertoday">
     <div class="k" data-in="0.1">남자부 · 브라질</div>
     <div style="display:flex;align-items:flex-end;gap:36px;margin-top:20px">
       <div class="big red" style="font-size:420px" data-count="4" data-from="0" data-at="0.25" data-dur="0.9">4</div>
@@ -56,7 +56,7 @@ svg.wave{position:absolute;left:0;right:0;bottom:600px;width:1080px;height:260px
   </section>
 
   <!-- S3 -->
-  <section class="scene" id="s3">
+  <section class="scene" id="s3" data-src="출처 WSL · Surfertoday">
     <div class="k" data-in="0.1">여자부 · 호주</div>
     <div class="h" style="font-size:96px;margin-top:24px" data-in="0.25">피클럼 <span class="red">2연패</span></div>
     <div class="rule" data-grow="0.55" style="margin-top:30px"></div>
@@ -70,7 +70,7 @@ svg.wave{position:absolute;left:0;right:0;bottom:600px;width:1080px;height:260px
   </section>
 
   <!-- S4 -->
-  <section class="scene" id="s4">
+  <section class="scene" id="s4" data-src="출처 WSL · Surfertoday">
     <div class="k" data-in="0.1">파이프 마스터스 남자부 결승</div>
     <div style="display:flex;align-items:baseline;justify-content:space-between;margin-top:40px">
       <span class="big" style="font-size:138px" data-count="15.10" data-from="0" data-at="0.25" data-dur="0.9" data-dec="2">15.10</span>
@@ -84,22 +84,55 @@ svg.wave{position:absolute;left:0;right:0;bottom:600px;width:1080px;height:260px
   </section>
 
   <!-- S5 -->
-  <section class="scene" id="s5">
-    <h2 class="h" style="font-size:96px">
-      <span class="ln"><span data-in="0.15">다음 파도는</span></span>
-      <span class="ln"><span data-in="0.4">한국 바다에서</span></span>
+  <section class="scene" id="s5" data-src="출처 WSL · Red Bull">
+    <div class="k" data-in="0.1">올해 달라진 것</div>
+    <h2 class="h" style="font-size:84px;margin-top:28px">
+      <span class="ln"><span data-in="0.25">중간 탈락도,</span></span>
+      <span class="ln"><span data-in="0.5">단판 결승도 없이</span></span>
     </h2>
-    <div class="rule" data-grow="0.7" style="margin-top:44px"></div>
-    <p class="p" style="margin-top:32px" data-in="0.95">전국 해변 파도 예보, 매일 17시 발행</p>
-    <p class="h red" style="font-size:58px;margin-top:20px" data-in="1.2">swellpress.vercel.app</p>
+    <div class="rule" data-grow="0.9" style="margin-top:40px"></div>
+    <p class="p" style="margin-top:30px" data-in="1.2">시즌 최종 랭킹으로 챔피언을 가린 첫해</p>
+    <p class="p" style="margin-top:14px;color:var(--dim)" data-in="1.6">마지막 대회 파이프 마스터스는 점수 1.5배</p>
   </section>
 
-  <div class="foot"><span id="ftL">출처 WSL · Surfertoday</span><span>@swellpress.kr</span></div>
+  <!-- S6 -->
+  <section class="scene" id="s6" data-src="출처 Aloha State Daily · The Eddie">
+    <div class="k" data-in="0.1">하와이 와이메아 베이 · 지금 대기 중</div>
+    <div class="h" style="font-size:96px;margin-top:24px" data-in="0.25">더 에디</div>
+    <div style="display:flex;align-items:baseline;gap:22px;margin-top:20px" data-in="0.5">
+      <span class="big red" style="font-size:220px" data-count="40" data-from="0" data-at="0.55" data-dur="0.9">40</span>
+      <span class="p" style="font-size:52px">피트 넘는 파도가<br>와야 열린다</span>
+    </div>
+    <div class="rule" data-grow="1.1" style="margin-top:30px"></div>
+    <p class="p" style="margin-top:28px" data-in="1.35">41년 동안 열린 건 11번</p>
+    <p class="p" style="margin-top:12px;color:var(--dim)" data-in="1.7">대기 기간은 2027년 3월 4일까지</p>
+  </section>
+
+  <!-- S7 -->
+  <section class="scene" id="s7" data-src="">
+    <h2 class="h" style="font-size:104px">
+      <span class="ln"><span data-in="0.15">다음 파도는</span></span>
+      <span class="ln"><span data-in="0.4" class="red">한국 바다에서</span></span>
+    </h2>
+    <div class="rule" data-grow="0.75" style="margin-top:44px"></div>
+    <p class="p" style="margin-top:32px" data-in="1.0">전국 43개 해변 파도 예보</p>
+  </section>
+
+  <!-- S8 엔딩 로고 -->
+  <section class="scene" id="s8" data-src="" style="align-items:center;text-align:center">
+    <div class="rule" data-grow="0.05" style="width:100%"></div>
+    <div id="logo" style="font-family:var(--serif);font-weight:700;font-size:124px;letter-spacing:.01em;margin:40px 0 28px;line-height:1">SWELLPRESS</div>
+    <div class="rule" data-grow="0.25" style="width:100%"></div>
+    <p class="p" style="margin-top:44px;font-size:44px" data-in="0.7">국내 파도 일간지 · 매일 17시 발행</p>
+    <p class="h red" style="font-size:60px;margin-top:22px" data-in="1.0">@swellpress.kr</p>
+  </section>
+
+  <div class="foot" id="foot"><span id="ftL">출처 WSL · Surfertoday</span><span>@swellpress.kr</span></div>
 </div>
 <script>
 // 장면: [id, 시작, 끝] (초)
-const SC=[["s1",0,3.6],["s2",3.6,8.0],["s3",8.0,12.4],["s4",12.4,16.0],["s5",16.0,19.0]];
-const TOTAL=19.0, OUT=0.35;
+const SC=[["s1",0,4.2],["s2",4.2,8.2],["s3",8.2,12.2],["s4",12.2,16.2],["s5",16.2,20.2],["s6",20.2,24.2],["s7",24.2,27.0],["s8",27.0,31]];
+const TOTAL=30.0, OUT=0.35, ENDING=27.0;
 const ease=x=>1-Math.pow(1-Math.max(0,Math.min(1,x)),3);
 const wv=document.getElementById('wv'), wv2=document.getElementById('wv2');
 const L1=wv.getTotalLength(), L2=wv2.getTotalLength();
@@ -122,6 +155,13 @@ function render(t){
       if(!n.hasAttribute('data-in')){ const o=ease((lt-+n.dataset.at)/0.3); n.style.opacity=String(o); }
     });
   }
+  // 제호: 첫 0.5초 동안 잉크가 번지듯(흐림→선명) 나타난다. 엔딩에서는 제호·출처·파도를 걷는다
+  const mast=document.getElementById('mast'), foot=document.getElementById('foot'), wave=document.getElementById('wave');
+  const mk=ease(t/0.5), endk=ease((t-ENDING)/0.4);
+  mast.style.opacity=String(mk*(1-endk)); mast.style.filter=`blur(${(1-mk)*8}px)`;
+  foot.style.opacity=String(ease((t-0.3)/0.5)*(1-endk)); wave.style.opacity=String(1-endk);
+  const cur=SC.find(([id,a,b])=>t>=a&&t<b); if(cur){ const src=document.getElementById(cur[0]).dataset.src||''; document.getElementById('ftL').textContent=src; }
+  const lg=document.getElementById('logo'); if(lg){ const lk=ease((t-ENDING-0.1)/0.55); lg.style.opacity=String(lk); lg.style.filter=`blur(${(1-lk)*10}px)`; lg.style.letterSpacing=`${0.01+(1-lk)*0.12}em`; }
   // 파도 선: 처음 2초 동안 그려지고, 이후 천천히 흐른다
   const d=ease(t/2.0), shift=(t*18)%1080;
   wv.style.strokeDashoffset=String(L1*(1-d)); wv2.style.strokeDashoffset=String(L2*(1-ease((t-0.4)/2.2)));
