@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<style>
+:root{--paper:#f3efe6;--ink:#141210;--dim:#5f594f;--red:#c23b22;--rule:#cfc8ba;
+  --serif:'Noto Serif CJK KR','Noto Serif KR',serif;--sans:'Noto Sans CJK KR','IBM Plex Sans KR',sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--paper)}
+#stage{position:relative;width:1080px;height:1920px;overflow:hidden;background:var(--paper);color:var(--ink);font-family:var(--sans);word-break:keep-all}
+.mast{position:absolute;left:84px;right:84px;top:150px;display:flex;justify-content:space-between;align-items:baseline;border-bottom:3px solid var(--ink);padding-bottom:18px;font-size:30px;color:var(--dim);letter-spacing:.04em}
+.mast b{font-family:var(--serif);font-weight:700;color:var(--ink);font-size:40px;letter-spacing:.02em}
+.foot{position:absolute;left:84px;right:200px;bottom:520px;border-top:2px solid var(--ink);padding-top:18px;display:flex;justify-content:space-between;font-size:26px;color:var(--dim)}
+.scene{position:absolute;left:84px;right:84px;top:300px;bottom:860px;display:flex;flex-direction:column;justify-content:center}
+.k{font-size:34px;color:var(--red);font-weight:700;letter-spacing:.02em}
+.h{font-family:var(--serif);font-weight:700;line-height:1.18;margin:0}
+.ln{display:block;overflow:hidden}
+.ln>span{display:inline-block}
+.big{font-family:var(--serif);font-weight:700;line-height:.9;color:var(--ink)}
+.red{color:var(--red)}
+.p{font-size:40px;line-height:1.5;margin:0}
+.rule{height:3px;background:var(--ink);transform-origin:left center}
+.thin{height:1px;background:var(--ink)}
+svg.wave{position:absolute;left:0;right:0;bottom:600px;width:1080px;height:260px}
+.src{font-size:24px;color:var(--dim)}
+</style></head><body>
+<div id="stage">
+  <div class="mast"><b>SWELLPRESS</b><span>연말 결산 · 2026.12</span></div>
+
+  <svg class="wave" viewBox="0 0 1080 260" preserveAspectRatio="none">
+    <path id="wv" d="M0 170 C 120 170, 160 70, 260 70 S 380 200, 520 150 S 700 40, 820 90 S 980 190, 1080 150" fill="none" stroke="#141210" stroke-width="4"/>
+    <path id="wv2" d="M0 210 C 140 210, 200 140, 320 140 S 480 230, 640 200 S 840 120, 960 160 S 1050 200, 1080 190" fill="none" stroke="#c23b22" stroke-width="3"/>
+  </svg>
+
+  <!-- S1 -->
+  <section class="scene" id="s1">
+    <div class="k" data-in="0.25">WSL 챔피언십 투어 50번째 시즌</div>
+    <h1 class="h" style="font-size:132px;margin-top:36px">
+      <span class="ln"><span data-in="0.45">2026 시즌,</span></span>
+      <span class="ln"><span data-in="0.7">파이프라인에서</span></span>
+      <span class="ln"><span data-in="0.95" class="red">끝났다</span></span>
+    </h1>
+  </section>
+
+  <!-- S2 -->
+  <section class="scene" id="s2">
+    <div class="k" data-in="0.1">남자부 · 브라질</div>
+    <div style="display:flex;align-items:flex-end;gap:36px;margin-top:20px">
+      <div class="big red" style="font-size:420px" data-count="4" data-from="0" data-at="0.25" data-dur="0.9">4</div>
+      <div style="padding-bottom:56px">
+        <div class="h" style="font-size:72px" data-in="0.35">메디나</div>
+        <div class="p" style="font-size:44px;margin-top:8px" data-in="0.55">네 번째 월드 타이틀</div>
+      </div>
+    </div>
+    <div class="rule" data-grow="0.9" style="margin-top:28px"></div>
+    <p class="p" style="margin-top:28px" data-in="1.2">투어 50년 동안 4회 우승한 남자는<br>마크 리처즈, 켈리 슬레이터 다음 세 번째</p>
+    <p class="p" style="margin-top:20px;color:var(--dim)" data-in="1.8">2025 시즌을 부상으로 쉬고 돌아와 이룬 우승</p>
+  </section>
+
+  <!-- S3 -->
+  <section class="scene" id="s3">
+    <div class="k" data-in="0.1">여자부 · 호주</div>
+    <div class="h" style="font-size:96px;margin-top:24px" data-in="0.25">피클럼 <span class="red">2연패</span></div>
+    <div class="rule" data-grow="0.55" style="margin-top:30px"></div>
+    <p class="p" style="margin-top:28px" data-in="0.8">파이프라인에서 결정된<br>첫 여자 월드 챔피언</p>
+    <div style="display:flex;align-items:baseline;gap:28px;margin-top:56px" data-in="1.3">
+      <span class="big" style="font-size:180px" data-count="8.93" data-from="0" data-at="1.35" data-dur="1.0" data-dec="2">8.93</span>
+      <span class="p" style="color:var(--dim)">대</span>
+      <span class="big" style="font-size:120px;color:var(--dim)" data-count="3.40" data-from="0" data-at="1.35" data-dur="1.0" data-dec="2">3.40</span>
+    </div>
+    <p class="p" style="margin-top:8px;font-size:34px;color:var(--dim)" data-in="1.6">결승 상대는 캐리사 무어. 이긴 쪽이 챔피언</p>
+  </section>
+
+  <!-- S4 -->
+  <section class="scene" id="s4">
+    <div class="k" data-in="0.1">파이프 마스터스 남자부 결승</div>
+    <div style="display:flex;align-items:baseline;justify-content:space-between;margin-top:40px">
+      <span class="big" style="font-size:138px" data-count="15.10" data-from="0" data-at="0.25" data-dur="0.9" data-dec="2">15.10</span>
+      <span class="big red" style="font-size:100px" data-in="1.0">=</span>
+      <span class="big" style="font-size:138px" data-count="15.10" data-from="0" data-at="0.25" data-dur="0.9" data-dec="2">15.10</span>
+    </div>
+    <div style="display:flex;justify-content:space-between;font-size:36px;margin-top:6px" data-in="0.6"><span>피오라반티</span><span>콜라핀토</span></div>
+    <div class="rule" data-grow="1.2" style="margin-top:40px"></div>
+    <p class="p" style="margin-top:28px" data-in="1.45">동점, 타이브레이크로 <b class="red">피오라반티</b> 우승</p>
+    <p class="p" style="margin-top:12px;color:var(--dim)" data-in="1.8">두 번의 준우승 끝에 처음 들어 올린 트로피</p>
+  </section>
+
+  <!-- S5 -->
+  <section class="scene" id="s5">
+    <h2 class="h" style="font-size:96px">
+      <span class="ln"><span data-in="0.15">다음 파도는</span></span>
+      <span class="ln"><span data-in="0.4">한국 바다에서</span></span>
+    </h2>
+    <div class="rule" data-grow="0.7" style="margin-top:44px"></div>
+    <p class="p" style="margin-top:32px" data-in="0.95">전국 해변 파도 예보, 매일 17시 발행</p>
+    <p class="h red" style="font-size:58px;margin-top:20px" data-in="1.2">swellpress.vercel.app</p>
+  </section>
+
+  <div class="foot"><span id="ftL">출처 WSL · Surfertoday</span><span>@swellpress.kr</span></div>
+</div>
+<script>
+// 장면: [id, 시작, 끝] (초)
+const SC=[["s1",0,3.6],["s2",3.6,8.0],["s3",8.0,12.4],["s4",12.4,16.0],["s5",16.0,19.0]];
+const TOTAL=19.0, OUT=0.35;
+const ease=x=>1-Math.pow(1-Math.max(0,Math.min(1,x)),3);
+const wv=document.getElementById('wv'), wv2=document.getElementById('wv2');
+const L1=wv.getTotalLength(), L2=wv2.getTotalLength();
+wv.style.strokeDasharray=L1; wv2.style.strokeDasharray=L2;
+function render(t){
+  for(const [id,a,b] of SC){
+    const el=document.getElementById(id), lt=t-a;
+    const on=t>=a&&t<b;
+    el.style.display=on?'flex':'none'; if(!on) continue;
+    const out=ease((t-(b-OUT))/OUT);
+    el.style.opacity=String(1-out); el.style.transform=`translateY(${-40*out}px)`;
+    el.querySelectorAll('[data-in]').forEach(n=>{
+      const k=ease((lt-+n.dataset.in)/0.45);
+      n.style.opacity=String(k); n.style.transform=`translateY(${(1-k)*60}px)`;
+    });
+    el.querySelectorAll('[data-grow]').forEach(n=>{ n.style.transform=`scaleX(${ease((lt-+n.dataset.grow)/0.6)})`; });
+    el.querySelectorAll('[data-count]').forEach(n=>{
+      const k=ease((lt-+n.dataset.at)/+n.dataset.dur), v=+n.dataset.from+(+n.dataset.count-+n.dataset.from)*k;
+      n.textContent=v.toFixed(+(n.dataset.dec||0));
+      if(!n.hasAttribute('data-in')){ const o=ease((lt-+n.dataset.at)/0.3); n.style.opacity=String(o); }
+    });
+  }
+  // 파도 선: 처음 2초 동안 그려지고, 이후 천천히 흐른다
+  const d=ease(t/2.0), shift=(t*18)%1080;
+  wv.style.strokeDashoffset=String(L1*(1-d)); wv2.style.strokeDashoffset=String(L2*(1-ease((t-0.4)/2.2)));
+  document.querySelector('svg.wave').style.transform=`translateX(${-Math.sin(t*0.8)*14}px)`;
+}
+window.render=render; window.TOTAL=TOTAL; render(0);
+</script>
+</body></html>
