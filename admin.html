@@ -127,6 +127,19 @@ tr.isnew td:first-child{box-shadow:inset 3px 0 var(--accent);padding-left:8px}
   </section>
 
   <section style="margin-top:26px">
+    <h2>라이딩 분석 초대 코드 <span id="ivMeta">1~2월 비공개 베타 · 3월 무료 공개 · 코드마다 입장 횟수 기록</span></h2>
+    <div class="row" style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end">
+      <label style="font-size:13px">누구에게 (메모)<br><input id="ivNote" placeholder="예: 인스타 DM @아이디" style="min-height:40px;padding:0 10px;border:1px solid #141210;width:220px"></label>
+      <label style="font-size:13px">개수<br><input id="ivN" type="number" min="1" max="20" value="1" style="min-height:40px;padding:0 10px;border:1px solid #141210;width:72px"></label>
+      <label style="font-size:13px">입장 횟수 제한<br><input id="ivMax" type="number" min="1" placeholder="무제한" style="min-height:40px;padding:0 10px;border:1px solid #141210;width:96px"></label>
+      <label style="font-size:13px">직접 정한 코드 (1개일 때)<br><input id="ivCode" placeholder="비우면 자동" style="min-height:40px;padding:0 10px;border:1px solid #141210;width:140px;text-transform:uppercase"></label>
+      <button id="ivMake" style="min-height:40px;padding:0 16px;background:#141210;color:#f3efe6;border:0">코드 만들기</button>
+      <span id="ivMsg" style="font-size:13px"></span>
+    </div>
+    <div id="ivList" style="overflow-x:auto;margin-top:12px"></div>
+  </section>
+
+  <section style="margin-top:26px">
     <h2>겨울 영업 확인 샵 <span>해변당 1곳 · '확인'만 사이트에 공개 · 30일 지나면 재확인 표시</span></h2>
     <div class="shopform" style="margin-top:12px">
       <label>해변<select id="shSpot"></select></label>
@@ -218,7 +231,7 @@ const $=id=>document.getElementById(id);
 
 let shPw=sessionStorage.getItem("surf.adminpw")||""; sessionStorage.removeItem("surf.adminpw"); // 예전 방식으로 남은 값은 한 번 쓰고 지운다
 async function sha256hex(s){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
-function unlock(){$("gate").hidden=true;$("app").hidden=false;load();setInterval(load,60000);setTimeout(shLoad,0)}
+function unlock(){$("gate").hidden=true;$("app").hidden=false;load();setInterval(load,60000);setTimeout(shLoad,0);setTimeout(loadInvites,1500)}
 if(LS.get("surf.admin",false)===true) unlock();
 /* ── 이벤트 추첨: 붙여 넣은 아이디를 정리해 crypto 난수로 당첨·예비를 뽑는다. 서버에 저장하지 않는다. ── */
 (function(){
@@ -289,9 +302,9 @@ const SRC_LABEL={direct:"직접 입력·북마크",internal:"사이트 내부",i
 async function renderRides(v){
   const now=Date.now(), today=dayKey(now), d7=r=>now-new Date(r.created_at)<7*864e5;
   const uniq=a=>new Set(a.map(r=>r.client_id)).size;
-  const views=v.filter(r=>!/\/run$/.test(r.path)), runs=v.filter(r=>/\/run$/.test(r.path)&&r.spot!=="demo"), demos=v.filter(r=>/\/run$/.test(r.path)&&r.spot==="demo");
+  const views=v.filter(r=>!/\/(run|enter)$/.test(r.path)), runs=v.filter(r=>/\/run$/.test(r.path)&&r.spot!=="demo"), demos=v.filter(r=>/\/run$/.test(r.path)&&r.spot==="demo");
   const v7=views.filter(d7), r7=runs.filter(d7);
-  $("rdV").textContent=uniq(v7); $("rdVSub").textContent=`영문 ${uniq(v7.filter(r=>r.path.startsWith("/rides")))} · 한국어 ${uniq(v7.filter(r=>r.path.startsWith("/mapgpx")))}`;
+  $("rdV").textContent=uniq(v7); $("rdVSub").textContent=`입장 화면 ${uniq(v7.filter(r=>r.path==="/rides"||r.path==="/rides.html"))} · 분석 화면 ${uniq(v7.filter(r=>r.path.startsWith("/rides/app")))} · 코드 입장 ${v.filter(r=>r.path==="/rides/enter"&&d7(r)).length}회`;
   $("rdRun").textContent=r7.length; $("rdRunSub").textContent=`실행한 사람 ${uniq(r7)} · 예시 파일 ${demos.filter(d7).length}회`;
   const rt=runs.filter(r=>dayKey(r.created_at)===today);
   $("rdToday").textContent=rt.length;
@@ -306,7 +319,7 @@ async function renderRides(v){
   try{
     const r=await fetch("/api/ride-feedback?admin=1"); const j=await r.json();
     if(!j.ok){ $("rdMeta").textContent=j.reason==="auth"?"의견 목록은 로그인 후 보입니다":"의견을 읽지 못했습니다"; $("rdFb").textContent="–"; return; }
-    const fb=j.rows; $("rdMeta").textContent=`페이지 /rides(영문) · /mapgpx.html(한국어)`;
+    const fb=j.rows; $("rdMeta").textContent=`/rides 입장 화면 · /rides/app 분석 화면(한·영)`;
     $("rdFb").textContent=fb.length; $("rdFbSub").textContent=`7일 ${fb.filter(d7).length}건 · 위치 기록 ${fb.filter(x=>x.has_track).length}건`;
     const diffs=fb.map(x=>x.ours-x.actual); const avg=diffs.length?diffs.reduce((a,b)=>a+b,0)/diffs.length:null;
     $("rdErr").textContent=avg==null?"–":(avg>0?"+":"")+avg.toFixed(1);
@@ -414,6 +427,26 @@ async function health(){
     catch(e){$("hd"+i).className="bad-dot";$("hm"+i).textContent="실패 "+e.message}});
 }
 
+const IV_HOST="https://swellpress.vercel.app";
+async function ivApi(method,body){ const r=await fetch("/api/rides-invite"+(method==="GET"?"?admin=1":""),{method,headers:{"Content-Type":"application/json",...(shPw?{"x-admin-pw":shPw}:{})},body:body?JSON.stringify(body):undefined}); return r.json(); }
+async function loadInvites(){
+  try{ const j=await ivApi("GET");
+    if(!j.ok){ $("ivList").textContent=j.reason==="no_table"?"초대 코드 표가 아직 없습니다. sql/ride_invites.sql을 Supabase SQL Editor에서 실행해 주세요.":j.reason==="auth"?"로그인 후 보입니다":"읽지 못했습니다: "+(j.error||j.reason); return; }
+    const rows=j.rows||[]; const used=rows.reduce((a,r)=>a+(r.uses||0),0);
+    $("ivMeta").textContent=`코드 ${rows.length}개 · 켜짐 ${rows.filter(r=>r.active).length} · 입장 ${used}회 · 3월 무료 공개 전까지`;
+    $("ivList").innerHTML=rows.length?`<table><thead><tr><th>코드</th><th>메모</th><th>입장</th><th>마지막 입장</th><th>상태</th><th></th></tr></thead><tbody>${rows.map(r=>`<tr><td style="font-family:monospace;font-size:15px;letter-spacing:.08em">${esc(r.code)}</td><td>${esc(r.note||"")}</td><td>${r.uses||0}${r.max_uses?` / ${r.max_uses}`:""}</td><td>${r.last_used_at?kst(r.last_used_at):"–"}</td><td>${r.active?"켜짐":"<span style=\"color:#a02d18\">꺼짐</span>"}</td><td style="white-space:nowrap"><button data-cp="${esc(r.code)}">링크 복사</button> <button data-tg="${esc(r.code)}" data-on="${r.active?0:1}">${r.active?"끄기":"켜기"}</button></td></tr>`).join("")}</tbody></table>`:"아직 만든 코드가 없습니다.";
+  }catch(e){ $("ivList").textContent="읽지 못했습니다: "+e.message; }
+}
+$("ivList").onclick=async e=>{
+  const cp=e.target.closest("[data-cp]"), tg=e.target.closest("[data-tg]");
+  if(cp){ const link=`${IV_HOST}/rides?code=${cp.dataset.cp}`; try{await navigator.clipboard.writeText(link); $("ivMsg").textContent="복사했습니다: "+link;}catch(_){ $("ivMsg").textContent=link; } }
+  if(tg){ const j=await ivApi("POST",{action:"set",code:tg.dataset.tg,active:tg.dataset.on==="1"}); $("ivMsg").textContent=j.ok?"바꿨습니다":(j.error||j.reason); loadInvites(); }
+};
+$("ivMake").onclick=async()=>{ $("ivMsg").textContent="만드는 중…";
+  const j=await ivApi("POST",{action:"create",note:$("ivNote").value,n:$("ivN").value,max_uses:$("ivMax").value,code:$("ivCode").value});
+  if(j.ok){ $("ivMsg").textContent=`${j.rows.length}개 만들었습니다: ${j.rows.map(r=>r.code).join(", ")}`; $("ivNote").value=""; $("ivCode").value=""; loadInvites(); }
+  else $("ivMsg").textContent=j.reason==="auth"?"다시 로그인해 주세요":(j.error||j.reason);
+};
 $("logout").onclick=async()=>{try{await fetch("/api/shops?session",{method:"DELETE"})}catch(e){alert("로그아웃하지 못했습니다. 연결을 확인해 주세요.");return}LS.set("surf.admin",false);location.reload()};
 
 /* 겨울 영업 확인 샵 — 쓰기는 /api/shops(서버, 비밀번호 확인 후 service 키로 저장) */

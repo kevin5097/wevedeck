@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""mapgpx.html(원본)에서 영문판 rides.html을 만든다.  실행: python3 tools/build-en.py
+"""한국어 원본(api/_private/rides-ko.html)에서 영문판(rides-en.html)을 만든다.  실행: python3 tools/build-en.py && node tools/build_rides.mjs
 원본 문구를 고치면 아래 짝도 고친다. 짝이 원본에 없거나 한글이 남으면 실패한다."""
 import re, sys, pathlib
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-h = (ROOT / 'mapgpx.html').read_text()
+h = (ROOT / 'api/_private/rides-ko.html').read_text()
 
 # 1. 주석 제거(한글 주석만). 문자열 안의 /* */는 원본에 없다
 h = re.sub(r'<!--[^>]*?[가-힣].*?-->', '', h, flags=re.S)
@@ -42,5 +42,5 @@ left = [(i + 1, m.group(0)) for i, l in enumerate(rest.split('\n')) for m in re.
 for k in miss: print('원본에 없는 짝:', k[:90])
 for i, t in left[:60]: print('남은 한글', i, t)
 if miss or left: sys.exit(f'실패: 없는 짝 {len(miss)}, 남은 한글 {len(left)}')
-(ROOT / 'rides.html').write_text(h)
-print('rides.html', len(h))
+(ROOT / 'api/_private/rides-en.html').write_text(h)
+print('api/_private/rides-en.html', len(h))

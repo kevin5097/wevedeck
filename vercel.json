@@ -10,9 +10,23 @@
       ],
       "destination": "https://swellpress.vercel.app/:path",
       "permanent": true
+    },
+    {
+      "source": "/mapgpx.html",
+      "destination": "/rides?lang=ko",
+      "permanent": true
+    },
+    {
+      "source": "/mapgpx",
+      "destination": "/rides?lang=ko",
+      "permanent": true
     }
   ],
   "rewrites": [
+    {
+      "source": "/rides/app",
+      "destination": "/api/rides-app"
+    },
     {
       "source": "/rides",
       "destination": "/rides.html"

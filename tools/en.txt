@@ -2,8 +2,8 @@
 <html lang="ko"> ||| <html lang="en">
 <title>라이딩 분석 (시험판) | SWELLPRESS</title> ||| <title>Surf ride analysis (beta) | SWELLPRESS</title>
 서핑하며 찬 시계의 GPX, FIT 기록에서 탄 파도를 찾아 인증 카드와 파도별 분석으로 보여 줍니다. ||| Upload a GPX or FIT file from your watch to find every wave you rode, with a shareable card and wave-by-wave stats.
-<h1><a href="/">SWELLPRESS</a></h1> ||| <h1><a href="/rides">SWELLPRESS</a></h1>
-<a class="back" href="/">파도 예보 보기</a><a class="back" href="/rides" lang="en" hreflang="en">English</a> ||| <button class="back ub" id="unit"></button><a class="back" href="/mapgpx.html" lang="ko" hreflang="ko">한국어</a>
+<h1><a href="/">SWELLPRESS</a></h1> ||| <h1><a href="/rides/app?lang=en">SWELLPRESS</a></h1>
+<a class="back" href="/">파도 예보 보기</a><a class="back" href="/rides/app?lang=en" lang="en" hreflang="en">English</a> ||| <button class="back ub" id="unit"></button><a class="back" href="/rides/app?lang=ko" lang="ko" hreflang="ko">한국어</a>
 .lk{margin-left:auto; ||| .ub{border:0;background:none;text-decoration:underline;padding:0}.lk{margin-left:auto;
 # 첫 화면
 바다에 1시간, 파도 위엔 몇 분? ||| An hour in the water.<br>How long on a wave?
