@@ -213,7 +213,8 @@ ul.loglist li i{display:block;color:var(--ink-dim);font-style:normal;font-size:1
 .ridebtn{margin-left:auto;min-height:34px;display:flex;align-items:center;gap:6px;padding:0 10px;border:1px solid var(--ink);color:var(--ink);text-decoration:none;font-size:13px;font-weight:600;white-space:nowrap;transition:background-color .15s}
 .ridebtn:hover{background:var(--panel)}
 .ridebtn i{font-style:normal;font-size:11px;font-weight:700;color:var(--accent)}
-@media(max-width:520px){.mast-bar{flex-wrap:wrap}.ridebtn{order:10;flex:1 0 100%;margin-left:0;justify-content:space-between;min-height:40px;margin-top:4px}.ridebtn::after{content:"→";font-weight:400}.ridebtn i{margin-right:auto}.igbtn{margin-left:auto}}
+.ridebtn.m{display:none}
+@media(max-width:520px){.ridebtn.d{display:none}.igbtn{margin-left:auto}.ridebtn.m{display:flex;margin:8px 0 0;justify-content:space-between;min-height:40px}.ridebtn.m::after{content:"→";font-weight:400}.ridebtn.m i{margin-right:auto}}
 .igbtn{width:34px;height:34px;flex:none;display:flex;align-items:center;justify-content:center;
   color:var(--ink-dim);border:1px solid var(--grid);border-radius:2px;text-decoration:none;transition:color .15s,border-color .15s}
 .igbtn:hover{color:var(--swell);border-color:var(--line)}
@@ -438,7 +439,7 @@ h1,h2,h3,.lede{text-wrap:balance}
   <div class="mast-bar">
     <div class="mast-title"><h1><a href="/" id="homeLink">SWELLPRESS</a></h1>
     <span class="tagline">국내 파도 일간지</span></div>
-    <a class="ridebtn hit" id="rideBtn" href="/rides?ref=home" aria-label="라이딩 분석 (비공개 베타)"><span>라이딩 분석</span><i>베타</i></a>
+    <a class="ridebtn d hit" id="rideBtn" href="/rides?ref=home" aria-label="라이딩 분석 (비공개 베타)"><span>라이딩 분석</span><i>베타</i></a>
     <a class="igbtn hit" id="igBtn" href="https://instagram.com/swellpress.kr" target="_blank" rel="noopener" aria-label="인스타그램 @swellpress.kr">
       <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <rect x="2" y="2" width="20" height="20" rx="5.5"/>
@@ -449,6 +450,7 @@ h1,h2,h3,.lede{text-wrap:balance}
     <button class="helpbtn hit" id="helpBtn" aria-label="이 앱 설명">?</button>
     <button class="cfgbtn" id="cfgBtn" hidden>동기화 설정</button>
   </div>
+  <a class="ridebtn m" href="/rides?ref=home" aria-label="라이딩 분석 (비공개 베타)"><span>라이딩 분석</span><i>베타</i></a>
 </header>
 
 <main id="home">
