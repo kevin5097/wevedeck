@@ -35,20 +35,19 @@ button{cursor:pointer}
 .lang button{min-height:36px;min-width:44px;padding:0 10px;border:0;background:none;font-size:13px;white-space:nowrap}
 .mast h1{white-space:nowrap}
 .lang button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
-.hero{position:relative;margin:0 calc(50% - 50vw);padding:0 calc(50vw - 50%);background:var(--deep);color:var(--white);overflow:hidden}
-.hero .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 40%}
-.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,var(--sh1),var(--sh2) 50%,var(--sh0) 85%)}
-.hin{position:relative;z-index:1;padding:56px 0;min-height:clamp(520px,calc(100svh - 120px),760px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,480px);gap:40px;align-items:center}
-.kick{font-size:13px;font-weight:600;letter-spacing:.04em;color:var(--foam)}
+.hero{position:relative;border-bottom:1px solid var(--ink)}
+.hin{padding:48px 0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,400px);gap:56px;align-items:center}
+.hin>div{min-width:0}
+.kick{font-size:13px;font-weight:600;letter-spacing:.04em;color:var(--accent)}
 .hero h2{margin-top:12px;font-family:var(--serif);font-weight:900;font-size:clamp(32px,4.6vw,50px);line-height:1.22;letter-spacing:-.01em;text-wrap:balance}
-.hero h2 em{font-style:normal;color:#ffd9cf}
+.hero h2 em{font-style:normal;color:var(--accent)}
 .lead{max-width:38ch;margin-top:16px;font-size:16px}
 .pts{margin-top:20px;display:flex;flex-wrap:wrap;gap:8px}
-.pts li{list-style:none;font-size:13px;padding:6px 10px;border:1px solid rgba(255,255,255,.45)}
-.gate{margin-top:28px;max-width:460px;background:var(--paper);color:var(--ink);padding:20px}
+.pts li{list-style:none;font-size:13px;padding:6px 10px;border:1px solid var(--grid);color:var(--dim)}
+.gate{margin-top:28px;width:100%;max-width:460px;background:var(--white);border:1px solid var(--ink);padding:20px}
 .gate label{display:block;font-size:13px;font-weight:600}
 .gate .f{display:flex;gap:8px;margin-top:8px}
-.gate input{flex:1;min-width:0;min-height:48px;padding:0 12px;border:1px solid var(--ink);background:var(--white);font-size:18px;letter-spacing:.12em;text-transform:uppercase}
+.gate input{flex:1 1 0;width:0;min-width:0;min-height:48px;padding:0 12px;border:1px solid var(--ink);background:var(--white);font-size:18px;letter-spacing:.12em;text-transform:uppercase}
 .btn{min-height:48px;padding:0 18px;border:1px solid var(--ink);background:var(--ink);color:var(--paper);font-weight:600;font-size:14px;white-space:nowrap;transition:background-color .15s}
 .btn:hover{background:var(--ink2)}
 .btn:disabled{opacity:.5;cursor:default}
@@ -56,8 +55,9 @@ button{cursor:pointer}
 .msg.ok{color:var(--deep)}
 .dm{margin-top:12px;padding-top:12px;border-top:1px solid var(--grid);font-size:14px}
 .dm a{color:var(--ink);font-weight:600}
-.hcd{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
-.hcd img{display:block;width:100%;height:auto;box-shadow:0 8px 28px var(--drop)}
+.gate .dm{color:var(--ink2)}
+.hcd{max-width:360px;justify-self:center}
+.hcd img{display:block;width:100%;height:auto;border:1px solid var(--grid);box-shadow:0 6px 20px rgba(20,18,16,.12);transform:rotate(1.5deg)}
 .sec{margin-top:48px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px}
 .sec h3{font-family:var(--serif);font-weight:900;font-size:22px;border-bottom:2px solid var(--ink);padding-bottom:8px}
 .sec ul{list-style:none;margin-top:8px}
@@ -75,8 +75,8 @@ button{cursor:pointer}
 .foot a{color:inherit}
 @media(max-width:520px){.mast h1{font-size:24px}.lk a[data-t="nav"]{display:none}}
 @media(max-width:820px){
-  .hin{grid-template-columns:1fr;padding:40px 0;min-height:0}
-  .hcd{max-width:420px}
+  .hin{grid-template-columns:minmax(0,1fr);gap:40px;padding:32px 0 40px}
+  .hcd{max-width:280px}
   .sec{grid-template-columns:1fr;gap:32px}
   .plan{grid-template-columns:1fr}.plan div+div{padding-left:0;border-left:0;border-top:1px solid var(--grid)}
 }
@@ -90,7 +90,6 @@ button{cursor:pointer}
 </header>
 
 <section class="hero">
- <picture><source media="(max-width:760px)" srcset="/mapgpx-img/hero-m.webp"><img class="bg" src="/mapgpx-img/hero.webp" alt="" width="1600" height="992"></picture>
  <div class="hin">
   <div>
    <p class="kick" data-t="kick">라이딩 분석 · 비공개 베타</p>
@@ -108,7 +107,7 @@ button{cursor:pointer}
     <p class="dm" data-t="dm">코드가 없다면 인스타그램 <a href="https://ig.me/m/swellpress.kr" target="_blank" rel="noopener">@swellpress.kr</a>로 DM 주세요. 초대 코드를 보내 드립니다.</p>
    </form>
   </div>
-  <div class="hcd"><img data-ko="/mapgpx-img/card-photo.webp?v=4" data-en="/mapgpx-img/card-photo-en.webp?v=3" src="/mapgpx-img/card-photo.webp?v=4" width="640" height="800" alt="" data-alt-ko="서핑 사진을 잡지 표지처럼 꾸민 예시 카드" data-alt-en="Example card styled like a magazine cover"><img data-ko="/mapgpx-img/card-map.webp?v=4" data-en="/mapgpx-img/card-map-en.webp?v=4" src="/mapgpx-img/card-map.webp?v=4" width="640" height="800" alt="" data-alt-ko="11 waves라는 제목의 신문 1면 예시 카드" data-alt-en="Example card styled like a newspaper front page, 11 waves"></div>
+  <div class="hcd"><img data-ko="/mapgpx-img/card-map.webp?v=4" data-en="/mapgpx-img/card-map-en.webp?v=4" src="/mapgpx-img/card-map.webp?v=4" width="640" height="800" alt="" data-alt-ko="분석 결과로 만든 신문 1면 카드 예시, 11 waves" data-alt-en="Example card from an analysis, styled like a newspaper front page, 11 waves"></div>
  </div>
 </section>
 
