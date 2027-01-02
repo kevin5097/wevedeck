@@ -58,6 +58,45 @@ button{cursor:pointer}
 .gate .dm{color:var(--ink2)}
 .hcd{max-width:360px;justify-self:center}
 .hcd img{display:block;width:100%;height:auto;border:1px solid var(--grid);box-shadow:0 6px 20px rgba(20,18,16,.12);transform:rotate(1.5deg)}
+
+.demo{margin-top:48px}
+.dh h3{font-family:var(--serif);font-weight:900;font-size:clamp(22px,3vw,28px);line-height:1.35;margin-top:4px}
+.kick2{font-size:13px;font-weight:600;color:var(--accent)}
+.dg{margin-top:20px;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr);gap:16px}
+.dcard{background:var(--white);border:1px solid var(--grid);padding:20px;min-width:0}
+.kpi{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.kpi dt{font-size:12px;color:var(--dim)}
+.kpi dd{display:flex;align-items:baseline;gap:4px;margin-top:2px}
+.kpi b{font-family:var(--serif);font-weight:900;font-size:32px;line-height:1.1}
+.kpi b.acc{color:var(--accent)}
+.kpi small{font-size:12px;color:var(--dim)}
+.kpi.sm b{font-size:24px}
+.cap{margin-top:20px;font-size:12px;font-weight:600;color:var(--dim)}
+.dcard .cap:first-child{margin-top:0}
+.bars{list-style:none;margin-top:8px}
+.bars li{display:grid;grid-template-columns:20px minmax(0,1fr) 44px;gap:8px;align-items:center;height:20px;font-size:12px}
+.bars .n{color:var(--dim);text-align:right}
+.bars .b{height:8px;background:var(--land)}
+.bars .b i{display:block;height:100%;background:var(--bar,#8c8477)}
+.bars .top .b i{background:var(--accent)}.bars .top .v{color:var(--accent);font-weight:600}
+.bars .fast .b i{background:var(--ink)}
+.bars .v{text-align:right;font-variant-numeric:tabular-nums}
+.split{display:flex;height:12px;margin-top:8px;background:var(--land)}
+.split i{display:block;height:100%}
+.split .pd{background:var(--deep)}.split .wt{background:#bdb4a3}.split .rd{background:var(--accent)}
+.zones i:nth-child(1){background:#e3dccd}.zones i:nth-child(2){background:#c9a48f}.zones i:nth-child(3){background:#b5543c}.zones i:nth-child(4){background:var(--accent)}
+.leg{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:8px;font-size:12px;color:var(--dim)}
+.leg i{display:inline-block;width:8px;height:8px;margin-right:4px;vertical-align:0}
+.leg .pd{background:var(--deep)}.leg .wt{background:#bdb4a3}.leg .rd{background:var(--accent)}
+.leg b{font-weight:600;color:var(--ink)}
+.half{width:100%;border-collapse:collapse;margin-top:4px;font-size:13px;font-variant-numeric:tabular-nums}
+.half th{font-size:12px;font-weight:600;color:var(--dim);text-align:right;padding:4px 0}
+.half td{padding:6px 0;border-top:1px solid var(--grid);text-align:right}
+.half td:first-child{text-align:left;color:var(--dim)}
+.hr{display:block;width:100%;height:64px;margin-top:8px;color:var(--ink)}
+.dnote{margin-top:12px;font-size:13px;color:var(--dim)}
+.dcta{margin-top:16px}
+.dcta .btn{display:inline-flex;align-items:center;text-decoration:none}
 .sec{margin-top:48px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px}
 .sec h3{font-family:var(--serif);font-weight:900;font-size:22px;border-bottom:2px solid var(--ink);padding-bottom:8px}
 .sec ul{list-style:none;margin-top:8px}
@@ -78,6 +117,7 @@ button{cursor:pointer}
   .hin{grid-template-columns:minmax(0,1fr);gap:40px;padding:32px 0 40px}
   .hcd{max-width:280px}
   .sec{grid-template-columns:1fr;gap:32px}
+  .dg{grid-template-columns:minmax(0,1fr)}
   .plan{grid-template-columns:1fr}.plan div+div{padding-left:0;border-left:0;border-top:1px solid var(--grid)}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -111,6 +151,48 @@ button{cursor:pointer}
  </div>
 </section>
 
+
+<section class="demo" aria-labelledby="demoh">
+ <div class="dh"><p class="kick2" data-t="dk">예시 세션 · 중문색달 · 1시간 14분</p><h3 id="demoh" data-t="dt">기록 파일 하나를 올리면 이렇게 나옵니다</h3></div>
+ <div class="dg">
+  <div class="dcard big">
+   <dl class="kpi">
+    <div><dt data-t="k1">탄 파도</dt><dd><b class="acc">11</b><small data-t="u1">개</small></dd></div>
+    <div><dt data-t="k2">파도 위에 있던 시간</dt><dd><b>2:35</b><small data-t="u2">분:초</small></dd></div>
+    <div><dt data-t="k3">가장 긴 라이딩</dt><dd><b>127</b><small>m</small></dd></div>
+    <div><dt data-t="k4">최고 속도</dt><dd><b>26.6</b><small>km/h</small></dd></div>
+   </dl>
+   <p class="cap" data-t="c1">파도마다 거리 · 가장 긴 것은 빨강</p>
+   <ol class="bars"><li class=""><span class="n">1</span><span class="b"><i style="width:47%"></i></span><span class="v">60m</span></li><li class=""><span class="n">2</span><span class="b"><i style="width:31%"></i></span><span class="v">39m</span></li><li class=""><span class="n">3</span><span class="b"><i style="width:75%"></i></span><span class="v">95m</span></li><li class=""><span class="n">4</span><span class="b"><i style="width:41%"></i></span><span class="v">52m</span></li><li class=""><span class="n">5</span><span class="b"><i style="width:24%"></i></span><span class="v">31m</span></li><li class="top"><span class="n">6</span><span class="b"><i style="width:100%"></i></span><span class="v">127m</span></li><li class=""><span class="n">7</span><span class="b"><i style="width:54%"></i></span><span class="v">68m</span></li><li class=""><span class="n">8</span><span class="b"><i style="width:35%"></i></span><span class="v">45m</span></li><li class="fast"><span class="n">9</span><span class="b"><i style="width:83%"></i></span><span class="v">106m</span></li><li class=""><span class="n">10</span><span class="b"><i style="width:43%"></i></span><span class="v">55m</span></li><li class=""><span class="n">11</span><span class="b"><i style="width:65%"></i></span><span class="v">83m</span></li></ol>
+  </div>
+  <div class="dcard">
+   <p class="cap" data-t="c2">시간 배분</p>
+   <div class="split"><i class="pd" style="width:20%"></i><i class="wt" style="width:76%"></i><i class="rd" style="width:4%"></i></div>
+   <p class="leg"><span><i class="pd"></i><b data-t="l1">패들링</b> 20%</span><span><i class="wt"></i><b data-t="l2">대기</b> 76%</span><span><i class="rd"></i><b data-t="l3">라이딩</b> 4%</span></p>
+   <p class="cap" style="margin-top:20px" data-t="c3">전반과 후반</p>
+   <table class="half"><thead><tr><th></th><th data-t="h1">전반</th><th data-t="h2">후반</th></tr></thead><tbody>
+    <tr><td data-t="r1">탄 파도</td><td>6</td><td>5</td></tr>
+    <tr><td data-t="r2">평균 거리</td><td>67m</td><td>72m</td></tr>
+    <tr><td data-t="r3">평균 최고 속도</td><td>22.1</td><td>22.8</td></tr>
+    <tr><td data-t="r4">파도 사이 간격</td><td>4:57</td><td>5:48</td></tr>
+   </tbody></table>
+  </div>
+  <div class="dcard">
+   <p class="cap" data-t="c4">심박 · 파도를 탄 뒤 오르고 내려오는 모습</p>
+   <svg class="hr" viewBox="0 0 300 64" preserveAspectRatio="none" aria-hidden="true"><path d="M0.0,47.3L1.0,46.4L2.0,45.7L3.0,44.9L4.0,44.3L5.0,43.8L6.0,43.5L7.0,43.3L8.0,43.3L9.0,43.5L10.0,43.9L11.0,44.4L12.0,45.0L13.0,45.7L14.0,46.5L15.0,47.3L16.0,48.1L17.0,48.9L18.0,49.6L19.0,50.2L20.0,50.7L21.0,51.0L22.0,51.2L23.0,51.2L24.0,51.0L25.0,50.6L26.0,50.1L27.0,14.1L28.0,19.6L29.0,24.0L30.0,27.4L31.0,30.1L32.0,32.2L33.0,33.8L34.0,35.2L35.0,36.3L36.0,37.3L37.0,38.3L38.0,39.2L39.0,40.1L40.0,41.1L41.0,42.1L42.0,43.1L43.0,44.2L44.0,45.2L45.0,46.3L46.0,47.3L47.0,48.2L48.0,49.1L49.0,15.3L50.0,21.9L51.0,27.3L52.0,31.7L53.0,35.3L54.0,37.9L55.0,39.9L56.0,41.3L57.0,42.2L58.0,42.8L59.0,43.0L60.0,43.1L61.0,43.0L62.0,42.8L63.0,42.6L64.0,42.4L65.0,42.2L66.0,42.2L67.0,42.3L68.0,42.5L69.0,42.9L70.0,43.3L71.0,44.0L72.0,9.2L73.0,16.3L74.0,22.3L75.0,27.6L76.0,32.0L77.0,35.6L78.0,38.7L79.0,41.2L80.0,43.3L81.0,44.9L82.0,46.1L83.0,47.0L84.0,47.5L85.0,47.7L86.0,47.7L87.0,47.5L88.0,47.1L89.0,46.6L90.0,46.0L91.0,45.4L92.0,44.8L93.0,44.2L94.0,43.7L95.0,43.3L96.0,43.1L97.0,43.1L98.0,43.4L99.0,43.6L100.0,44.0L101.0,44.5L102.0,45.1L103.0,45.9L104.0,46.7L105.0,47.5L106.0,16.6L107.0,23.0L108.0,28.3L109.0,32.6L110.0,36.2L111.0,39.1L112.0,41.3L113.0,43.0L114.0,44.2L115.0,45.0L116.0,45.5L117.0,45.6L118.0,45.5L119.0,45.3L120.0,44.9L121.0,44.5L122.0,44.0L123.0,43.6L124.0,43.2L125.0,42.9L126.0,10.2L127.0,15.9L128.0,20.8L129.0,25.1L130.0,28.7L131.0,32.0L132.0,35.0L133.0,37.6L134.0,39.9L135.0,41.9L136.0,43.7L137.0,45.3L138.0,46.7L139.0,47.8L140.0,48.7L141.0,49.3L142.0,49.7L143.0,49.9L144.0,49.9L145.0,49.7L146.0,49.3L147.0,13.3L148.0,18.9L149.0,23.4L150.0,26.8L151.0,29.6L152.0,32.0L153.0,33.6L154.0,35.0L155.0,36.2L156.0,37.3L157.0,38.3L158.0,39.2L159.0,40.2L160.0,41.2L161.0,42.3L162.0,43.3L163.0,44.4L164.0,45.5L165.0,46.6L166.0,47.6L167.0,48.5L168.0,49.3L169.0,49.9L170.0,50.4L171.0,50.8L172.0,50.9L173.0,51.1L174.0,50.9L175.0,50.5L176.0,49.9L177.0,49.2L178.0,48.5L179.0,47.7L180.0,46.9L181.0,46.1L182.0,45.3L183.0,44.6L184.0,14.9L185.0,19.6L186.0,23.6L187.0,27.0L188.0,30.0L189.0,32.6L190.0,35.0L191.0,37.2L192.0,39.1L193.0,41.0L194.0,42.7L195.0,44.3L196.0,45.7L197.0,46.9L198.0,48.0L199.0,48.9L200.0,49.6L201.0,50.0L202.0,50.3L203.0,50.4L204.0,14.8L205.0,20.7L206.0,25.4L207.0,29.1L208.0,31.9L209.0,34.2L210.0,35.8L211.0,36.9L212.0,37.8L213.0,38.4L214.0,39.0L215.0,39.5L216.0,40.0L217.0,40.5L218.0,41.1L219.0,41.8L220.0,42.5L221.0,43.4L222.0,44.3L223.0,45.2L224.0,46.2L225.0,47.2L226.0,48.1L227.0,48.9L228.0,49.6L229.0,50.2L230.0,17.4L231.0,23.5L232.0,28.5L233.0,32.4L234.0,35.4L235.0,37.7L236.0,39.4L237.0,40.5L238.0,41.3L239.0,41.7L240.0,41.9L241.0,42.0L242.0,41.9L243.0,41.9L244.0,41.8L245.0,41.8L246.0,41.9L247.0,42.1L248.0,42.4L249.0,42.9L250.0,43.5L251.0,44.2L252.0,45.0L253.0,45.8L254.0,46.7L255.0,47.6L256.0,48.6L257.0,49.4L258.0,50.0L259.0,50.5L260.0,50.9L261.0,51.1L262.0,16.7L263.0,22.7L264.0,27.4L265.0,31.1L266.0,33.9L267.0,36.0L268.0,37.6L269.0,38.7L270.0,39.4L271.0,39.9L272.0,40.2L273.0,40.4L274.0,40.6L275.0,40.8L276.0,41.1L277.0,41.5L278.0,41.9L279.0,42.5L280.0,43.2L281.0,10.4L282.0,17.2L283.0,22.9L284.0,27.9L285.0,32.1L286.0,35.7L287.0,38.7L288.0,41.5L289.0,43.5L290.0,45.1L291.0,46.4L292.0,47.2L293.0,47.8L294.0,48.1L295.0,48.1L296.0,47.9L297.0,47.5L298.0,47.0L299.0,46.4L300.0,45.8" fill="none" stroke="currentColor" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg>
+   <dl class="kpi sm">
+    <div><dt data-t="k5">탄 뒤 최고 평균</dt><dd><b>149</b><small>bpm</small></dd></div>
+    <div><dt data-t="k6">1분 회복</dt><dd><b>−27</b><small>bpm</small></dd></div>
+   </dl>
+   <p class="cap" style="margin-top:20px" data-t="c5">속도 구간 (km/h)</p>
+   <div class="split zones"><i style="width:10%"></i><i style="width:52%"></i><i style="width:24%"></i><i style="width:14%"></i></div>
+   <p class="leg"><span>12 미만 10%</span><span>12~18 52%</span><span>18~24 24%</span><span>24+ 14%</span></p>
+  </div>
+ </div>
+ <p class="dnote" data-t="dn">가상으로 만든 예시 세션입니다. 지도 위 라이딩 궤적, 그 시각 파도 · 바람, 파도별 CSV와 인증 카드도 함께 나옵니다.</p>
+ <p class="dcta"><a class="btn" href="#gate" data-t="dc">초대 코드 넣고 내 기록으로 보기</a></p>
+</section>
+
 <div class="sec">
  <section><h3 data-t="s1">파도와 라이딩</h3><ul>
   <li><b data-t="a1k">세션</b><span data-t="a1">탄 파도 수, 실제로 파도 위에 있던 시간, 첫 파도까지 걸린 시간</span></li>
@@ -142,6 +224,10 @@ const T={en:{
   p1:"No app to install",p2:"Garmin, Apple Watch, Amazfit and more: FIT, GPX, TCX",p3:"Analysis runs in your browser",
   lab:"Invite code",go:"Enter",
   dm:'No code yet? Send a DM to <a href="https://ig.me/m/swellpress.kr" target="_blank" rel="noopener">@swellpress.kr</a> on Instagram and we will send you one.',
+  dk:"Example session · Jungmun Saekdal · 1h 14m",dt:"Upload one watch file and this is what you get",k1:"Waves ridden",u1:"",k2:"Time on a wave",u2:"min:sec",k3:"Longest ride",k4:"Top speed",c1:"Distance of each wave, longest in red",
+  c2:"Time split",l1:"Paddling",l2:"Waiting",l3:"Riding",c3:"First half and second half",h1:"1st half",h2:"2nd half",r1:"Waves",r2:"Avg distance",r3:"Avg top speed",r4:"Gap between waves",
+  c4:"Heart rate, rising after each wave and coming back down",k5:"Avg peak after a wave",k6:"1-minute recovery",c5:"Speed zones (km/h)",
+  dn:"A simulated example session. You also get ride lines on a map, the swell and wind at the time, a per-wave CSV and shareable cards.",dc:"Enter your invite code to see your own",
   s1:"Waves and rides",a1k:"Session",a1:"Waves ridden, time actually on a wave, time to your first wave",a2k:"Each wave",a2:"Distance, duration, average and top speed, left or right",a3k:"Map",a3:"Ride lines, speed zones and wave-by-wave comparison",
   s2:"Training and conditions",b1k:"Time split",b1:"Paddling, waiting and riding, first half against second half",b2k:"Heart rate",b2:"Peak heart rate on the wave and after it, one-minute recovery",b3k:"The sea",b3:"Wave height, period and wind during your session",
   also:"Download the results as a set of shareable cards or a per-wave CSV.",
