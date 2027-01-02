@@ -213,8 +213,7 @@ ul.loglist li i{display:block;color:var(--ink-dim);font-style:normal;font-size:1
 .ridebtn{margin-left:auto;min-height:34px;display:flex;align-items:center;gap:6px;padding:0 10px;border:1px solid var(--ink);color:var(--ink);text-decoration:none;font-size:13px;font-weight:600;white-space:nowrap;transition:background-color .15s}
 .ridebtn:hover{background:var(--panel)}
 .ridebtn i{font-style:normal;font-size:11px;font-weight:700;color:var(--accent)}
-.ridebtn .rs{display:none}
-@media(max-width:430px){.ridebtn .rl{display:none}.ridebtn .rs{display:inline}}
+@media(max-width:520px){.mast-bar{flex-wrap:wrap}.ridebtn{order:10;flex:1 0 100%;margin-left:0;justify-content:space-between;min-height:40px;margin-top:4px}.ridebtn::after{content:"→";font-weight:400}.ridebtn i{margin-right:auto}.igbtn{margin-left:auto}}
 .igbtn{width:34px;height:34px;flex:none;display:flex;align-items:center;justify-content:center;
   color:var(--ink-dim);border:1px solid var(--grid);border-radius:2px;text-decoration:none;transition:color .15s,border-color .15s}
 .igbtn:hover{color:var(--swell);border-color:var(--line)}
@@ -439,7 +438,7 @@ h1,h2,h3,.lede{text-wrap:balance}
   <div class="mast-bar">
     <div class="mast-title"><h1><a href="/" id="homeLink">SWELLPRESS</a></h1>
     <span class="tagline">국내 파도 일간지</span></div>
-    <a class="ridebtn hit" id="rideBtn" href="/rides?ref=home" aria-label="라이딩 분석 (비공개 베타)"><span class="rl">라이딩 분석</span><span class="rs">라이딩</span><i>베타</i></a>
+    <a class="ridebtn hit" id="rideBtn" href="/rides?ref=home" aria-label="라이딩 분석 (비공개 베타)"><span>라이딩 분석</span><i>베타</i></a>
     <a class="igbtn hit" id="igBtn" href="https://instagram.com/swellpress.kr" target="_blank" rel="noopener" aria-label="인스타그램 @swellpress.kr">
       <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <rect x="2" y="2" width="20" height="20" rx="5.5"/>
