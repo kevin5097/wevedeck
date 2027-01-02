@@ -1,0 +1,147 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><style>
+:root{--paper:#f3efe6;--ink:#141210;--dim:#5f594f;--red:#c23b22;--grid:#cfc8ba;--land:#e7e1d4;--deep:#0f4a4d;--serif:'Noto Serif CJK KR',serif;--sans:'Noto Sans CJK KR',sans-serif}
+*{box-sizing:border-box}html,body{margin:0;background:var(--paper)}
+#stage{position:relative;width:1080px;height:1920px;overflow:hidden;background:var(--paper);color:var(--ink);font-family:var(--sans);word-break:keep-all}
+.mast{position:absolute;left:84px;right:84px;top:150px;display:flex;justify-content:space-between;align-items:baseline;border-bottom:3px solid var(--ink);padding-bottom:18px;font-size:30px;color:var(--dim);letter-spacing:.04em}
+.mast b{font-family:var(--serif);font-weight:700;color:var(--ink);font-size:40px}
+.foot{position:absolute;left:84px;right:200px;bottom:520px;border-top:2px solid var(--ink);padding-top:18px;display:flex;justify-content:space-between;font-size:26px;color:var(--dim)}
+.scene{position:absolute;left:84px;right:84px;top:300px;bottom:620px;display:flex;flex-direction:column;justify-content:center}
+.k{font-size:36px;color:var(--red);font-weight:700}
+.h{font-family:var(--serif);font-weight:700;line-height:1.2;margin:0}
+.big{font-family:var(--serif);font-weight:700;line-height:.95}
+.red{color:var(--red)}.dimc{color:var(--dim)}
+.p{font-size:42px;line-height:1.5;margin:0}
+.rule{height:3px;background:var(--ink);transform-origin:left center}
+.ln{display:block;overflow:hidden}.ln>span{display:inline-block}
+.bars{list-style:none;margin:30px 0 0;padding:0}
+.bars li{display:grid;grid-template-columns:50px 1fr 130px;gap:20px;align-items:center;height:62px;font-size:34px}
+.bars .n{color:var(--dim);text-align:right}
+.bars .b{height:22px;background:var(--land)}.bars .b i{display:block;height:100%;width:0;background:#8c8477}
+.bars .top .b i{background:var(--red)}.bars .top .v{color:var(--red);font-weight:700}.bars .fast .b i{background:var(--ink)}
+.bars .v{text-align:right}
+.split{display:flex;height:64px;background:var(--land);margin-top:30px}.split i{display:block;height:100%;width:0}
+.pd{background:var(--deep)}.wt{background:#bdb4a3}.rd{background:var(--red)}
+.leg{display:flex;gap:34px;margin-top:28px;font-size:38px}.leg span{display:flex;align-items:center;gap:12px}.leg i{width:26px;height:26px;display:inline-block}
+table.half{width:100%;border-collapse:collapse;margin-top:30px;font-size:42px}
+.half th{font-size:34px;color:var(--dim);font-weight:700;text-align:right;padding:10px 0}
+.half td{padding:20px 0;border-top:2px solid var(--grid);text-align:right}.half td:first-child{text-align:left;color:var(--dim)}
+svg.hr{width:100%;height:300px;margin-top:20px}
+.plan{display:grid;grid-template-columns:1fr;gap:0;margin-top:30px;border-top:3px solid var(--ink)}
+.plan div{padding:28px 0;border-bottom:2px solid var(--grid)}
+.plan dt{font-size:32px;color:var(--dim)}.plan dd{margin:6px 0 0;font-family:var(--serif);font-weight:700;font-size:62px}
+.watch{display:flex;flex-direction:column;gap:18px;margin-top:40px}
+.watch div{font-family:var(--serif);font-weight:700;font-size:72px;border-bottom:2px solid var(--grid);padding-bottom:14px}
+svg.wave{position:absolute;left:0;width:1080px;height:200px;bottom:330px}
+</style></head><body><div id="stage">
+<div class="mast" id="mast"><b>SWELLPRESS</b><span>라이딩 분석 · 비공개 베타</span></div>
+<svg class="wave" id="wave" viewBox="0 0 1080 200" preserveAspectRatio="none"><path id="wv" d="M0 130 C 120 130, 160 40, 260 40 S 380 170, 520 120 S 700 20, 820 60 S 980 160, 1080 120" fill="none" stroke="#141210" stroke-width="4"/></svg>
+
+<section class="scene" id="s1" data-src="예시 세션 · 가상">
+ <div class="p" data-in="-0.4">바다에 1시간 14분.</div>
+ <div class="p" data-in="-0.2" style="margin-top:6px">파도 위에 있던 시간은?</div>
+ <div class="big red" style="font-size:340px;margin-top:40px" id="clock">0:00</div>
+ <div class="p dimc" data-in="2.6" style="margin-top:10px">나머지는 패들링과 기다림</div>
+</section>
+
+<section class="scene" id="s2" data-src="">
+ <div class="k" data-in="0.05">앱 설치 없이</div>
+ <h2 class="h" style="font-size:100px;margin-top:20px"><span class="ln"><span data-in="0.2">지금 차는</span></span><span class="ln"><span data-in="0.4">시계 기록 하나면</span></span></h2>
+ <div class="watch"><div data-in="1.2">가민</div><div data-in="1.6">애플워치</div><div data-in="2.0">어메이즈핏</div></div>
+ <p class="p dimc" data-in="2.6" style="margin-top:24px;font-size:36px">FIT · GPX · TCX 파일을 브라우저에서 바로 분석</p>
+</section>
+
+<section class="scene" id="s3" data-src="예시 세션 · 가상">
+ <div class="k" data-in="0.05">파도마다 거리</div>
+ <div class="h" style="font-size:110px;margin-top:10px" data-in="0.15">탄 파도 <span class="red">11</span>개</div>
+ <ol class="bars"><li class="" data-bi="0"><span class="n">1</span><span class="b"><i data-w="47"></i></span><span class="v">60m</span></li><li class="" data-bi="1"><span class="n">2</span><span class="b"><i data-w="31"></i></span><span class="v">39m</span></li><li class="" data-bi="2"><span class="n">3</span><span class="b"><i data-w="75"></i></span><span class="v">95m</span></li><li class="" data-bi="3"><span class="n">4</span><span class="b"><i data-w="41"></i></span><span class="v">52m</span></li><li class="" data-bi="4"><span class="n">5</span><span class="b"><i data-w="24"></i></span><span class="v">31m</span></li><li class="top" data-bi="5"><span class="n">6</span><span class="b"><i data-w="100"></i></span><span class="v">127m</span></li><li class="" data-bi="6"><span class="n">7</span><span class="b"><i data-w="54"></i></span><span class="v">68m</span></li><li class="" data-bi="7"><span class="n">8</span><span class="b"><i data-w="35"></i></span><span class="v">45m</span></li><li class="fast" data-bi="8"><span class="n">9</span><span class="b"><i data-w="83"></i></span><span class="v">106m</span></li><li class="" data-bi="9"><span class="n">10</span><span class="b"><i data-w="43"></i></span><span class="v">55m</span></li><li class="" data-bi="10"><span class="n">11</span><span class="b"><i data-w="65"></i></span><span class="v">83m</span></li></ol>
+</section>
+
+<section class="scene" id="s4" data-src="예시 세션 · 가상">
+ <div class="k" data-in="0.05">가장 긴 라이딩</div>
+ <div style="display:flex;align-items:baseline;gap:18px"><span class="big red" style="font-size:300px" data-count="127" data-at="0.2" data-dur="1.0">127</span><span class="p" style="font-size:70px">m</span></div>
+ <div class="rule" data-grow="1.1" style="margin:30px 0"></div>
+ <div class="k" data-in="1.4">가장 빠른 순간</div>
+ <div style="display:flex;align-items:baseline;gap:18px" data-in="1.5"><span class="big" style="font-size:220px" data-count="26.6" data-dec="1" data-at="1.6" data-dur="1.0">26.6</span><span class="p" style="font-size:60px">km/h</span></div>
+</section>
+
+<section class="scene" id="s5" data-src="예시 세션 · 가상">
+ <div class="k" data-in="0.05">시간 배분</div>
+ <h2 class="h" style="font-size:96px;margin-top:14px"><span class="ln"><span data-in="0.15">1시간 중 실제로 탄 건</span></span></h2>
+ <div class="big red" style="font-size:280px;margin-top:10px"><span data-count="4" data-at="1.6" data-dur="0.8">4</span>%</div>
+ <div class="split"><i class="pd" data-sw="20" data-at="0.4"></i><i class="wt" data-sw="76" data-at="0.9"></i><i class="rd" data-sw="4" data-at="1.5"></i></div>
+ <div class="leg" data-in="1.8"><span><i class="pd"></i>패들링 20%</span><span><i class="wt"></i>대기 76%</span><span><i class="rd"></i>라이딩 4%</span></div>
+</section>
+
+<section class="scene" id="s6" data-src="예시 세션 · 가상">
+ <div class="k" data-in="0.05">전반과 후반</div>
+ <h2 class="h" style="font-size:96px;margin-top:14px" data-in="0.15">지친 건 후반이었을까</h2>
+ <table class="half"><thead><tr data-in="0.5"><th></th><th>전반</th><th>후반</th></tr></thead><tbody>
+  <tr data-in="0.8"><td>탄 파도</td><td>6개</td><td>5개</td></tr>
+  <tr data-in="1.1"><td>평균 거리</td><td>67m</td><td>72m</td></tr>
+  <tr data-in="1.4"><td>평균 최고 속도</td><td>22.1</td><td>22.8</td></tr>
+  <tr data-in="1.7"><td>파도 사이 간격</td><td>4:57</td><td class="red" style="font-weight:700">5:48</td></tr>
+ </tbody></table>
+</section>
+
+<section class="scene" id="s7" data-src="예시 세션 · 가상">
+ <div class="k" data-in="0.05">심박</div>
+ <h2 class="h" style="font-size:90px;margin-top:14px" data-in="0.15">파도를 탈 때마다 오르고, 내려온다</h2>
+ <svg class="hr" viewBox="0 0 900 260" preserveAspectRatio="none"><path id="hrp" d="M0.0,192.0L1.5,190.3L3.0,188.7L4.5,187.0L6.0,185.5L7.5,184.0L9.0,182.6L10.5,181.3L12.0,180.1L13.5,179.0L15.0,178.1L16.5,177.4L18.0,176.8L19.5,176.3L21.0,176.1L22.5,176.0L24.0,176.1L25.5,176.4L27.0,176.8L28.5,177.4L30.0,178.2L31.5,179.1L33.0,180.2L34.5,181.4L36.0,182.7L37.5,184.1L39.0,185.6L40.5,187.2L42.0,188.8L43.5,190.5L45.0,192.1L46.5,193.8L48.0,195.5L49.5,197.1L51.0,198.6L52.5,200.1L54.0,201.5L55.5,202.8L57.0,204.0L58.5,205.0L60.0,205.9L61.5,206.7L63.0,207.3L64.5,207.7L66.0,207.9L67.5,208.0L69.0,207.9L70.5,207.6L72.0,207.1L73.5,206.5L75.0,205.7L76.5,204.8L78.0,203.7L79.5,202.5L81.0,57.2L82.5,69.1L84.0,79.7L85.5,89.1L87.0,97.5L88.5,104.8L90.0,111.4L91.5,117.1L93.0,122.2L94.5,126.8L96.0,130.8L97.5,134.3L99.0,137.5L100.5,140.4L102.0,143.0L103.5,145.4L105.0,147.6L106.5,149.7L108.0,151.7L109.5,153.6L111.0,155.5L112.5,157.3L114.0,159.2L115.5,161.0L117.0,162.9L118.5,164.9L120.0,166.8L121.5,168.8L123.0,170.9L124.5,173.0L126.0,175.1L127.5,177.3L129.0,179.4L130.5,181.6L132.0,183.8L133.5,185.9L135.0,188.1L136.5,190.1L138.0,192.1L139.5,194.1L141.0,195.9L142.5,197.7L144.0,199.3L145.5,200.8L147.0,62.1L148.5,76.3L150.0,89.1L151.5,100.7L153.0,111.1L154.5,120.4L156.0,128.7L157.5,136.1L159.0,143.5L160.5,149.2L162.0,154.1L163.5,158.3L165.0,162.0L166.5,165.1L168.0,167.6L169.5,169.7L171.0,171.4L172.5,172.7L174.0,173.7L175.5,174.4L177.0,174.8L178.5,175.0L180.0,175.0L181.5,174.8L183.0,174.6L184.5,174.2L186.0,173.8L187.5,173.4L189.0,172.9L190.5,172.5L192.0,172.2L193.5,171.8L195.0,171.6L196.5,171.5L198.0,171.5L199.5,171.6L201.0,171.8L202.5,172.2L204.0,172.7L205.5,173.3L207.0,174.1L208.5,175.0L210.0,176.1L211.5,177.3L213.0,178.6L214.5,180.0L216.0,37.5L217.5,52.5L219.0,66.2L220.5,78.9L222.0,90.6L223.5,101.4L225.0,112.3L226.5,121.4L228.0,129.8L229.5,137.6L231.0,144.7L232.5,151.2L234.0,157.1L235.5,162.5L237.0,167.4L238.5,171.9L240.0,175.8L241.5,179.3L243.0,182.4L244.5,185.1L246.0,187.4L247.5,189.3L249.0,190.9L250.5,192.1L252.0,193.0L253.5,193.6L255.0,194.0L256.5,194.0L258.0,193.9L259.5,193.5L261.0,193.0L262.5,192.2L264.0,191.4L265.5,190.4L267.0,189.3L268.5,188.1L270.0,186.8L271.5,185.6L273.0,184.3L274.5,183.0L276.0,181.8L277.5,180.6L279.0,179.5L280.5,178.5L282.0,177.6L283.5,176.8L285.0,176.1L286.5,175.6L288.0,175.2L289.5,175.0L291.0,174.9L292.5,175.0L294.0,176.2L295.5,176.6L297.0,177.1L298.5,177.8L300.0,178.6L301.5,179.6L303.0,180.7L304.5,182.0L306.0,183.4L307.5,184.8L309.0,186.3L310.5,187.9L312.0,189.6L313.5,191.3L315.0,192.9L316.5,52.6L318.0,67.4L319.5,80.9L321.0,93.3L322.5,104.6L324.0,114.8L325.5,124.2L327.0,132.6L328.5,140.3L330.0,147.1L331.5,153.3L333.0,158.8L334.5,163.6L336.0,167.9L337.5,171.6L339.0,174.7L340.5,177.4L342.0,179.7L343.5,181.5L345.0,182.9L346.5,184.0L348.0,184.7L349.5,185.2L351.0,185.4L352.5,185.3L354.0,185.0L355.5,184.6L357.0,184.0L358.5,183.3L360.0,182.5L361.5,181.6L363.0,180.6L364.5,179.7L366.0,178.8L367.5,177.9L369.0,177.0L370.5,176.2L372.0,175.5L373.5,174.9L375.0,174.4L376.5,174.1L378.0,41.3L379.5,53.5L381.0,64.8L382.5,75.1L384.0,84.7L385.5,93.5L387.0,101.8L388.5,109.5L390.0,116.7L391.5,123.4L393.0,129.8L394.5,136.7L396.0,142.3L397.5,147.6L399.0,152.6L400.5,157.4L402.0,161.9L403.5,166.2L405.0,170.2L406.5,174.0L408.0,177.6L409.5,180.9L411.0,184.0L412.5,186.9L414.0,189.5L415.5,191.9L417.0,194.1L418.5,196.0L420.0,197.7L421.5,199.2L423.0,200.4L424.5,201.4L426.0,202.1L427.5,202.6L429.0,202.9L430.5,202.9L432.0,202.8L433.5,202.4L435.0,201.9L436.5,201.1L438.0,200.3L439.5,199.2L441.0,54.1L442.5,66.1L444.0,76.9L445.5,86.4L447.0,94.9L448.5,102.4L450.0,109.1L451.5,115.0L453.0,120.2L454.5,125.8L456.0,129.8L457.5,133.4L459.0,136.7L460.5,139.6L462.0,142.3L463.5,144.8L465.0,147.1L466.5,149.3L468.0,151.4L469.5,153.4L471.0,155.4L472.5,157.4L474.0,159.3L475.5,161.3L477.0,163.3L478.5,165.4L480.0,167.4L481.5,169.5L483.0,171.7L484.5,173.8L486.0,176.0L487.5,178.2L489.0,180.4L490.5,182.6L492.0,184.8L493.5,187.0L495.0,189.1L496.5,191.2L498.0,193.2L499.5,195.1L501.0,196.9L502.5,198.6L504.0,200.2L505.5,201.6L507.0,202.9L508.5,204.0L510.0,204.9L511.5,205.7L513.0,206.3L514.5,206.7L516.0,206.9L517.5,206.9L519.0,207.7L520.5,207.3L522.0,206.7L523.5,205.9L525.0,205.0L526.5,204.0L528.0,202.8L529.5,201.5L531.0,200.1L532.5,198.6L534.0,197.0L535.5,195.4L537.0,193.7L538.5,192.1L540.0,190.4L541.5,188.7L543.0,187.1L544.5,185.5L546.0,184.0L547.5,182.6L549.0,181.3L550.5,49.5L552.0,60.5L553.5,70.6L555.0,79.8L556.5,88.2L558.0,96.0L559.5,103.2L561.0,109.8L562.5,116.1L564.0,121.9L565.5,127.4L567.0,132.5L568.5,137.5L570.0,142.2L571.5,146.6L573.0,150.9L574.5,155.1L576.0,159.0L577.5,162.8L579.0,166.5L580.5,170.0L582.0,173.4L583.5,176.7L585.0,179.8L586.5,182.7L588.0,185.5L589.5,188.2L591.0,190.6L592.5,192.9L594.0,195.0L595.5,196.9L597.0,198.6L598.5,200.1L600.0,201.4L601.5,202.5L603.0,203.3L604.5,204.0L606.0,204.4L607.5,204.6L609.0,204.7L610.5,204.5L612.0,60.1L613.5,72.9L615.0,84.3L616.5,94.4L618.0,103.3L619.5,111.2L621.0,118.1L622.5,124.2L624.0,129.5L625.5,134.1L627.0,139.0L628.5,142.4L630.0,145.3L631.5,147.8L633.0,149.9L634.5,151.8L636.0,153.4L637.5,154.8L639.0,156.1L640.5,157.2L642.0,158.3L643.5,159.3L645.0,160.3L646.5,161.3L648.0,162.3L649.5,163.4L651.0,164.5L652.5,165.7L654.0,166.9L655.5,168.3L657.0,169.7L658.5,171.2L660.0,172.8L661.5,174.5L663.0,176.2L664.5,178.1L666.0,179.9L667.5,181.8L669.0,183.8L670.5,185.7L672.0,187.7L673.5,189.7L675.0,191.6L676.5,193.5L678.0,195.3L679.5,197.0L681.0,198.7L682.5,200.2L684.0,201.6L685.5,202.9L687.0,204.0L688.5,205.0L690.0,70.6L691.5,83.7L693.0,95.6L694.5,106.2L696.0,115.7L697.5,124.1L699.0,131.5L700.5,138.1L702.0,143.9L703.5,148.9L705.0,153.2L706.5,156.8L708.0,160.0L709.5,162.6L711.0,164.7L712.5,166.4L714.0,167.8L715.5,168.8L717.0,169.5L718.5,170.0L720.0,170.4L721.5,170.5L723.0,170.6L724.5,170.5L726.0,170.4L727.5,170.2L729.0,170.0L730.5,169.9L732.0,169.8L733.5,169.8L735.0,169.8L736.5,169.9L738.0,170.2L739.5,170.5L741.0,171.0L742.5,171.6L744.0,172.4L745.5,173.2L747.0,174.2L748.5,175.4L750.0,176.6L751.5,178.0L753.0,179.4L754.5,181.0L756.0,182.6L757.5,184.3L759.0,186.1L760.5,187.8L762.0,189.6L763.5,191.4L765.0,193.2L766.5,195.9L768.0,197.5L769.5,199.1L771.0,200.5L772.5,201.9L774.0,203.2L775.5,204.3L777.0,205.3L778.5,206.2L780.0,206.9L781.5,207.4L783.0,207.8L784.5,208.0L786.0,67.9L787.5,80.7L789.0,92.2L790.5,102.4L792.0,111.4L793.5,119.4L795.0,126.4L796.5,132.5L798.0,137.8L799.5,142.4L801.0,146.4L802.5,149.8L804.0,152.6L805.5,155.0L807.0,157.0L808.5,158.7L810.0,160.0L811.5,161.1L813.0,162.0L814.5,162.7L816.0,163.3L817.5,163.8L819.0,164.2L820.5,164.6L822.0,165.0L823.5,165.4L825.0,165.9L826.5,166.4L828.0,167.0L829.5,167.7L831.0,168.4L832.5,169.3L834.0,170.3L835.5,171.4L837.0,172.6L838.5,173.9L840.0,175.3L841.5,176.9L843.0,42.2L844.5,56.5L846.0,69.7L847.5,81.9L849.0,93.2L850.5,103.6L852.0,113.2L853.5,122.1L855.0,130.4L856.5,138.0L858.0,144.9L859.5,151.4L861.0,157.3L862.5,162.6L864.0,168.4L865.5,172.8L867.0,176.7L868.5,180.2L870.0,183.3L871.5,186.0L873.0,188.3L874.5,190.3L876.0,191.9L877.5,193.2L879.0,194.2L880.5,194.9L882.0,195.3L883.5,195.5L885.0,195.4L886.5,195.1L888.0,194.6L889.5,193.9L891.0,193.1L892.5,192.1L894.0,191.0L895.5,189.8L897.0,188.6L898.5,187.3L900.0,185.9" fill="none" stroke="#c23b22" stroke-width="5" vector-effect="non-scaling-stroke"/></svg>
+ <div style="display:flex;gap:80px;margin-top:20px" data-in="2.2">
+  <div><div class="p dimc" style="font-size:34px">탄 뒤 최고 평균</div><div class="big" style="font-size:130px">149</div></div>
+  <div><div class="p dimc" style="font-size:34px">1분 회복</div><div class="big red" style="font-size:130px">−27</div></div>
+ </div>
+</section>
+
+<section class="scene" id="s8" data-src="">
+ <div class="k" data-in="0.05">단순 트래킹 말고</div>
+ <h2 class="h" style="font-size:104px;margin-top:20px"><span class="ln"><span data-in="0.2">선수들이</span></span><span class="ln"><span data-in="0.45">훈련 뒤에 보는</span></span><span class="ln"><span data-in="0.7" class="red">수준으로</span></span></h2>
+ <div class="rule" data-grow="1.2" style="margin-top:44px"></div>
+ <p class="p" data-in="1.5" style="margin-top:30px">지도 위 궤적 · 그 시각 파도와 바람 · CSV · 인증 카드</p>
+</section>
+
+<section class="scene" id="s9" data-src="">
+ <h2 class="h" style="font-size:96px" data-in="0.05">먼저 써 보세요</h2>
+ <dl class="plan">
+  <div data-in="0.4"><dt>지금</dt><dd class="red">1~2월 비공개 베타</dd></div>
+  <div data-in="0.8"><dt>3월</dt><dd>누구나 무료 공개</dd></div>
+  <div data-in="1.2"><dt>초대 코드</dt><dd>@swellpress.kr DM</dd></div>
+ </dl>
+</section>
+
+<section class="scene" id="s10" data-src="" style="align-items:center;text-align:center">
+ <div class="rule" data-grow="0.05" style="width:100%"></div>
+ <div id="logo" style="font-family:var(--serif);font-weight:700;font-size:124px;margin:40px 0 28px;line-height:1">SWELLPRESS</div>
+ <div class="rule" data-grow="0.25" style="width:100%"></div>
+ <p class="p" style="margin-top:44px" data-in="0.6">라이딩 분석 · 앱 설치 없이</p>
+ <p class="h red" style="font-size:56px;margin-top:22px" data-in="0.9">@swellpress.kr</p><p class="p dimc" style="margin-top:10px;font-size:38px" data-in="1.1">DM으로 "초대 코드"</p>
+</section>
+
+<div class="foot" id="foot"><span id="ftL"></span><span>@swellpress.kr</span></div>
+</div>
+<script>
+const SC=[["s1",0,5],["s2",5,10],["s3",10,16],["s4",16,21],["s5",21,27],["s6",27,33],["s7",33,39],["s8",39,44],["s9",44,49],["s10",49,53]];
+const TOTAL=52.0,OUT=0.35,ENDING=49;
+const ease=x=>1-Math.pow(1-Math.max(0,Math.min(1,x)),3);
+const wv=document.getElementById('wv'),L1=wv.getTotalLength();wv.style.strokeDasharray=L1;
+const hp=document.getElementById('hrp'),LH=hp.getTotalLength();hp.style.strokeDasharray=LH;
+function render(t){
+ for(const [id,a,b] of SC){const el=document.getElementById(id),lt=t-a,on=t>=a&&t<b;el.style.display=on?'flex':'none';if(!on)continue;
+  const out=id==='s10'?0:ease((t-(b-OUT))/OUT);el.style.opacity=String(1-out);el.style.transform=`translateY(${-40*out}px)`;
+  el.querySelectorAll('[data-in]').forEach(n=>{const k=ease((lt-+n.dataset.in)/0.45);n.style.opacity=String(k);n.style.transform=`translateY(${(1-k)*50}px)`});
+  el.querySelectorAll('[data-grow]').forEach(n=>n.style.transform=`scaleX(${ease((lt-+n.dataset.grow)/0.6)})`);
+  el.querySelectorAll('[data-count]').forEach(n=>{const k=ease((lt-+n.dataset.at)/+n.dataset.dur);n.textContent=(+n.dataset.count*k).toFixed(+(n.dataset.dec||0))});
+  el.querySelectorAll('[data-sw]').forEach(n=>{n.style.width=(+n.dataset.sw*ease((lt-+n.dataset.at)/0.7))+'%'});
+  el.querySelectorAll('[data-bi]').forEach(n=>{const i=+n.dataset.bi,k=ease((lt-0.6-i*0.22)/0.5);n.style.opacity=String(Math.min(1,k*1.5));n.querySelector('i').style.width=(+n.querySelector('i').dataset.w*k)+'%'});
+ }
+ const c=document.getElementById('clock');if(c){const s=Math.round(155*ease((t-0.2)/1.6));c.textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
+ hp.style.strokeDashoffset=String(LH*(1-ease((t-33.4)/1.8)));
+ const mast=document.getElementById('mast'),foot=document.getElementById('foot'),wave=document.getElementById('wave');
+ const mk=ease(t/0.5),endk=ease((t-ENDING)/0.4);mast.style.opacity=String(mk*(1-endk));mast.style.filter=`blur(${(1-mk)*8}px)`;
+ foot.style.opacity=String(ease((t-0.3)/0.5)*(1-endk));wave.style.opacity=String(1-endk);
+ const cur=SC.find(([id,a,b])=>t>=a&&t<b);if(cur)document.getElementById('ftL').textContent=document.getElementById(cur[0]).dataset.src||'';
+ const lg=document.getElementById('logo');const lk=ease((t-ENDING-0.1)/0.55);lg.style.opacity=String(lk);lg.style.filter=`blur(${(1-lk)*10}px)`;lg.style.letterSpacing=`${0.01+(1-lk)*0.12}em`;
+ wv.style.strokeDashoffset=String(L1*(1-ease(t/2)));wave.style.transform=`translateX(${-Math.sin(t*0.8)*14}px)`;
+}
+window.render=render;window.TOTAL=TOTAL;render(0);
+</script></body></html>
