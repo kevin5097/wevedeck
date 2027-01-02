@@ -115,7 +115,8 @@ button{cursor:pointer}
 @media(max-width:520px){.mast h1{font-size:24px}.lk a[data-t="nav"]{display:none}}
 @media(max-width:820px){
   .hin{grid-template-columns:minmax(0,1fr);gap:40px;padding:32px 0 40px}
-  .hcd{max-width:280px}
+  .hcd{display:none}
+  .demo{margin-top:32px}
   .sec{grid-template-columns:1fr;gap:32px}
   .dg{grid-template-columns:minmax(0,1fr)}
   .plan{grid-template-columns:1fr}.plan div+div{padding-left:0;border-left:0;border-top:1px solid var(--grid)}
@@ -162,7 +163,7 @@ button{cursor:pointer}
     <div><dt data-t="k3">가장 긴 라이딩</dt><dd><b>127</b><small>m</small></dd></div>
     <div><dt data-t="k4">최고 속도</dt><dd><b>26.6</b><small>km/h</small></dd></div>
    </dl>
-   <p class="cap" data-t="c1">파도마다 거리 · 가장 긴 것은 빨강</p>
+   <p class="cap" data-t="c1">파도마다 거리 · 빨강은 가장 긴 파도, 검정은 가장 빠른 파도</p>
    <ol class="bars"><li class=""><span class="n">1</span><span class="b"><i style="width:47%"></i></span><span class="v">60m</span></li><li class=""><span class="n">2</span><span class="b"><i style="width:31%"></i></span><span class="v">39m</span></li><li class=""><span class="n">3</span><span class="b"><i style="width:75%"></i></span><span class="v">95m</span></li><li class=""><span class="n">4</span><span class="b"><i style="width:41%"></i></span><span class="v">52m</span></li><li class=""><span class="n">5</span><span class="b"><i style="width:24%"></i></span><span class="v">31m</span></li><li class="top"><span class="n">6</span><span class="b"><i style="width:100%"></i></span><span class="v">127m</span></li><li class=""><span class="n">7</span><span class="b"><i style="width:54%"></i></span><span class="v">68m</span></li><li class=""><span class="n">8</span><span class="b"><i style="width:35%"></i></span><span class="v">45m</span></li><li class="fast"><span class="n">9</span><span class="b"><i style="width:83%"></i></span><span class="v">106m</span></li><li class=""><span class="n">10</span><span class="b"><i style="width:43%"></i></span><span class="v">55m</span></li><li class=""><span class="n">11</span><span class="b"><i style="width:65%"></i></span><span class="v">83m</span></li></ol>
   </div>
   <div class="dcard">
@@ -224,7 +225,7 @@ const T={en:{
   p1:"No app to install",p2:"Garmin, Apple Watch, Amazfit and more: FIT, GPX, TCX",p3:"Analysis runs in your browser",
   lab:"Invite code",go:"Enter",
   dm:'No code yet? Send a DM to <a href="https://ig.me/m/swellpress.kr" target="_blank" rel="noopener">@swellpress.kr</a> on Instagram and we will send you one.',
-  dk:"Example session · Jungmun Saekdal · 1h 14m",dt:"Upload one watch file and this is what you get",k1:"Waves ridden",u1:"",k2:"Time on a wave",u2:"min:sec",k3:"Longest ride",k4:"Top speed",c1:"Distance of each wave, longest in red",
+  dk:"Example session · Jungmun Saekdal · 1h 14m",dt:"Upload one watch file and this is what you get",k1:"Waves ridden",u1:"",k2:"Time on a wave",u2:"min:sec",k3:"Longest ride",k4:"Top speed",c1:"Distance of each wave · red is the longest, black the fastest",
   c2:"Time split",l1:"Paddling",l2:"Waiting",l3:"Riding",c3:"First half and second half",h1:"1st half",h2:"2nd half",r1:"Waves",r2:"Avg distance",r3:"Avg top speed",r4:"Gap between waves",
   c4:"Heart rate, rising after each wave and coming back down",k5:"Avg peak after a wave",k6:"1-minute recovery",c5:"Speed zones (km/h)",
   dn:"A simulated example session. You also get ride lines on a map, the swell and wind at the time, a per-wave CSV and shareable cards.",dc:"Enter your invite code to see your own",
