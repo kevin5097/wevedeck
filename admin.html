@@ -140,46 +140,15 @@ tr.isnew td:first-child{box-shadow:inset 3px 0 var(--accent);padding-left:8px}
   </section>
 
   <section style="margin-top:26px">
-    <h2>겨울 영업 확인 샵 <span>해변당 1곳 · '확인'만 사이트에 공개 · 30일 지나면 재확인 표시</span></h2>
+    <h2>관측 체크인 <span>자동 관측 · 웹캠 캡처 판독 · 판독 결과 붙여넣기</span></h2>
     <div class="shopform" style="margin-top:12px">
-      <label>해변<select id="shSpot"></select></label>
-      <label>샵 이름<input id="shName" type="text" maxlength="40"></label>
-      <label>인스타 아이디<input id="shIg" type="text" maxlength="60" placeholder="@없이"></label>
-      <label>전화<input id="shPhone" type="tel" maxlength="20"></label>
-      <label>상태<select id="shStatus"><option value="candidate">후보 (비공개)</option><option value="confirmed">확인 (공개)</option></select></label>
-      <label>근거<select id="shSrc"><option value="instagram">인스타 공지</option><option value="phone">전화</option><option value="dm">DM</option><option value="shop">샵 제보</option><option value="visit">현장</option><option value="listing">관광공사 등록 정보</option></select></label>
-      <label>확인 날짜<input id="shDate" type="date"></label>
-      <label>근거 링크<input id="shUrl" type="url" maxlength="300"></label>
-      <label class="wide">메모<input id="shNote" type="text" maxlength="80" placeholder="예: 평일 10시~16시, 1월 둘째 주 휴무"></label>
-      <div class="wide" style="display:flex;gap:8px;align-items:center"><button class="solid" id="shSave">저장</button><span id="shMsg" class="muted" style="font-size:13px"></span></div>
-      <div class="wide" style="display:flex;gap:8px;align-items:center;margin-top:8px"><button id="autoRun">자동 관측 체크인 지금 실행</button><span id="autoMsg" class="muted" style="font-size:13px">매일 07시·12시 자동 실행</span></div>
+      <div class="wide" style="display:flex;gap:8px;align-items:center"><button id="autoRun">자동 관측 체크인 지금 실행</button><span id="autoMsg" class="muted" style="font-size:13px">매일 07시·12시 자동 실행</span></div>
       <div class="wide" style="margin-top:12px;border-top:1px solid #cfc8ba;padding-top:12px"><b>웹캠 캡처로 체크인</b> <span class="muted" style="font-size:13px">해변 웹캠 화면을 캡처해 올리면 AI가 판독해 '웹캠 추정'으로 넣습니다. 이미지는 저장하지 않습니다.</span>
         <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px"><input id="ccFile" type="file" accept="image/*" multiple><select id="ccSpot"><option value="">해변 자동 인식</option></select><button id="ccRun">판독해서 등록</button></div>
         <div id="ccMsg" class="muted" style="font-size:13px;margin-top:6px;white-space:pre-line"></div></div>
-      <div class="wide" style="margin-top:12px"><b>판독 결과 붙여넣기</b> <span class="muted" style="font-size:13px">채팅에서 받은 판독 코드를 붙여넣고 등록하세요</span>
+      <div class="wide" style="margin-top:12px;border-top:1px solid #cfc8ba;padding-top:12px"><b>판독 결과 붙여넣기</b> <span class="muted" style="font-size:13px">채팅에서 받은 판독 코드를 붙여넣고 등록하세요</span>
         <textarea id="mnText" rows="4" style="width:100%;margin-top:8px;font:13px/1.5 monospace" placeholder='[{"spot":"설악","size":"발목","cond":"클린","crowd":"한산","rideable":"bad","note":"..."}]'></textarea>
         <div style="display:flex;gap:8px;align-items:center;margin-top:8px"><button id="mnRun">등록</button><span id="mnMsg" class="muted" style="font-size:13px"></span></div></div>
-    </div>
-    <div id="shList" style="margin-top:14px;font-size:13.5px"></div>
-  </section>
-
-  <section style="margin-top:26px">
-    <h2>이벤트 추첨 <span>리포스트 이벤트 · 이 기기에만 저장</span></h2>
-    <div class="cols" style="margin-top:12px;grid-template-columns:1fr 1fr">
-      <div>
-        <label for="drawIn" style="font-size:13px;color:var(--ink-dim)">참여자 인스타 아이디 (줄바꿈·쉼표·공백으로 구분, @ 있어도 됨)</label>
-        <textarea id="drawIn" rows="9" style="width:100%;box-sizing:border-box;margin-top:6px;font:inherit;font-size:14px;padding:10px;border:1px solid var(--ink);background:transparent;color:var(--ink)" placeholder="@surfer_one&#10;@weekend.wave"></textarea>
-        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px">
-          <label style="font-size:13px">당첨 <input id="drawN" type="number" min="1" max="50" value="10" style="width:52px;font:inherit"></label>
-          <label style="font-size:13px">예비 <input id="drawB" type="number" min="0" max="20" value="5" style="width:52px;font:inherit"></label>
-          <button class="solid" id="drawBtn">추첨</button>
-          <span id="drawCount" style="font-size:13px;color:var(--ink-dim)"></span>
-        </div>
-      </div>
-      <div>
-        <div id="drawOut" style="font-size:14px;line-height:1.7;color:var(--ink-dim)">아이디를 붙여 넣고 추첨을 누르세요. 중복 아이디는 한 번만 셉니다.</div>
-        <button id="drawCopy" hidden style="margin-top:10px">결과 복사</button>
-      </div>
     </div>
   </section>
 
@@ -216,6 +185,43 @@ tr.isnew td:first-child{box-shadow:inset 3px 0 var(--accent);padding-left:8px}
       </section>
     </div>
   </div>
+
+  <section style="margin-top:26px">
+    <h2>겨울 영업 확인 샵 <span>해변당 1곳 · '확인'만 사이트에 공개 · 30일 지나면 재확인 표시</span></h2>
+    <div class="shopform" style="margin-top:12px">
+      <label>해변<select id="shSpot"></select></label>
+      <label>샵 이름<input id="shName" type="text" maxlength="40"></label>
+      <label>인스타 아이디<input id="shIg" type="text" maxlength="60" placeholder="@없이"></label>
+      <label>전화<input id="shPhone" type="tel" maxlength="20"></label>
+      <label>상태<select id="shStatus"><option value="candidate">후보 (비공개)</option><option value="confirmed">확인 (공개)</option></select></label>
+      <label>근거<select id="shSrc"><option value="instagram">인스타 공지</option><option value="phone">전화</option><option value="dm">DM</option><option value="shop">샵 제보</option><option value="visit">현장</option><option value="listing">관광공사 등록 정보</option></select></label>
+      <label>확인 날짜<input id="shDate" type="date"></label>
+      <label>근거 링크<input id="shUrl" type="url" maxlength="300"></label>
+      <label class="wide">메모<input id="shNote" type="text" maxlength="80" placeholder="예: 평일 10시~16시, 1월 둘째 주 휴무"></label>
+      <div class="wide" style="display:flex;gap:8px;align-items:center"><button class="solid" id="shSave">저장</button><span id="shMsg" class="muted" style="font-size:13px"></span></div>
+    </div>
+    <div id="shList" style="margin-top:14px;font-size:13.5px"></div>
+  </section>
+
+  <section style="margin-top:26px">
+    <h2>이벤트 추첨 <span>리포스트 이벤트 · 이 기기에만 저장</span></h2>
+    <div class="cols" style="margin-top:12px;grid-template-columns:1fr 1fr">
+      <div>
+        <label for="drawIn" style="font-size:13px;color:var(--ink-dim)">참여자 인스타 아이디 (줄바꿈·쉼표·공백으로 구분, @ 있어도 됨)</label>
+        <textarea id="drawIn" rows="9" style="width:100%;box-sizing:border-box;margin-top:6px;font:inherit;font-size:14px;padding:10px;border:1px solid var(--ink);background:transparent;color:var(--ink)" placeholder="@surfer_one&#10;@weekend.wave"></textarea>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px">
+          <label style="font-size:13px">당첨 <input id="drawN" type="number" min="1" max="50" value="10" style="width:52px;font:inherit"></label>
+          <label style="font-size:13px">예비 <input id="drawB" type="number" min="0" max="20" value="5" style="width:52px;font:inherit"></label>
+          <button class="solid" id="drawBtn">추첨</button>
+          <span id="drawCount" style="font-size:13px;color:var(--ink-dim)"></span>
+        </div>
+      </div>
+      <div>
+        <div id="drawOut" style="font-size:14px;line-height:1.7;color:var(--ink-dim)">아이디를 붙여 넣고 추첨을 누르세요. 중복 아이디는 한 번만 셉니다.</div>
+        <button id="drawCopy" hidden style="margin-top:10px">결과 복사</button>
+      </div>
+    </div>
+  </section>
 </div>
 
 <script src="/spots.js"></script>
