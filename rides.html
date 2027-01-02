@@ -63,7 +63,7 @@ button{cursor:pointer}
 .sec ul{list-style:none;margin-top:8px}
 .sec li{padding:12px 0;border-bottom:1px solid var(--grid);display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px}
 .sec li b{font-size:13px;color:var(--dim);font-weight:600}
-.sec .soon b{color:var(--accent)}
+.also{margin-top:16px;font-size:14px;color:var(--dim)}
 .plan{margin-top:48px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:2px solid var(--ink);border-bottom:1px solid var(--ink)}
 .plan div{padding:16px 16px 16px 0}
 .plan div+div{padding-left:16px;border-left:1px solid var(--grid)}
@@ -95,7 +95,7 @@ button{cursor:pointer}
   <div>
    <p class="kick" data-t="kick">라이딩 분석 · 비공개 베타</p>
    <h2 data-t="h">앱 설치 없이,<br><em>선수 수준</em>의<br>서핑 데이터</h2>
-   <p class="lead" data-t="lead">지금 차고 있는 시계의 기록 파일 하나면 됩니다. 몇 번 탔는지 세는 트래킹에서 멈추지 않고, 선수들이 경기 뒤에 보는 수준의 데이터를 드리려고 만들고 있습니다.</p>
+   <p class="lead" data-t="lead">지금 차고 있는 시계의 기록 파일 하나면 됩니다. 몇 번 탔는지 세는 데서 그치지 않고, 패들링 비율, 전반 · 후반 비교, 심박 회복까지 선수들이 훈련 뒤에 보는 수준으로 보여 드립니다.</p>
    <ul class="pts">
     <li data-t="p1">별도 앱 설치 없음</li>
     <li data-t="p2">가민 · 애플워치 · 어메이즈핏 등 FIT · GPX · TCX</li>
@@ -113,22 +113,23 @@ button{cursor:pointer}
 </section>
 
 <div class="sec">
- <section><h3 data-t="s1">지금 볼 수 있는 것</h3><ul>
-  <li><b data-t="a1k">파도</b><span data-t="a1">세션에서 탄 파도 수와 실제로 파도 위에 있던 시간</span></li>
-  <li><b data-t="a2k">파도마다</b><span data-t="a2">라이딩 거리, 최고 속도, 레프트 · 라이트, 지도 위 궤적</span></li>
-  <li><b data-t="a3k">카드</b><span data-t="a3">내 사진이나 지도로 만드는 인증 카드</span></li>
+ <section><h3 data-t="s1">파도와 라이딩</h3><ul>
+  <li><b data-t="a1k">세션</b><span data-t="a1">탄 파도 수, 실제로 파도 위에 있던 시간, 첫 파도까지 걸린 시간</span></li>
+  <li><b data-t="a2k">파도마다</b><span data-t="a2">거리, 시간, 평균 · 최고 속도, 레프트 · 라이트</span></li>
+  <li><b data-t="a3k">지도</b><span data-t="a3">라이딩 궤적과 속도 구간, 파도끼리 비교</span></li>
  </ul></section>
- <section><h3 data-t="s2">베타 동안 더해 갈 것</h3><ul>
-  <li class="soon"><b data-t="b1k">예정</b><span data-t="b1">파도 선택과 패들 · 대기 시간 비율 같은 세션 운영 지표</span></li>
-  <li class="soon"><b data-t="b2k">예정</b><span data-t="b2">세션끼리 비교하고 시즌 기록으로 쌓기</span></li>
-  <li class="soon"><b data-t="b3k">예정</b><span data-t="b3">그날 파도 · 바람 조건과 내 라이딩을 한 화면에</span></li>
+ <section><h3 data-t="s2">훈련과 컨디션</h3><ul>
+  <li><b data-t="b1k">시간 배분</b><span data-t="b1">패들링 · 대기 · 라이딩 비율, 전반과 후반 비교</span></li>
+  <li><b data-t="b2k">심박</b><span data-t="b2">파도 탈 때와 탄 뒤 최고 심박, 1분 회복</span></li>
+  <li><b data-t="b3k">그 시각 바다</b><span data-t="b3">세션 시간의 파고 · 주기 · 바람</span></li>
  </ul></section>
 </div>
+<p class="also" data-t="also">결과는 인증 카드 여러 장과 파도별 CSV로 내려받을 수 있습니다.</p>
 
 <dl class="plan">
- <div class="now"><dt data-t="t1">지금</dt><dd data-t="d1">1~2월 비공개 베타<small>초대 코드로 입장 · 기록 보내 주시면 분석 정확도를 맞춥니다</small></dd></div>
+ <div class="now"><dt data-t="t1">지금</dt><dd data-t="d1">1~2월 비공개 베타<small>실제로 탄 파도 수를 알려 주시면 시계별로 정확도를 맞춥니다</small></dd></div>
  <div><dt data-t="t2">3월</dt><dd data-t="d2">무료 공개<small>초대 코드 없이 누구나</small></dd></div>
- <div><dt data-t="t3">그다음</dt><dd data-t="d3">선수 수준 지표<small>베타에서 받은 의견 순서대로</small></dd></div>
+ <div><dt data-t="t3">그다음</dt><dd data-t="d3">계속 업데이트<small>세션끼리 비교, 시즌 기록 등 테스터 의견 순서대로</small></dd></div>
 </dl>
 
 <p class="foot" data-t="foot">파일은 브라우저 안에서만 분석하고, 직접 보내기를 고르지 않는 한 서버에 올리지 않습니다. · <a href="/">SWELLPRESS 국내 파도 일간지</a></p>
@@ -138,13 +139,14 @@ button{cursor:pointer}
 const T={en:{
   title:"Surf ride analysis · private beta | SWELLPRESS",nav:"Forecast",kick:"Ride analysis · private beta",
   h:"No app to install.<br><em>Pro-level</em><br>surf data.",
-  lead:"All you need is the file from the watch you already wear. We are building more than a wave counter: the kind of data pros study after a heat.",
+  lead:"All you need is the file from the watch you already wear. It goes well past counting waves: paddling share, first half against second half, heart-rate recovery, the numbers pros look at after training.",
   p1:"No app to install",p2:"Garmin, Apple Watch, Amazfit and more: FIT, GPX, TCX",p3:"Analysis runs in your browser",
   lab:"Invite code",go:"Enter",
   dm:'No code yet? Send a DM to <a href="https://ig.me/m/swellpress.kr" target="_blank" rel="noopener">@swellpress.kr</a> on Instagram and we will send you one.',
-  s1:"What you get today",a1k:"Waves",a1:"How many waves you rode and how long you were actually on them",a2k:"Each wave",a2:"Distance, top speed, left or right, and the line on a map",a3k:"Card",a3:"A shareable card built from your photo or your map",
-  s2:"Coming during the beta",b1k:"Planned",b1:"Session metrics such as wave selection and the split between paddling and waiting",b2k:"Planned",b2:"Compare sessions and build a season log",b3k:"Planned",b3:"The day's swell and wind alongside your rides",
-  t1:"Now",d1:"Private beta, Jan to Feb<small>Invite code only. Send us your files and we tune the detection.</small>",t2:"March",d2:"Free for everyone<small>No invite code needed</small>",t3:"Next",d3:"Pro-level metrics<small>In the order beta testers ask for them</small>",
+  s1:"Waves and rides",a1k:"Session",a1:"Waves ridden, time actually on a wave, time to your first wave",a2k:"Each wave",a2:"Distance, duration, average and top speed, left or right",a3k:"Map",a3:"Ride lines, speed zones and wave-by-wave comparison",
+  s2:"Training and conditions",b1k:"Time split",b1:"Paddling, waiting and riding, first half against second half",b2k:"Heart rate",b2:"Peak heart rate on the wave and after it, one-minute recovery",b3k:"The sea",b3:"Wave height, period and wind during your session",
+  also:"Download the results as a set of shareable cards or a per-wave CSV.",
+  t1:"Now",d1:"Private beta, Jan to Feb<small>Tell us how many waves you really caught and we tune detection for each watch</small>",t2:"March",d2:"Free for everyone<small>No invite code needed</small>",t3:"Next",d3:"Ongoing updates<small>Session comparison, season logs and more, in the order testers ask</small>",
   foot:'Files are analysed in your browser and never uploaded unless you choose to send them. · <a href="/">SWELLPRESS, Korea\'s daily surf paper</a>',
   e_invalid:"That code doesn't match. Check it and try again.",e_used_up:"This code has reached its limit. DM us for a new one.",e_slow:"Too many tries. Please wait a few minutes.",e_not_ready:"Entry isn't open yet. Please try again shortly.",e_net:"Couldn't connect. Check your network and try again.",e_empty:"Enter your invite code.",ok:"You're in. Opening the analysis…"
 },ko:{}};
