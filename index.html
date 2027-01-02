@@ -1272,7 +1272,7 @@ function graph(rows,best,tides,sun){
   if(!rows.length) return `<p class="hint">이 날짜의 자료가 없습니다.</p>`;
   // 그래프 폭을 실제 화면 폭에 맞춘다. 760 고정이면 폰에서 글자가 5px까지 줄어든다
   const cw=(document.getElementById("result")||document.body).clientWidth||760, W=Math.round(Math.max(320,Math.min(760,cw))), narrow=W<520;
-  const H=narrow?316:300,L=36,R=36,T=14,B=narrow?92:76,iw=W-L-R,ih=H-T-B;
+  const H=narrow?332:300,L=36,R=36,T=14,B=narrow?108:76,iw=W-L-R,ih=H-T-B;
   const maxH=Math.max(1.2,...rows.map(r=>r.wave||0))*1.25;
   const x=i=>L+iw*(rows.length===1?0.5:i/(rows.length-1));
   const y=v=>T+ih-(Math.max(0,v||0)/maxH)*ih;
@@ -1289,8 +1289,9 @@ function graph(rows,best,tides,sun){
     const ty=v=>T+ih-((v-tmin)/rg)*(ih*0.9)-ih*0.05;
     g+=`<path class="tideline" d="M`+rows.filter(r=>r.tide!=null).map(r=>`${x(rows.indexOf(r)).toFixed(1)},${ty(r.tide).toFixed(1)}`).join("L")+`"/>
       <text class="gridtext" x="${W-R+4}" y="${(ty(tmax)+3).toFixed(1)}">만조</text><text class="gridtext" x="${W-R+4}" y="${(ty(tmin)+3).toFixed(1)}">간조</text>`;
-    tides.forEach(t=>{const cx=x(t.hour);
-      g+=`<line class="gridline" x1="${cx.toFixed(1)}" y1="${T}" x2="${cx.toFixed(1)}" y2="${T+ih}" opacity=".5"/><text class="tidemark" x="${cx.toFixed(1)}" y="${T-3}" text-anchor="middle">${t.label} ${fmtH(t.hour)}</text>`;});}
+    let lastX=-999,alt=0; // 가까운 물때 글자는 한 줄 내려 겹치지 않게
+    tides.forEach(t=>{const cx=x(t.hour); alt=Math.abs(cx-lastX)<(narrow?84:70)?(alt?0:1):0; lastX=cx;
+      g+=`<line class="gridline" x1="${cx.toFixed(1)}" y1="${T}" x2="${cx.toFixed(1)}" y2="${T+ih}" opacity=".5"/><text class="tidemark" x="${cx.toFixed(1)}" y="${alt?T+12:T-3}" text-anchor="middle">${t.label} ${fmtH(t.hour)}</text>`;});}
   const pts=rows.map((r,i)=>`${x(i).toFixed(1)},${y(r.wave).toFixed(1)}`).join("L");
   g+=`<path class="wavearea" d="M${x(0).toFixed(1)},${T+ih}L${pts}L${x(rows.length-1).toFixed(1)},${T+ih}Z"/><path class="waveline" d="M${pts}"/>`;
   rows.forEach((r,i)=>{if(i%3!==0)return;const cx=x(i);
