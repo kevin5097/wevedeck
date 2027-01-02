@@ -24,7 +24,7 @@ button{cursor:pointer}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .wrap{max-width:1080px;margin:0 auto;padding:24px 20px 56px}
 .mast{display:flex;align-items:center;gap:12px;border-top:2px solid var(--ink);border-bottom:1px solid var(--ink);padding:4px 0}
-.mast h1{font-family:var(--serif);font-weight:900;font-size:32px;line-height:1}
+.mast h1{font-family:var(--serif);font-weight:900;font-size:32px;line-height:1;white-space:nowrap}
 .mast h1 a{color:inherit;text-decoration:none;display:flex;align-items:center;min-height:44px}
 .ub{border:0;background:none;text-decoration:underline;padding:0}.lk{margin-left:auto;display:flex;gap:16px}
 .mast .back{font-size:13px;color:inherit;min-height:44px;display:flex;align-items:center;white-space:nowrap}
@@ -183,7 +183,7 @@ section.sec{margin-top:32px}
 .cmp th:first-child,.cmp td:first-child{text-align:left;padding-left:0;font-weight:400;color:var(--dim)}.cmp thead th{border-bottom-color:var(--ink)}.cmp thead small{display:block;font-size:12px;font-weight:400;color:var(--dim)}
 .zb{display:flex;gap:2px;height:28px;margin-top:16px}.zb i{display:block;min-width:2px}
 .zl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:8px;font-size:13px}.zl b{display:block;font-size:18px;font-weight:600}.zl span::before{content:"";display:block;width:12px;height:12px;background:var(--c);margin-bottom:4px}
-.tw{overflow-x:auto;margin-top:12px;max-height:520px;overflow-y:auto}.full{border-collapse:collapse;width:100%;min-width:720px;font-size:14px}
+.tw{overflow-x:auto;margin-top:12px;max-height:520px;overflow-y:auto}.twh{display:none;font-size:12px;color:var(--dim);margin-top:8px}.full th:first-child,.full td:first-child{position:sticky;left:0;background:var(--paper);z-index:1}.full{border-collapse:collapse;width:100%;min-width:720px;font-size:14px}
 .full th,.full td{padding:8px 0 8px 12px;text-align:right;border-bottom:1px solid var(--grid);white-space:nowrap}.full th{position:sticky;top:0;background:var(--paper);font-weight:500;font-size:13px;color:var(--dim);border-bottom-color:var(--ink)}
 .full th:first-child,.full td:first-child{padding-left:4px;text-align:left}.full tbody tr{cursor:pointer}.full tbody tr:hover{background:var(--land)}.full td.hi{font-weight:600;color:var(--accent)}
 .strip{list-style:none;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(70px,1fr);gap:8px;overflow-x:auto;margin-top:12px;padding:2px 2px 8px}
@@ -216,12 +216,13 @@ section.sec{margin-top:32px}
  .steps li{display:grid;grid-template-columns:132px minmax(0,1fr);gap:16px;align-items:center;padding:16px 0;border-bottom:1px solid var(--grid)}
  .steps h5{margin-top:0}
  .tip{grid-template-columns:minmax(0,1fr);border-top:0;margin-top:0}
- .mast h1{font-size:26px}.shot{grid-template-columns:minmax(0,1fr)}.cols{grid-template-columns:minmax(0,1fr)}
+ .mast h1{font-size:26px}.twh{display:block}.shot{grid-template-columns:minmax(0,1fr)}.cols{grid-template-columns:minmax(0,1fr)}
  .sum{grid-template-columns:1fr 1fr}.sum{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-flow:row}.sum>div:first-child{grid-column:1/-1}
  .sum>div{padding:8px 0;border:0}#map{height:340px}.waves{max-height:none}
  .facts{grid-template-columns:minmax(0,1fr)}.facts>div{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;padding:8px 0!important}.facts>div+div{border-left:0;border-top:1px solid var(--grid);padding-left:0!important}.facts .dim{grid-column:1/-1}
  .recs{grid-template-columns:minmax(0,1fr)}.recs button,.recs button+button{border-left:0;padding:12px 0}.recs button+button{border-top:1px solid var(--grid)}
 }
+@media(max-width:420px){.mast h1{font-size:22px}.lk{gap:10px}}
 </style>
 </head>
 <body>
@@ -337,7 +338,7 @@ section.sec{margin-top:32px}
   <div class="leg" id="hleg"><span><i style="background:var(--accent);opacity:.25"></i>Counted as a wave</span><span><i style="background:var(--accent);border-radius:50%"></i>Peak after the ride</span></div>
   <p class="dim" id="hnote" style="margin-top:8px"></p></section>
  <section class="sec"><h3>The sea at that time</h3><div id="cond"><p class="msg dim">Loading</p></div></section>
- <section class="sec" id="fullsec"><h3>Every wave</h3><div class="tw" tabindex="0" role="region" aria-label="Table of every wave"><table class="full" id="full"></table></div><div class="row"><button class="btn" id="csv">Download CSV</button></div></section>
+ <section class="sec" id="fullsec"><h3>Every wave</h3><p class="twh">Swipe the table sideways for speed and heart-rate columns</p><div class="tw" tabindex="0" role="region" aria-label="Table of every wave"><table class="full" id="full"></table></div><div class="row"><button class="btn" id="csv">Download CSV</button></div></section>
  <section class="sec"><h3>Detection settings</h3>
   <div class="tune">
    <label>Minimum speed <output id="o_on"></output><input type="range" id="t_on" min="6" max="16" step="0.5"></label>

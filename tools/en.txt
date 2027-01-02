@@ -308,3 +308,5 @@ ${hhmm(S.t0+g.a)}~${hhmm(S.t0+g.a+GOLD)} ||| ${hhmm(S.t0+g.a)} to ${hhmm(S.t0+g.
 d.getTime()/1000-9*3600 ||| d.getTime()/1000-11*3600
 tz=f.demo?32400: ||| tz=f.demo?39600:
 if(!window.WAVESPOTS)return null; ||| if(F.demo)return{name:"Bondi Beach",region:"Sydney",facing:138,d:0};if(!window.WAVESPOTS)return null;
+
+<p class="twh">표를 옆으로 밀면 속도와 심박 열이 더 있습니다</p> ||| <p class="twh">Swipe the table sideways for speed and heart-rate columns</p>

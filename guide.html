@@ -53,7 +53,8 @@ td:first-child{white-space:nowrap}
 .box{margin-top:16px;border-left:3px solid var(--accent);padding:4px 0 4px 16px}
 .box p{margin-top:4px}
 footer{margin-top:64px;border-top:2px solid var(--ink);padding-top:16px;font-size:13px;color:var(--dim);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
-@media (max-width:560px){h1{font-size:32px}nav.toc{grid-template-columns:1fr}th,td{padding-right:8px}}
+@media (max-width:560px){h1{font-size:32px}nav.toc{grid-template-columns:1fr}th,td{padding-right:8px}
+  table.stack thead{display:none}table.stack tr{display:block;padding:12px 0;border-bottom:1px solid var(--rule)}table.stack td{display:block;border:0;padding:0}table.stack td:nth-child(2){color:var(--dim);font-size:13px;margin:2px 0 4px}}
 </style>
 </head>
 <body>
@@ -80,7 +81,7 @@ footer{margin-top:64px;border-top:2px solid var(--ink);padding-top:16px;font-siz
   <section id="data">
     <h2><small>01</small>데이터는 어디서 오나</h2>
     <p>SWELLPRESS는 예보와 관측을 섞어 씁니다. 예보는 앞으로를 알려 주고, 관측은 지금 실제로 어떤지를 알려 줍니다. 둘 다 공개된 무료 데이터만 씁니다.</p>
-    <table>
+    <table class="stack">
       <thead><tr><th>무엇</th><th>어디서</th><th>무엇을 가져오나</th></tr></thead>
       <tbody>
         <tr><td><b>파도 예보</b></td><td>Open-Meteo 해양 예보</td><td>파고, 주기, 스웰 높이·방향·주기, 풍랑 높이, 수온, 조위. 오늘부터 3일 뒤까지 1시간 단위</td></tr>
