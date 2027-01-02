@@ -38,6 +38,7 @@ ul.plain{margin-top:12px;padding-left:20px}
 ul.plain li{margin-top:4px}
 table{width:100%;border-collapse:collapse;margin-top:16px;font-size:14px;line-height:1.55}
 th,td{text-align:left;vertical-align:top;padding:8px 12px 8px 0;border-bottom:1px solid var(--rule)}
+table.lastfix th:last-child,table.lastfix td:last-child{white-space:nowrap}
 th{font-weight:600;color:var(--dim);font-size:13px;border-bottom:2px solid var(--ink)}
 td b{font-weight:600}
 td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;padding-right:24px;width:72px}
@@ -191,7 +192,7 @@ footer{margin-top:64px;border-top:2px solid var(--ink);padding-top:16px;font-siz
   <section id="checkin">
     <h2><small>05</small>현장 통신의 종류</h2>
     <p>예보 모델은 이웃한 해변의 차이를 잘 못 잡습니다. 그 빈자리를 현장 통신으로 메웁니다. 누가, 어떻게 보낸 정보인지에 따라 표시가 다릅니다.</p>
-    <table>
+    <table class="lastfix">
       <thead><tr><th>표시</th><th>누가 보냈나</th><th>유효</th></tr></thead>
       <tbody>
         <tr><td><span class="tag">현장 인증</span></td><td>해변 1.5km 안에서 위치를 확인하고 보낸 서퍼</td><td>4시간</td></tr>
